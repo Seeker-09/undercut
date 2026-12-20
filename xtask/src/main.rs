@@ -221,9 +221,19 @@ enum Action {
     Refuse(String),
 }
 
-/// `existing` is the hook file's text, if any; `in_repo` is whether git's hook folder is this
-/// repo's own (not a shared `core.hooksPath` folder); `force` is `cargo xtask hook --force`.
-fn decide(existing: Option<&str>, in_repo: bool, force: bool) -> Action {
+/// The pre-push hook as found on disk.
+#[derive(Debug)]
+enum Found {
+    Missing,
+    Text(String),
+    /// A link, a folder, a file that is not UTF-8 or cannot be read: never ours, never overwritten
+    /// unasked (writing through a link would rewrite its target).
+    Other(String),
+}
+
+/// `in_repo` is whether git's hook folder is this repo's own (not a shared `core.hooksPath`
+/// folder); `force` is `cargo xtask hook --force`.
+fn decide(found: &Found, in_repo: bool, force: bool) -> Action {
     if force {
         return Action::Write;
     }
@@ -235,45 +245,94 @@ fn decide(existing: Option<&str>, in_repo: bool, force: bool) -> Action {
                 .into(),
         );
     }
-    match existing {
-        None => Action::Write,
-        Some(text) if text == HOOK => Action::Keep,
-        Some(text) if text.contains(HOOK_MARK) => Action::Write,
-        Some(_) => Action::Refuse(
-            "a pre-push hook that this task did not write is in place; left as it is. Make it run \
+    let theirs = |what: &str| {
+        Action::Refuse(format!(
+            "{what} is in place as the pre-push hook; left as it is. Make it run \
              `cargo xtask check`, or replace it with `cargo xtask hook --force`"
-                .into(),
-        ),
+        ))
+    };
+    match found {
+        Found::Missing => Action::Write,
+        Found::Text(text) if text == HOOK => Action::Keep,
+        Found::Text(text) if text.contains(HOOK_MARK) => Action::Write,
+        Found::Text(_) => theirs("a hook this task did not write"),
+        Found::Other(what) => theirs(what),
     }
 }
 
-fn git_path(root: &Path, args: &[&str]) -> Result<PathBuf, String> {
-    let out = Command::new("git")
-        .args(args)
-        .current_dir(root)
-        .output()
-        .map_err(|e| format!("hook: could not run git: {e}"))?;
-    if !out.status.success() {
-        return Err("hook: not a git checkout".into());
+fn find_hook(path: &Path) -> Found {
+    match std::fs::symlink_metadata(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Found::Missing,
+        Err(e) => Found::Other(format!("a hook that cannot be read ({e})")),
+        Ok(meta) if meta.file_type().is_symlink() => Found::Other("a link".into()),
+        Ok(meta) if !meta.is_file() => Found::Other("a folder".into()),
+        Ok(_) => match std::fs::read_to_string(path) {
+            Ok(text) => Found::Text(text),
+            Err(e) => Found::Other(format!("a hook that cannot be read as text ({e})")),
+        },
     }
-    Ok(root.join(String::from_utf8_lossy(&out.stdout).trim()))
+}
+
+/// How the hook task runs git: for real it reads the user's own config (a global `core.hooksPath`
+/// counts); a test's throwaway repo reads only its own (`isolated`).
+#[derive(Clone, Copy)]
+struct Git {
+    isolated: bool,
+}
+
+impl Git {
+    const REAL: Self = Self { isolated: false };
+
+    fn command(self, root: &Path) -> Command {
+        let mut cmd = Command::new("git");
+        cmd.current_dir(root);
+        // A hook runs with git's own GIT_DIR set (absolute, in a linked worktree): find the repo
+        // from `root` instead, so the right one is read whoever starts the task.
+        for var in [
+            "GIT_DIR",
+            "GIT_WORK_TREE",
+            "GIT_COMMON_DIR",
+            "GIT_INDEX_FILE",
+        ] {
+            cmd.env_remove(var);
+        }
+        if self.isolated {
+            cmd.env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_CONFIG_GLOBAL", root.join(".no-global-gitconfig"));
+        }
+        cmd
+    }
+
+    fn path(self, root: &Path, args: &[&str]) -> Result<PathBuf, String> {
+        let out = self
+            .command(root)
+            .args(args)
+            .output()
+            .map_err(|e| format!("hook: could not run git: {e}"))?;
+        if !out.status.success() {
+            return Err("hook: not a git checkout".into());
+        }
+        Ok(root.join(String::from_utf8_lossy(&out.stdout).trim()))
+    }
 }
 
 /// Writes the pre-push hook if `decide` says so; `check` only warns where it refuses.
 fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
-    let path = git_path(root, &["rev-parse", "--git-path", "hooks/pre-push"])?;
-    let git_dir = git_path(root, &["rev-parse", "--git-common-dir"])?;
-    let in_repo = match (path.canonicalize(), git_dir.canonicalize()) {
-        // The hook file may not exist yet: judge by its folder.
-        (Ok(p), Ok(g)) => p.starts_with(g),
-        (Err(_), Ok(g)) => path
-            .parent()
-            .and_then(|d| d.canonicalize().ok())
-            .map_or_else(|| path.starts_with(&git_dir), |d| d.starts_with(g)),
-        _ => false,
+    install_hook_with(Git::REAL, root, force, strict)
+}
+
+fn install_hook_with(git: Git, root: &Path, force: bool, strict: bool) -> Result<(), String> {
+    let path = git.path(root, &["rev-parse", "--git-path", "hooks/pre-push"])?;
+    let git_dir = git.path(root, &["rev-parse", "--git-common-dir"])?;
+    // Judged by the hook's own folder (a link's target says nothing about where git looks).
+    let folder = path.parent().unwrap_or(&path);
+    let in_repo = match (folder.canonicalize(), git_dir.canonicalize()) {
+        (Ok(f), Ok(g)) => f.starts_with(g),
+        // The hooks folder may not exist yet.
+        _ => folder.starts_with(&git_dir),
     };
-    let existing = std::fs::read_to_string(&path).ok();
-    match decide(existing.as_deref(), in_repo, force) {
+    let found = find_hook(&path);
+    match decide(&found, in_repo, force) {
         Action::Keep => Ok(()),
         Action::Refuse(why) if strict => Err(format!("hook: {why}")),
         Action::Refuse(why) => {
@@ -281,10 +340,12 @@ fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
             Ok(())
         }
         Action::Write => {
-            if let Some(dir) = path.parent() {
-                std::fs::create_dir_all(dir)
-                    .map_err(|e| format!("hook: {}: {e}", dir.display()))?;
+            if let Found::Other(_) = found {
+                // Forced over a link or a folder: replace it, never write through it.
+                let _ = std::fs::remove_file(&path).or_else(|_| std::fs::remove_dir_all(&path));
             }
+            std::fs::create_dir_all(folder)
+                .map_err(|e| format!("hook: {}: {e}", folder.display()))?;
             std::fs::write(&path, HOOK).map_err(|e| format!("hook: {}: {e}", path.display()))?;
             make_executable(&path)?;
             println!("xtask: pre-push hook written to {}", path.display());
@@ -318,36 +379,45 @@ mod tests {
 
     #[test]
     fn a_missing_hook_is_written() {
-        assert_eq!(decide(None, true, false), Action::Write);
+        assert_eq!(decide(&Found::Missing, true, false), Action::Write);
     }
 
     #[test]
     fn our_own_hook_is_kept_as_it_is() {
-        assert_eq!(decide(Some(HOOK), true, false), Action::Keep);
+        assert_eq!(decide(&Found::Text(HOOK.into()), true, false), Action::Keep);
     }
 
     #[test]
     fn an_older_hook_of_ours_is_rewritten() {
         let older =
             "#!/bin/sh\n# Undercut's gate, written by `cargo xtask hook`\nexec cargo test\n";
-        assert_eq!(decide(Some(older), true, false), Action::Write);
+        assert_eq!(
+            decide(&Found::Text(older.into()), true, false),
+            Action::Write
+        );
     }
 
     #[test]
     fn someone_elses_hook_is_left_alone_unless_forced() {
         let theirs = "#!/bin/sh\nnpm test\n";
         assert!(matches!(
-            decide(Some(theirs), true, false),
+            decide(&Found::Text(theirs.into()), true, false),
             Action::Refuse(_)
         ));
-        assert_eq!(decide(Some(theirs), true, true), Action::Write);
+        assert_eq!(
+            decide(&Found::Text(theirs.into()), true, true),
+            Action::Write
+        );
     }
 
     #[test]
     fn a_hooks_folder_outside_this_repo_is_left_alone_unless_forced() {
         // core.hooksPath pointing at a shared folder: writing there would gate every repo with ours.
-        assert!(matches!(decide(None, false, false), Action::Refuse(_)));
-        assert_eq!(decide(None, false, true), Action::Write);
+        assert!(matches!(
+            decide(&Found::Missing, false, false),
+            Action::Refuse(_)
+        ));
+        assert_eq!(decide(&Found::Missing, false, true), Action::Write);
     }
 
     /// A fresh folder under the system temp folder, `git init`ed when `git` is true.
@@ -357,9 +427,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp folder");
         if git {
-            let ok = Command::new("git")
+            let ok = SANDBOX
+                .command(&dir)
                 .args(["init", "-q"])
-                .current_dir(&dir)
                 .status()
                 .expect("git runs")
                 .success();
@@ -368,6 +438,8 @@ mod tests {
         dir
     }
 
+    const SANDBOX: Git = Git { isolated: true };
+
     fn hook_file(repo: &Path) -> PathBuf {
         repo.join(".git/hooks/pre-push")
     }
@@ -375,13 +447,13 @@ mod tests {
     #[test]
     fn a_fresh_clone_gets_the_hook_and_it_can_run() {
         let repo = sandbox("fresh", true);
-        install_hook(&repo, false, true).expect("written");
+        install_hook_with(SANDBOX, &repo, false, true).expect("written");
         assert_eq!(
             std::fs::read_to_string(hook_file(&repo)).expect("hook"),
             HOOK
         );
         // A second run finds its own hook in place and keeps it.
-        assert_eq!(install_hook(&repo, false, true), Ok(()));
+        assert_eq!(install_hook_with(SANDBOX, &repo, false, true), Ok(()));
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -398,8 +470,8 @@ mod tests {
         let repo = sandbox("foreign", true);
         std::fs::create_dir_all(repo.join(".git/hooks")).expect("hooks folder");
         std::fs::write(hook_file(&repo), "#!/bin/sh\nnpm test\n").expect("their hook");
-        assert!(install_hook(&repo, false, true).is_err());
-        assert_eq!(install_hook(&repo, false, false), Ok(()));
+        assert!(install_hook_with(SANDBOX, &repo, false, true).is_err());
+        assert_eq!(install_hook_with(SANDBOX, &repo, false, false), Ok(()));
         assert_eq!(
             std::fs::read_to_string(hook_file(&repo)).expect("hook"),
             "#!/bin/sh\nnpm test\n"
@@ -417,14 +489,54 @@ mod tests {
         config.push_str(&shared_path);
         config.push('\n');
         std::fs::write(repo.join(".git/config"), config).expect("config");
-        assert!(install_hook(&repo, false, true).is_err());
+        assert!(install_hook_with(SANDBOX, &repo, false, true).is_err());
         assert!(!shared.join("pre-push").exists());
     }
 
     #[test]
     fn outside_a_git_checkout_the_hook_task_fails() {
         let dir = sandbox("not-git", false);
-        assert!(git_path(&dir, &["rev-parse", "--git-path", "hooks/pre-push"]).is_err());
+        assert!(
+            SANDBOX
+                .path(&dir, &["rev-parse", "--git-path", "hooks/pre-push"])
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn a_hook_that_is_not_text_is_left_alone_unless_forced() {
+        let repo = sandbox("latin1", true);
+        std::fs::create_dir_all(repo.join(".git/hooks")).expect("hooks folder");
+        let theirs = b"#!/bin/sh\n# v\xe9rifi\xe9\nmake check\n";
+        std::fs::write(hook_file(&repo), theirs).expect("their hook");
+        assert!(install_hook_with(SANDBOX, &repo, false, true).is_err());
+        assert_eq!(std::fs::read(hook_file(&repo)).expect("hook"), theirs);
+        install_hook_with(SANDBOX, &repo, true, true).expect("forced");
+        assert_eq!(
+            std::fs::read_to_string(hook_file(&repo)).expect("hook"),
+            HOOK
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_hook_is_never_written_through() {
+        let repo = sandbox("linked", true);
+        std::fs::create_dir_all(repo.join(".git/hooks")).expect("hooks folder");
+        let target = repo.join("their-pre-push");
+        std::fs::write(&target, "#!/bin/sh\nmake check\n").expect("their script");
+        std::os::unix::fs::symlink(&target, hook_file(&repo)).expect("link");
+        let e = install_hook_with(SANDBOX, &repo, false, true).expect_err("refused");
+        assert!(e.contains("a link"), "{e}");
+        install_hook_with(SANDBOX, &repo, true, true).expect("forced");
+        assert_eq!(
+            std::fs::read_to_string(&target).expect("their script"),
+            "#!/bin/sh\nmake check\n"
+        );
+        assert_eq!(
+            std::fs::read_to_string(hook_file(&repo)).expect("hook"),
+            HOOK
+        );
     }
 
     #[test]

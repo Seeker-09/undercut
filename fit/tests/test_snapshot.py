@@ -53,3 +53,17 @@ def test_a_key_that_is_not_text_is_refused(key: object) -> None:
 def test_a_key_inside_a_list_is_checked_too() -> None:
     with pytest.raises(TypeError, match="text"):
         snapshot_hash({"stints": [{1: "SOFT"}]})
+
+
+def test_a_snapshot_that_holds_itself_is_refused() -> None:
+    laps: list[object] = []
+    laps.append(laps)
+    with pytest.raises(ValueError, match="circular"):
+        snapshot_hash({"laps": laps})
+
+
+def test_the_same_list_twice_is_not_circular() -> None:
+    stint = [1, 2, 3]
+    assert snapshot_hash({"a": stint, "b": stint}) == snapshot_hash(
+        {"a": [1, 2, 3], "b": [1, 2, 3]}
+    )

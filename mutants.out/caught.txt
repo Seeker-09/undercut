@@ -1,5 +1,0 @@
-xtask/src/main.rs:264:5: replace install_hook -> Result<(), String> with Ok(())
-xtask/src/main.rs:269:9: delete match arm (Err(_), Ok(g)) in install_hook
-xtask/src/main.rs:268:9: delete match arm (Ok(p), Ok(g)) in install_hook
-xtask/src/main.rs:278:32: replace match guard strict with false in install_hook
-xtask/src/main.rs:278:32: replace match guard strict with true in install_hook

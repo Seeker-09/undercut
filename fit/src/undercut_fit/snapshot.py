@@ -33,15 +33,20 @@ def snapshot_hash(value: object) -> str:
     return hashlib.sha256(canonical_bytes(value)).hexdigest()
 
 
-def _refuse_keys_that_are_not_text(value: object) -> None:
-    stack = [value]
-    while stack:
-        item = stack.pop()
-        if isinstance(item, dict):
-            for key, inner in item.items():
-                if not isinstance(key, str):
-                    msg = f"a snapshot's keys are text, not {type(key).__name__} ({key!r})"
-                    raise TypeError(msg)
-                stack.append(inner)
-        elif isinstance(item, list | tuple):
-            stack.extend(item)
+def _refuse_keys_that_are_not_text(value: object, ancestors: frozenset[int] = frozenset()) -> None:
+    """Walk dicts, lists and tuples; refuse a non-text key, and a container inside itself."""
+    if not isinstance(value, dict | list | tuple):
+        return
+    if id(value) in ancestors:
+        msg = "a snapshot cannot hold itself (circular reference)"
+        raise ValueError(msg)
+    inside = ancestors | {id(value)}
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            if not isinstance(key, str):
+                msg = f"a snapshot's keys are text, not {type(key).__name__} ({key!r})"
+                raise TypeError(msg)
+            _refuse_keys_that_are_not_text(inner, inside)
+    else:
+        for inner in value:
+            _refuse_keys_that_are_not_text(inner, inside)
