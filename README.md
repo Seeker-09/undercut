@@ -21,6 +21,18 @@ works, the finishing order), timestamped before the outcome and published, misse
 - Python model fitting on public timing data (FastF1, OpenF1).
 - A backtest that scores the engine against real races, and a gap finder built on it.
 
+## Run it
+
+Needs Rust (`rustup`; the pinned toolchain installs itself) and [uv](https://docs.astral.sh/uv/).
+
+```bash
+cargo xtask check                          # every check, as CI and the pre-push hook run it
+cargo run -q -p undercut-cli -- determinism  # the determinism probe's hash
+```
+
+CI runs the probe on Linux, Windows and macOS ARM and fails unless all three print the hash in
+`data/determinism/probe.sha256`: the same inputs and seed give the same answer on any machine.
+
 ## Data and trademarks
 
 Built on public timing data for personal, non-commercial use. Unofficial; not associated with

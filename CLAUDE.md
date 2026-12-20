@@ -2,8 +2,9 @@
 
 > **Cloud session? `Seeker-09/dev-setup` must be attached** (`add_repo` if it is not): its
 > `.claude/rules/global.md` loads by itself (attached mid-session, Read it). The owner's global
-> rules load from there, not from this repo. The Rust baseline is `dev-setup/stacks/rust.md`:
-> read it before running anything.
+> rules load from there, not from this repo. The Rust baseline is `dev-setup/stacks/rust.md` and
+> the field's practice and toolbox `dev-setup/stacks/motorsport-strategy.md`: read both before
+> running anything.
 
 ## What this is
 
@@ -50,6 +51,19 @@ step needs them present for steps 2 and 4.
 - **Data is for personal, non-commercial use** (OpenF1, FastF1 terms): no team logos or F1
   trademarks in the repo or on the page; the name is "Undercut", never "F1 ...".
 - **Season rules are data** (`data/rules/<season>.toml`, per-event overrides), never code paths.
+- **The engine's maths is libm and ChaCha8, never std's float functions or `rand_distr`**:
+  `crates/engine/clippy.toml` refuses std's `exp`, `ln`, `powf`, `sin`..., `mul_add`, hash maps, the
+  clock and thread spawns. Distributions (normal, log-logistic pit times, beta) are written on libm
+  with a test vector each. _The tell:_ the CI `same-everywhere` job naming a platform.
+- **The committed probe hash changes only with its cause named**: `data/determinism/probe.sha256`
+  is what every platform must print; a red `determinism` step means a change moved a float or the
+  random stream. Find which, then rewrite the hash in a commit that says why.
+- **Raw timing data never enters git** (F1's database rights; OpenF1 and Jolpica data are
+  CC BY-NC-SA): pulls are cached under `data/cache/` (ignored); the repo holds hashes, fitted
+  parameters and rules.
+- **Fit on clean laps, on data from before the decision, and score with proper rules** (Brier or
+  log score for events, CRPS for numbers): the field's practice, sourced in
+  `dev-setup/stacks/motorsport-strategy.md` *Established practice*.
 
 ## Layout (grows as built)
 
@@ -61,5 +75,15 @@ step needs them present for steps 2 and 4.
 
 ## The gate
 
-Set up in RC1's first build step: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`,
-the Python tests, and the determinism hash check, run by a pre-push hook.
+```bash
+cargo xtask check   # the gate: Rust format, clippy (pedantic, -D warnings), uv sync, ruff, mypy --strict,
+                    # cargo test, pytest, the determinism probe in a release build vs the committed hash
+cargo xtask quick   # the format, lint and type steps alone, for between edits
+```
+
+Its first run writes the pre-push hook (`.git/hooks/pre-push`, `exec cargo xtask check`; or
+`cargo xtask hook`), so every push runs the gate; never push around it. CI
+(`.github/workflows/ci.yml`) runs the gate on Linux and the probe on Linux x86-64, Windows x86-64
+and macOS ARM, and fails unless all three print the committed hash. Needs `cargo` (the toolchain
+`rust-toolchain.toml` names installs itself) and `uv` on PATH. Python lives in `fit/` (a uv
+project, Python 3.13, `fit/uv.lock`); run one test with `uv --directory fit run pytest -k <name>`.

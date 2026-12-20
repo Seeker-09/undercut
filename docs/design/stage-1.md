@@ -18,7 +18,7 @@ matching on Linux, Windows and macOS ARM, and a no-leakage test.
 Every step runs the learning loop in `CLAUDE.md` (lesson, the owner's prediction, test first, the
 owner explains it back, decision log).
 
-0. **The field's toolbox and practice** (`/new-stack` for motorsport strategy modelling): survey
+0. **The field's toolbox and practice** (built 2026-12-20) (`/new-stack` for motorsport strategy modelling): survey
    the tools (FastF1, OpenF1, TUM race-simulation, Monte Carlo and survival-model libraries in Rust
    and Python), pin the best, write the field's practice with sources, set up the repo's gate
    (fmt, clippy, tests, Python tests, pre-push hook) and CI with the three-OS hash check.
