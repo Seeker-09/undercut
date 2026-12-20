@@ -1,0 +1,7 @@
+/target
+/data/cache/
+*.pyc
+__pycache__/
+.venv/
+.env
+.env.*
