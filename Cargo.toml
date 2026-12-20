@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/engine", "crates/cli", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Seeker-09/undercut"
+
+[workspace.dependencies]
+undercut-engine = { path = "crates/engine" }
+libm = "0.2.16"
+rand_chacha = "0.10.0"
+sha2 = "0.11.3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Every float operation in a result goes through libm or plain IEEE arithmetic (see
+# crates/engine/clippy.toml); a fused multiply-add rounds once where a*b+c rounds twice.
+suboptimal_flops = "allow"

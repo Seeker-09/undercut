@@ -1,0 +1,43 @@
+# The engine's results must be the same bytes on Linux, Windows and macOS ARM (CLAUDE.md
+# *Deterministic*). std's float functions below call the platform's C maths library, which rounds
+# differently per platform; use the `libm` crate's (pure Rust, the same everywhere). Hash maps
+# iterate in a random order, and the clock and thread timing differ per run.
+disallowed-methods = [
+    { path = "f64::exp", reason = "platform C maths: use libm::exp" },
+    { path = "f64::exp2", reason = "platform C maths: use libm::exp2" },
+    { path = "f64::exp_m1", reason = "platform C maths: use libm::expm1" },
+    { path = "f64::ln", reason = "platform C maths: use libm::log" },
+    { path = "f64::ln_1p", reason = "platform C maths: use libm::log1p" },
+    { path = "f64::log", reason = "platform C maths: use libm::log(x) / libm::log(base)" },
+    { path = "f64::log2", reason = "platform C maths: use libm::log2" },
+    { path = "f64::log10", reason = "platform C maths: use libm::log10" },
+    { path = "f64::powf", reason = "platform C maths: use libm::pow" },
+    { path = "f64::powi", reason = "an LLVM intrinsic whose rounding is unspecified: use libm::pow or repeated multiplication" },
+    { path = "f64::sin", reason = "platform C maths: use libm::sin" },
+    { path = "f64::cos", reason = "platform C maths: use libm::cos" },
+    { path = "f64::tan", reason = "platform C maths: use libm::tan" },
+    { path = "f64::sin_cos", reason = "platform C maths: use libm::sincos" },
+    { path = "f64::asin", reason = "platform C maths: use libm::asin" },
+    { path = "f64::acos", reason = "platform C maths: use libm::acos" },
+    { path = "f64::atan", reason = "platform C maths: use libm::atan" },
+    { path = "f64::atan2", reason = "platform C maths: use libm::atan2" },
+    { path = "f64::sinh", reason = "platform C maths: use libm::sinh" },
+    { path = "f64::cosh", reason = "platform C maths: use libm::cosh" },
+    { path = "f64::tanh", reason = "platform C maths: use libm::tanh" },
+    { path = "f64::cbrt", reason = "platform C maths: use libm::cbrt" },
+    { path = "f64::hypot", reason = "platform C maths: use libm::hypot" },
+    { path = "f64::mul_add", reason = "fused on some processors and not others: write a * b + c" },
+    { path = "f32::exp", reason = "the engine is f64 and libm" },
+    { path = "f32::ln", reason = "the engine is f64 and libm" },
+    { path = "f32::powf", reason = "the engine is f64 and libm" },
+    { path = "f32::sin", reason = "the engine is f64 and libm" },
+    { path = "f32::cos", reason = "the engine is f64 and libm" },
+    { path = "f32::mul_add", reason = "fused on some processors and not others" },
+    { path = "std::time::SystemTime::now", reason = "the wall clock is not an input: results replay exactly" },
+    { path = "std::time::Instant::now", reason = "timing is not an input: results replay exactly" },
+    { path = "std::thread::spawn", reason = "thread scheduling must not order a result; parallel work merges in a fixed order" },
+]
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "iteration order is random per run: use BTreeMap" },
+    { path = "std::collections::HashSet", reason = "iteration order is random per run: use BTreeSet" },
+]

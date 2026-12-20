@@ -1,0 +1,6 @@
+# One compiler everywhere, so the determinism hash compares the code and not two compilers.
+# Moved to the newest stable by the weekly dependency run (dev-setup docs/dependency-routine.md).
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

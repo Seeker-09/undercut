@@ -1,0 +1,47 @@
+[project]
+name = "undercut-fit"
+version = "0.1.0"
+description = "Undercut's data pull and model fitting: public timing data in, one parameter file out."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastf1==3.10.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-q", "--strict-markers", "--import-mode=importlib"]
+xfail_strict = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812", # clashes with the formatter
+    "D203",   # one of the two docstring-spacing rules must go
+    "D213",   # likewise
+    "CPY001", # the licence is the repo's (LICENSE-MIT, LICENSE-APACHE), not a header per file
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "D", "PLR2004", "INP001"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["src", "tests"]

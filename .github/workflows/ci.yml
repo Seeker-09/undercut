@@ -1,0 +1,94 @@
+# Undercut's CI. `gate` runs the same gate as the pre-push hook (`cargo xtask check`) on Linux.
+# `determinism` runs the determinism probe on Linux x86-64, Windows x86-64 and macOS ARM, and
+# `same-everywhere` fails unless all three printed the hash committed in
+# data/determinism/probe.sha256: the same inputs and seed give the same bytes on every machine
+# (CLAUDE.md *Deterministic*).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: fit/uv.lock
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo xtask check
+
+  determinism:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - name: Run the probe
+        shell: bash
+        run: |
+          cargo run -q --release --locked -p undercut-cli -- determinism > "probe-${{ matrix.os }}.sha256"
+          {
+            echo "os: ${{ matrix.os }} ($(uname -m))"
+            rustc -vV | grep -E '^(host|release):'
+            echo "hash: $(cat "probe-${{ matrix.os }}.sha256")"
+          } | tee "probe-${{ matrix.os }}.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: probe-${{ matrix.os }}
+          path: probe-${{ matrix.os }}.*
+
+  same-everywhere:
+    needs: determinism
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: probe-*
+          path: probes
+          merge-multiple: true
+      - name: Compare the three hashes with the committed one
+        shell: bash
+        run: |
+          golden="$(tr -d '\r\n' < data/determinism/probe.sha256)"
+          {
+            echo "### Determinism probe"
+            echo
+            echo "Committed: \`$golden\`"
+            echo
+            echo '| Platform | Toolchain | Hash | Same |'
+            echo '|---|---|---|---|'
+          } >> "$GITHUB_STEP_SUMMARY"
+          count=0 bad=0
+          for f in probes/probe-*.sha256; do
+            count=$((count + 1))
+            got="$(tr -d '\r\n' < "$f")"
+            info="${f%.sha256}.txt"
+            os="$(sed -n 's/^os: //p' "$info")"
+            host="$(sed -n 's/^host: //p' "$info")"
+            if [ "$got" = "$golden" ]; then same=yes; else same=NO; bad=$((bad + 1)); fi
+            echo "| $os | $host | \`$got\` | $same |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$os ($host): $got $same"
+          done
+          if [ "$count" -ne 3 ]; then echo "expected 3 platforms' hashes, found $count"; exit 1; fi
+          if [ "$bad" -ne 0 ]; then echo "$bad platform(s) differ from data/determinism/probe.sha256"; exit 1; fi
+          echo "all $count platforms match"
