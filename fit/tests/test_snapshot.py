@@ -40,3 +40,16 @@ def test_the_hash_is_sha256_hex() -> None:
 def test_a_non_finite_number_is_refused(bad: float) -> None:
     with pytest.raises(ValueError, match="finite"):
         snapshot_hash({"time": bad})
+
+
+@pytest.mark.parametrize("key", [1, 2.5, None, True])
+def test_a_key_that_is_not_text_is_refused(key: object) -> None:
+    # JSON keys are text: a number key sorts as a number here and as text once read back from
+    # JSON, so the same data would hash two ways.
+    with pytest.raises(TypeError, match="text"):
+        snapshot_hash({"laps": {key: 92.4}})
+
+
+def test_a_key_inside_a_list_is_checked_too() -> None:
+    with pytest.raises(TypeError, match="text"):
+        snapshot_hash({"stints": [{1: "SOFT"}]})

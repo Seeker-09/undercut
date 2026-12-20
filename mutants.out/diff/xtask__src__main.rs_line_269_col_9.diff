@@ -1,0 +1,24 @@
+--- xtask/src/main.rs
++++ delete match arm (Err(_), Ok(g)) in install_hook
+@@ -261,20 +261,17 @@
+ 
+ /// Writes the pre-push hook if `decide` says so; `check` only warns where it refuses.
+ fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
+     let path = git_path(root, &["rev-parse", "--git-path", "hooks/pre-push"])?;
+     let git_dir = git_path(root, &["rev-parse", "--git-common-dir"])?;
+     let in_repo = match (path.canonicalize(), git_dir.canonicalize()) {
+         // The hook file may not exist yet: judge by its folder.
+         (Ok(p), Ok(g)) => p.starts_with(g),
+-        (Err(_), Ok(g)) => path
+-            .parent()
+-            .and_then(|d| d.canonicalize().ok())
+-            .map_or_else(|| path.starts_with(&git_dir), |d| d.starts_with(g)),
++         /* ~ changed by cargo-mutants ~ */
+         _ => false,
+     };
+     let existing = std::fs::read_to_string(&path).ok();
+     match decide(existing.as_deref(), in_repo, force) {
+         Action::Keep => Ok(()),
+         Action::Refuse(why) if strict => Err(format!("hook: {why}")),
+         Action::Refuse(why) => {
+             eprintln!("xtask: warning: pre-push hook not written: {why}");

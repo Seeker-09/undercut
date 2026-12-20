@@ -1,0 +1,175 @@
+
+*** xtask/src/main.rs:264:5: replace install_hook -> Result<(), String> with Ok(())
+
+*** mutation diff:
+--- xtask/src/main.rs
++++ replace install_hook -> Result<(), String> with Ok(())
+@@ -256,46 +256,17 @@
+     if !out.status.success() {
+         return Err("hook: not a git checkout".into());
+     }
+     Ok(root.join(String::from_utf8_lossy(&out.stdout).trim()))
+ }
+ 
+ /// Writes the pre-push hook if `decide` says so; `check` only warns where it refuses.
+ fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
+-    let path = git_path(root, &["rev-parse", "--git-path", "hooks/pre-push"])?;
+-    let git_dir = git_path(root, &["rev-parse", "--git-common-dir"])?;
+-    let in_repo = match (path.canonicalize(), git_dir.canonicalize()) {
+-        // The hook file may not exist yet: judge by its folder.
+-        (Ok(p), Ok(g)) => p.starts_with(g),
+-        (Err(_), Ok(g)) => path
+-            .parent()
+-            .and_then(|d| d.canonicalize().ok())
+-            .map_or_else(|| path.starts_with(&git_dir), |d| d.starts_with(g)),
+-        _ => false,
+-    };
+-    let existing = std::fs::read_to_string(&path).ok();
+-    match decide(existing.as_deref(), in_repo, force) {
+-        Action::Keep => Ok(()),
+-        Action::Refuse(why) if strict => Err(format!("hook: {why}")),
+-        Action::Refuse(why) => {
+-            eprintln!("xtask: warning: pre-push hook not written: {why}");
+-            Ok(())
+-        }
+-        Action::Write => {
+-            if let Some(dir) = path.parent() {
+-                std::fs::create_dir_all(dir)
+-                    .map_err(|e| format!("hook: {}: {e}", dir.display()))?;
+-            }
+-            std::fs::write(&path, HOOK).map_err(|e| format!("hook: {}: {e}", path.display()))?;
+-            make_executable(&path)?;
+-            println!("xtask: pre-push hook written to {}", path.display());
+-            Ok(())
+-        }
+-    }
++    Ok(()) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ #[cfg(unix)]
+ fn make_executable(path: &Path) -> Result<(), String> {
+     use std::os::unix::fs::PermissionsExt;
+     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755))
+         .map_err(|e| format!("hook: {}: {e}", path.display()))
+ }
+
+
+*** /root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=xtask@0.1.0
+       Dirty xtask v0.1.0 (/tmp/cargo-mutants-undercut-ZcoKYm.tmp/xtask): the file `xtask/src/main.rs` has changed (1797727199.275075548s, 1s after last build at 1797727198.902225651s)
+   Compiling xtask v0.1.0 (/tmp/cargo-mutants-undercut-ZcoKYm.tmp/xtask)
+     Running `/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name xtask --edition=2024 xtask/src/main.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::pedantic' --forbid=unsafe_code '--allow=clippy::suboptimal_flops' --warn=missing_docs --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=9acebed567e3a97e -C extra-filename=-ea6974f883b5e848 --out-dir /tmp/cargo-mutants-undercut-ZcoKYm.tmp/target/debug/build/xtask/ea6974f883b5e848/out -C incremental=/tmp/cargo-mutants-undercut-ZcoKYm.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+warning: unused variable: `root`
+   --> xtask/src/main.rs:263:17
+    |
+263 | fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `force`
+   --> xtask/src/main.rs:263:30
+    |
+263 | fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
+    |                              ^^^^^ help: if this is intentional, prefix it with an underscore: `_force`
+
+warning: unused variable: `strict`
+   --> xtask/src/main.rs:263:43
+    |
+263 | fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
+    |                                           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_strict`
+
+warning: function `make_executable` is never used
+   --> xtask/src/main.rs:268:4
+    |
+268 | fn make_executable(path: &Path) -> Result<(), String> {
+    |    ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `xtask` (bin "xtask" test) generated 4 warnings (run `cargo fix --bin "xtask" -p xtask --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+  Executable `/tmp/cargo-mutants-undercut-ZcoKYm.tmp/target/debug/build/xtask/ea6974f883b5e848/out/xtask-ea6974f883b5e848`
+
+*** result: Success
+
+*** /root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --verbose --package=xtask@0.1.0
+       Fresh xtask v0.1.0 (/tmp/cargo-mutants-undercut-ZcoKYm.tmp/xtask)
+warning: unused variable: `root`
+   --> xtask/src/main.rs:263:17
+    |
+263 | fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `force`
+   --> xtask/src/main.rs:263:30
+    |
+263 | fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
+    |                              ^^^^^ help: if this is intentional, prefix it with an underscore: `_force`
+
+warning: unused variable: `strict`
+   --> xtask/src/main.rs:263:43
+    |
+263 | fn install_hook(root: &Path, force: bool, strict: bool) -> Result<(), String> {
+    |                                           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_strict`
+
+warning: function `make_executable` is never used
+   --> xtask/src/main.rs:268:4
+    |
+268 | fn make_executable(path: &Path) -> Result<(), String> {
+    |    ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `xtask` (bin "xtask" test) generated 4 warnings (run `cargo fix --bin "xtask" -p xtask --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `/tmp/cargo-mutants-undercut-ZcoKYm.tmp/target/debug/build/xtask/ea6974f883b5e848/out/xtask-ea6974f883b5e848`
+
+running 14 tests
+test tests::a_different_hash_fails_and_names_both ... ok
+test tests::a_matching_hash_passes_whatever_its_line_ending ... ok
+test tests::a_missing_hook_is_written ... ok
+test tests::a_hooks_folder_outside_this_repo_is_left_alone_unless_forced ... ok
+test tests::an_older_hook_of_ours_is_rewritten ... ok
+test tests::our_own_hook_is_kept_as_it_is ... ok
+git version 2.43.0
+git: 'no-such-command' is not a git command. See 'git --help'.
+test tests::a_failing_step_stops_the_gate_and_names_itself ... ok
+test tests::a_fresh_clone_gets_the_hook_and_it_can_run ... FAILED
+test tests::someone_elses_hook_is_left_alone_unless_forced ... ok
+test tests::the_hook_runs_the_gate ... ok
+test tests::the_quick_steps_come_before_the_tests ... ok
+test tests::a_shared_hooks_folder_is_not_written ... FAILED
+test tests::outside_a_git_checkout_the_hook_task_fails ... ok
+test tests::someone_elses_hook_fails_the_hook_task_and_only_warns_in_the_gate ... FAILED
+
+failures:
+
+---- tests::a_fresh_clone_gets_the_hook_and_it_can_run stdout ----
+
+thread 'tests::a_fresh_clone_gets_the_hook_and_it_can_run' (2721) panicked at xtask/src/main.rs:351:55:
+hook: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::a_shared_hooks_folder_is_not_written stdout ----
+
+thread 'tests::a_shared_hooks_folder_is_not_written' (2726) panicked at xtask/src/main.rs:389:9:
+assertion failed: install_hook(&repo, false, true).is_err()
+
+---- tests::someone_elses_hook_fails_the_hook_task_and_only_warns_in_the_gate stdout ----
+
+thread 'tests::someone_elses_hook_fails_the_hook_task_and_only_warns_in_the_gate' (2735) panicked at xtask/src/main.rs:370:9:
+assertion failed: install_hook(&repo, false, true).is_err()
+
+
+failures:
+    tests::a_fresh_clone_gets_the_hook_and_it_can_run
+    tests::a_shared_hooks_folder_is_not_written
+    tests::someone_elses_hook_fails_the_hook_task_and_only_warns_in_the_gate
+
+test result: FAILED. 11 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p xtask --bin xtask`
+
+*** result: Failure(101)

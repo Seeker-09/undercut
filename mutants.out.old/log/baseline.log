@@ -1,0 +1,38 @@
+
+*** baseline
+
+*** /root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=xtask@0.1.0
+   Compiling xtask v0.1.0 (/tmp/cargo-mutants-undercut-ZcoKYm.tmp/xtask)
+     Running `/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name xtask --edition=2024 xtask/src/main.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::pedantic' --forbid=unsafe_code '--allow=clippy::suboptimal_flops' --warn=missing_docs --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=9acebed567e3a97e -C extra-filename=-ea6974f883b5e848 --out-dir /tmp/cargo-mutants-undercut-ZcoKYm.tmp/target/debug/build/xtask/ea6974f883b5e848/out -C incremental=/tmp/cargo-mutants-undercut-ZcoKYm.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+  Executable `/tmp/cargo-mutants-undercut-ZcoKYm.tmp/target/debug/build/xtask/ea6974f883b5e848/out/xtask-ea6974f883b5e848`
+
+*** result: Success
+
+*** /root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --verbose --package=xtask@0.1.0
+       Fresh xtask v0.1.0 (/tmp/cargo-mutants-undercut-ZcoKYm.tmp/xtask)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `/tmp/cargo-mutants-undercut-ZcoKYm.tmp/target/debug/build/xtask/ea6974f883b5e848/out/xtask-ea6974f883b5e848`
+
+running 14 tests
+test tests::a_different_hash_fails_and_names_both ... ok
+test tests::a_hooks_folder_outside_this_repo_is_left_alone_unless_forced ... ok
+test tests::a_matching_hash_passes_whatever_its_line_ending ... ok
+test tests::a_missing_hook_is_written ... ok
+test tests::an_older_hook_of_ours_is_rewritten ... ok
+test tests::our_own_hook_is_kept_as_it_is ... ok
+git version 2.43.0
+git: 'no-such-command' is not a git command. See 'git --help'.
+test tests::a_failing_step_stops_the_gate_and_names_itself ... ok
+test tests::outside_a_git_checkout_the_hook_task_fails ... ok
+test tests::someone_elses_hook_is_left_alone_unless_forced ... ok
+test tests::the_hook_runs_the_gate ... ok
+test tests::the_quick_steps_come_before_the_tests ... ok
+test tests::a_fresh_clone_gets_the_hook_and_it_can_run ... ok
+test tests::a_shared_hooks_folder_is_not_written ... ok
+test tests::someone_elses_hook_fails_the_hook_task_and_only_warns_in_the_gate ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+*** result: Success

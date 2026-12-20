@@ -1,0 +1,367 @@
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "log_path": "log/baseline.log",
+      "diff_path": null,
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.351724026,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.051150952,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "xtask/src/main.rs:264:5: replace install_hook -> Result<(), String> with Ok(())",
+          "package": "xtask",
+          "file": "xtask/src/main.rs",
+          "function": {
+            "function_name": "install_hook",
+            "return_type": "-> Result<(), String>",
+            "span": {
+              "start": {
+                "line": 262,
+                "column": 1
+              },
+              "end": {
+                "line": 294,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 264,
+              "column": 5
+            },
+            "end": {
+              "line": 293,
+              "column": 6
+            }
+          },
+          "replacement": "Ok(())",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/xtask__src__main.rs_line_264_col_5.log",
+      "diff_path": "diff/xtask__src__main.rs_line_264_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.201907533,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.050907976,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "xtask/src/main.rs:269:9: delete match arm (Err(_), Ok(g)) in install_hook",
+          "package": "xtask",
+          "file": "xtask/src/main.rs",
+          "function": {
+            "function_name": "install_hook",
+            "return_type": "-> Result<(), String>",
+            "span": {
+              "start": {
+                "line": 262,
+                "column": 1
+              },
+              "end": {
+                "line": 294,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 269,
+              "column": 9
+            },
+            "end": {
+              "line": 272,
+              "column": 79
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/xtask__src__main.rs_line_269_col_9.log",
+      "diff_path": "diff/xtask__src__main.rs_line_269_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.25187236,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.050969001,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "xtask/src/main.rs:268:9: delete match arm (Ok(p), Ok(g)) in install_hook",
+          "package": "xtask",
+          "file": "xtask/src/main.rs",
+          "function": {
+            "function_name": "install_hook",
+            "return_type": "-> Result<(), String>",
+            "span": {
+              "start": {
+                "line": 262,
+                "column": 1
+              },
+              "end": {
+                "line": 294,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 268,
+              "column": 9
+            },
+            "end": {
+              "line": 268,
+              "column": 44
+            }
+          },
+          "replacement": "",
+          "genre": "MatchArm"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/xtask__src__main.rs_line_268_col_9.log",
+      "diff_path": "diff/xtask__src__main.rs_line_268_col_9.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.355339748,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.05085662,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "xtask/src/main.rs:278:32: replace match guard strict with true in install_hook",
+          "package": "xtask",
+          "file": "xtask/src/main.rs",
+          "function": {
+            "function_name": "install_hook",
+            "return_type": "-> Result<(), String>",
+            "span": {
+              "start": {
+                "line": 262,
+                "column": 1
+              },
+              "end": {
+                "line": 294,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 278,
+              "column": 32
+            },
+            "end": {
+              "line": 278,
+              "column": 38
+            }
+          },
+          "replacement": "true",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/xtask__src__main.rs_line_278_col_32.log",
+      "diff_path": "diff/xtask__src__main.rs_line_278_col_32.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.20337579,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.101120045,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "xtask/src/main.rs:278:32: replace match guard strict with false in install_hook",
+          "package": "xtask",
+          "file": "xtask/src/main.rs",
+          "function": {
+            "function_name": "install_hook",
+            "return_type": "-> Result<(), String>",
+            "span": {
+              "start": {
+                "line": 262,
+                "column": 1
+              },
+              "end": {
+                "line": 294,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 278,
+              "column": 32
+            },
+            "end": {
+              "line": 278,
+              "column": 38
+            }
+          },
+          "replacement": "false",
+          "genre": "MatchArmGuard"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/xtask__src__main.rs_line_278_col_32_001.log",
+      "diff_path": "diff/xtask__src__main.rs_line_278_col_32_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.20432599,
+          "process_status": "Success",
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.051161021,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/root/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=xtask@0.1.0"
+          ]
+        }
+      ]
+    }
+  ],
+  "total_mutants": 5,
+  "missed": 1,
+  "caught": 4,
+  "timeout": 0,
+  "unviable": 0,
+  "success": 0,
+  "start_time": "2026-12-20T00:39:58.64437385Z",
+  "end_time": "2026-12-20T00:40:00.306048833Z",
+  "cargo_mutants_version": "27.1.0"
+}
