@@ -161,6 +161,20 @@ pub fn learn(race: &Race, seen: &Seen, params: &Params) -> Option<Pace> {
         precision[i][i] = 1.0 / (sd * sd);
         target[i] = mean / (sd * sd);
     }
+    // A track hard on one compound is hard on the others: the three wears lean on each other.
+    let alike = params.pace.wear_alike.clamp(0.0, 0.95);
+    let own = 1.0 / (1.0 - alike);
+    let shared = own * alike / (1.0 + 2.0 * alike);
+    let wears = first + 3..first + EFFECTS;
+    for i in wears.clone() {
+        target[i] = 0.0;
+        for j in wears.clone() {
+            let same = if i == j { own } else { 0.0 };
+            let (mean, sd) = prior[j];
+            precision[i][j] = (same - shared) / (prior[i].1 * sd);
+            target[i] += precision[i][j] * mean;
+        }
+    }
     let weight = 1.0 / (params.pace.noise_s * params.pace.noise_s);
     for (row, y) in &rows {
         for &(i, xi) in row {
@@ -226,7 +240,8 @@ impl Pace {
                 .collect(),
             trend: effect[0],
             compound: [effect[1], 0.0, effect[2]],
-            wear: [effect[3], effect[4], effect[5]],
+            // Tyres only wear; a draw that says otherwise is the doubt about the trend speaking.
+            wear: [effect[3], effect[4], effect[5]].map(|wear| wear.max(0.0)),
             life: self.life,
             cliff: self.cliff,
         }
@@ -330,6 +345,40 @@ mod tests {
             draws.iter().map(|d| (d - mean) * (d - mean)).sum::<f64>()
         };
         assert!(spread(40) < 0.5 * spread(8));
+    }
+
+    #[test]
+    fn one_compounds_wear_tells_of_the_others_as_far_as_they_go_together() {
+        let race = sample::race(1);
+        let t = state::deadline(&race, 1, 17).unwrap(); // everyone still on their first mediums
+        let hard_wear = |alike, medium| {
+            let mut params = sample::params();
+            params.pace.wear_alike = alike;
+            params.pace.trend.sd = 1e-3; // so that the laps can only speak of wear
+            params.pace.wear_medium.mean = medium;
+            learn(&race, &seen::at(&race, t), &params)
+                .unwrap()
+                .effects()[5]
+        };
+        let believed = sample::params().pace.wear_hard.mean;
+        // Mediums believed to wear at 0.02 wear at 0.08: worse than thought, so hards may too.
+        assert!((hard_wear(0.0, 0.02) - believed).abs() < 1e-9);
+        assert!(hard_wear(0.8, 0.02) > believed + 0.01);
+        assert!(hard_wear(0.8, 0.14) < believed - 0.01);
+    }
+
+    #[test]
+    fn no_draw_has_tyres_that_heal() {
+        let race = sample::race(1);
+        let mut params = sample::params();
+        params.pace.wear_hard.sd = 0.5;
+        let t = state::deadline(&race, 1, 12).unwrap();
+        let pace = learn(&race, &seen::at(&race, t), &params).unwrap();
+        let mut chance = Chance::new(1, 1);
+        for _ in 0..200 {
+            let truth = pace.draw(&mut chance);
+            assert!(truth.tyre(2, 20) >= truth.tyre(2, 0));
+        }
     }
 
     #[test]

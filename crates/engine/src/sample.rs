@@ -112,6 +112,7 @@ pub fn params() -> Params {
             wear_hard: belief(0.05, 0.03),
             noise_s: 0.35,
             stint_s: 0.1,
+            wear_alike: 0.5,
         },
         tyres: Tyres {
             life: BTreeMap::from([(Tyre::Soft, 0.6), (Tyre::Medium, 0.7), (Tyre::Hard, 0.8)]),

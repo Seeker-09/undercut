@@ -14,6 +14,7 @@ serde.workspace = true
 sha2.workspace = true
 
 [dev-dependencies]
+toml.workspace = true
 proptest.workspace = true
 serde_json.workspace = true
 

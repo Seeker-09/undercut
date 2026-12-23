@@ -1,6 +1,7 @@
 //! Undercut's command line. Every question the engine answers is a command here first.
 
 mod call;
+mod explore;
 mod features;
 mod files;
 mod forecast;
@@ -22,6 +23,8 @@ commands:
        [--seed N]
   gaps <race.json> [--json]            the calls in a race that were worse than another the team had,
                                        by more than chance, in points
+  explore <race.json> [--futures N]    every call every car had in a race, weighed, as JSON: what the
+                                       page shows
   features <race.json>...              every call every team had, as its pit wall saw it, and what it
                                        did: what `fit/` learns teams' habits from
   forecast [--params-dir DIR]
@@ -53,6 +56,7 @@ fn run(args: &[String]) -> Result<String, String> {
         Some((cmd, rest)) if cmd == "state" => state(rest),
         Some((cmd, rest)) if cmd == "call" => call::run(rest),
         Some((cmd, rest)) if cmd == "gaps" => gaps::run(rest),
+        Some((cmd, rest)) if cmd == "explore" => explore::run(rest),
         Some((cmd, rest)) if cmd == "features" => features::run(rest),
         Some((cmd, rest)) if cmd == "forecast" => forecast::run(rest),
         Some((cmd, rest)) if cmd == "speed" => speed::run(rest),

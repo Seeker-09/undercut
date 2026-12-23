@@ -67,6 +67,7 @@ def fit(race: RaceFile, past: Sequence[RaceFile], season: Params) -> Params:
         | {
             "noise_s": _middle([f.noise_s for f in fits.values()], 0.4),
             "stint_s": _middle([f.stint_s for f in fits.values()], 0.1),
+            "wear_alike": pace.wears_alike(list(fits.values())),
         },
         "tyres": {"life": lives(past), "cliff_s": CLIFF_S},
         "stop": {

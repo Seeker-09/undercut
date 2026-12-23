@@ -16,6 +16,7 @@ wear_medium = { mean = 0.0666761, sd = 0.00659009 }
 wear_hard = { mean = 0.0573649, sd = 0.00662202 }
 noise_s = 0.372995
 stint_s = 0.108805
+wear_alike = 0.6
 
 [tyres]
 life = { SOFT = 0.5, MEDIUM = 0.627903, HARD = 0.810345 }

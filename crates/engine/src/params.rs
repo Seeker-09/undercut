@@ -41,6 +41,8 @@ pub struct Pace {
     pub noise_s: f64,
     /// How far one stint is from the next, all else equal.
     pub stint_s: f64,
+    /// How far a track that is hard on one compound is hard on the others: 0 not at all, 1 wholly.
+    pub wear_alike: f64,
 }
 
 impl Pace {

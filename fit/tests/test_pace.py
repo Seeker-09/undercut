@@ -120,3 +120,32 @@ def test_a_race_under_the_old_rules_counts_for_less() -> None:
 def test_an_effect_a_race_never_showed_is_left_out_of_the_pool() -> None:
     fits = [fit_of(0.05, f"c{i}") for i in range(4)] + [fit_of(9.0, "c9", sd=14.0)]
     assert pace.pool(fits, "new", 2026)["soft"].mean == pytest.approx(0.05)
+
+
+def test_a_hundred_old_races_leave_the_new_rules_in_doubt() -> None:
+    """The rules moved every old race by the same step, so more of them cannot shrink it."""
+    values = np.random.default_rng(3).normal(0.06, 0.005, 100)
+    old = [fit_of(float(v), f"o{i}", season=2024) for i, v in enumerate(values)]
+    step = pace.OLD_RULES_SD["wear"]
+    assert pace.pool(old, "new", 2026)["wear_hard"].sd > 0.9 * step
+    assert pace.pool(old, "new", 2025)["wear_hard"].sd < 0.2 * step
+    # A few races under the new rules settle what a hundred old ones could not.
+    later = pace.pool(old + [fit_of(0.02, f"n{i}") for i in range(6)], "new", 2026)["wear_hard"]
+    assert later.mean == pytest.approx(0.02, abs=0.005)
+    assert later.sd < 0.3 * step
+
+
+def test_how_compounds_wear_together_is_measured() -> None:
+    def fits(hard: list[float]) -> list[pace.RaceFit]:
+        out = []
+        for i, wear in enumerate(hard):
+            fit = fit_of(0.05, f"c{i}")
+            fit.effects[pace.EFFECTS.index("wear_medium")] = 0.01 * i
+            fit.effects[pace.EFFECTS.index("wear_hard")] = wear
+            out.append(fit)
+        return out
+
+    together = [0.005 * i for i in range(12)]
+    assert pace.wears_alike(fits(together)) == pytest.approx(0.9)
+    assert pace.wears_alike(fits(together[::-1])) == 0.0
+    assert pace.wears_alike(fits(together[:5])) == 0.0

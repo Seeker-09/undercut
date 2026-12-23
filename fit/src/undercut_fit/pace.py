@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
 
 from undercut_fit.laps import (
     REFERENCE_LAP_S,
@@ -34,8 +35,12 @@ MIN_LAPS = 150
 USELESS_SD = 0.5
 """An effect known no better than this in a race was not run there (no softs, say)."""
 
-OLD_RULES_SD = {"trend": 0.03, "soft": 0.4, "hard": 0.4, "wear": 0.05}
-"""Extra doubt on a race from before 2026: other cars, other tyres (seconds on a 90 s lap)."""
+WEAR_KNOWN_SD = 0.03
+"""A race that knows its wear no better than this says nothing about how compounds go together."""
+
+OLD_RULES_SD = {"trend": 0.015, "soft": 0.2, "hard": 0.2, "wear": 0.02}
+"""How far the 2026 rules may have moved each effect, all at once: other cars, other tyres (seconds on
+a 90 s lap). About three times what an ordinary winter did between 2023 and 2025."""
 
 
 @dataclass(frozen=True)
@@ -130,6 +135,16 @@ def pool(fits: Sequence[RaceFit], circuit: str, season: int) -> dict[str, Belief
     }
 
 
+def wears_alike(fits: Sequence[RaceFit]) -> float:
+    """How far a track that is hard on mediums is hard on hards too: 0 not at all, 1 wholly."""
+    medium, hard = EFFECTS.index("wear_medium"), EFFECTS.index("wear_hard")
+    both = [f for f in fits if max(f.sd[medium], f.sd[hard]) < WEAR_KNOWN_SD]
+    if len(both) < 10:  # noqa: PLR2004
+        return 0.0
+    seen = np.corrcoef([f.effects[medium] for f in both], [f.effects[hard] for f in both])
+    return float(np.clip(seen[0, 1], 0.0, 0.9))
+
+
 def _pool_one(
     fits: Sequence[RaceFit], i: int, circuit: str, season: int, old_rules: float
 ) -> Belief:
@@ -137,35 +152,48 @@ def _pool_one(
     if len(known) < 3:  # noqa: PLR2004
         return Belief(0.0, USELESS_SD)
     y = np.array([f.effects[i] for f in known])
-    own = np.array([f.sd[i] ** 2 for f in known])
-    # The rules reset splits the data in two; a race from the other side counts for less.
-    other_era = np.array([(f.season >= 2026) != (season >= 2026) for f in known])  # noqa: PLR2004
-    var = own + other_era * old_rules**2
-    between = _between(y, var)
+    var = np.array([f.sd[i] ** 2 for f in known])
+    ours = np.array([(f.season >= 2026) == (season >= 2026) for f in known])  # noqa: PLR2004
+    between = _between(y, var, ours)
     weight = 1 / (var + between)
-    mean = float(np.sum(weight * y) / np.sum(weight))
+    # The rules reset moved every race before it by the same unknown step. So a hundred of them
+    # pin down the old cars, and still leave the whole step in doubt for the new ones.
+    means, sures = [], []
+    off = np.zeros(len(y))
+    for era, step in ((ours, 0.0), (~ours, old_rules)):
+        if era.any():
+            mean = float(np.sum((weight * y)[era]) / np.sum(weight[era]))
+            means.append(mean)
+            sures.append(1 / (1 / float(np.sum(weight[era])) + step**2))
+            off[era] = y[era] - mean
+    mean = float(np.dot(means, sures) / np.sum(sures))
+    known_to = 1 / float(np.sum(sures))
     here = np.array([f.circuit == circuit for f in known])
-    alike = _alike([f.circuit for f in known], y - mean, between)
+    alike = _alike([f.circuit for f in known], off, between)
     if not here.any() or alike == 0.0:
-        return Belief(mean, float(np.sqrt(between + 1 / np.sum(weight))))
+        return Belief(mean, float(np.sqrt(between + known_to)))
     # The circuit's own races share a part of their distance from the average: shrink it.
     n = int(here.sum())
     cov = between * (alike + (1 - alike) * np.eye(n)) + np.diag(var[here])
     gain = np.linalg.solve(cov, np.full(n, between * alike))
     return Belief(
-        mean + float(gain @ (y[here] - mean)),
-        float(np.sqrt(between - between * alike * gain.sum() + 1 / np.sum(weight))),
+        mean + float(gain @ off[here]),
+        float(np.sqrt(between - between * alike * gain.sum() + known_to)),
     )
 
 
-def _between(y: Floats, var: Floats) -> float:
-    """How much races truly differ, beyond their own error (the Paule-Mandel estimate)."""
+def _between(y: Floats, var: Floats, ours: NDArray[np.bool_]) -> float:
+    """How much races under one set of rules truly differ, beyond their own error (Paule-Mandel)."""
+    eras = [era for era in (ours, ~ours) if era.any()]
     low, high = 0.0, float(np.var(y)) * 4 + 1e-9
 
     def excess(between: float) -> float:
         weight = 1 / (var + between)
-        mean = np.sum(weight * y) / np.sum(weight)
-        return float(np.sum(weight * (y - mean) ** 2)) - (len(y) - 1)
+        spread = 0.0
+        for era in eras:
+            mean = np.sum((weight * y)[era]) / np.sum(weight[era])
+            spread += float(np.sum((weight * (y - mean) ** 2)[era]))
+        return spread - (len(y) - len(eras))
 
     if excess(0.0) <= 0:
         return 0.0

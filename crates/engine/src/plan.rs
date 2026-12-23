@@ -84,9 +84,13 @@ impl Plan {
                 *cost = worst + if worn_out { THROWN_OUT_S } else { 0.0 };
             }
         }
-        // On any lap the race may be slowed, and a stop is then cheaper: worth waiting for.
+        // On any lap the race may be slowed, and a stop is then cheaper: worth waiting for. What
+        // counts is one *coming out* that lasts until the pit entry. The share of laps run slowed
+        // is several times that, and had teams waiting ten laps too long for a second chance.
         let c = params.cautions;
-        let odds = [c.sc, c.vsc].map(|k| (k.per_lap * k.laps / k.lap_factor.max(1.0)).min(0.4));
+        let odds = [c.sc, c.vsc]
+            .map(|k| k.per_lap * (k.laps / k.lap_factor.max(1.0)).min(1.0))
+            .map(|chance| chance.min(0.4));
         let mut plan = Self {
             laps,
             ages,
@@ -234,6 +238,22 @@ mod tests {
             .find(|&lap| plan.gain(tyres(lap, COMPOUND), (57 - lap) as usize, Status::Green) > 0.0);
         // Wear 0.08 on mediums against 0.04 on hards: by hand, a third of the way or a bit past.
         assert!((15..=30).contains(&first.unwrap()), "{first:?}");
+    }
+
+    #[test]
+    fn waiting_for_a_safety_car_is_worth_what_its_odds_say() {
+        // A safety car would make the stop 6.9 s cheaper, and one comes out every hundred laps here:
+        // on tyres past their best, waiting a lap offers a hundredth of that. How long it lasts is
+        // no matter, for a team stops at its first chance.
+        let mut params = sample::params();
+        params.cautions.vsc.per_lap = 0.0;
+        let gain = |sc: f64, params: &mut Params| {
+            params.cautions.sc.per_lap = sc;
+            plan(params).gain(tyres(30, COMPOUND), 27, Status::Green)
+        };
+        let (never, often) = (gain(0.0, &mut params), gain(0.01, &mut params));
+        let waiting = never - often;
+        assert!((waiting - 0.069).abs() < 0.01, "{waiting}");
     }
 
     #[test]
