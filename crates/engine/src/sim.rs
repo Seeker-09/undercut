@@ -385,6 +385,9 @@ struct Now {
     owes: f64,
     stopped: bool,
     freed: bool,
+    /// How many times it has changed tyres since the call, by a stop or for nothing under a red
+    /// flag: after the first, what was planned before no longer holds.
+    changes: u32,
 }
 
 /// The working memory of a simulation, kept between futures.
@@ -468,6 +471,7 @@ impl Game<'_, '_> {
                 owes: 0.0,
                 stopped: false,
                 freed: false,
+                changes: 0,
             }));
         w.lines.clear();
         w.lines.resize((field.laps as usize + 1) * n, f64::INFINITY);
@@ -688,9 +692,11 @@ impl Game<'_, '_> {
                     self.work.ending.next_stop[car] = lap;
                 }
                 self.work.ending.stops[car] += 1;
+                self.work.cars[car].changes += 1;
             } else if status == Status::Red && !now.freed {
                 // Under a red flag every car changes tyres while it waits.
                 self.work.cars[car].freed = true;
+                self.work.cars[car].changes += 1;
                 self.fit(car, lap, None);
             } else if status != Status::Red {
                 self.work.cars[car].freed = false;
@@ -720,15 +726,13 @@ impl Game<'_, '_> {
         if status == Status::Red {
             return None;
         }
-        let tyres = self.work.cars[car].tyres;
+        let Now { tyres, changes, .. } = self.work.cars[car];
         let left = (self.rules.field.laps - lap) as usize;
         let gain = self.rules.plan.gain(tyres, left, status);
         let asked = car == self.ours;
         match self.call {
             Call::Pit(tyre) if asked && lap == self.asked => return Some(Some(tyre)),
-            Call::WaitUntil(until, tyre)
-                if asked && lap == until && self.work.ending.stops[car] == 0 =>
-            {
+            Call::WaitUntil(until, tyre) if asked && lap == until && changes == 0 => {
                 return Some(Some(tyre));
             }
             _ => {}
@@ -740,7 +744,7 @@ impl Game<'_, '_> {
         if asked && self.call != Call::Usual {
             return match self.call {
                 Call::Stay | Call::WaitUntil(..) if lap == self.asked => None,
-                Call::WaitUntil(..) if self.work.ending.stops[car] > 0 => pays,
+                Call::WaitUntil(..) if changes > 0 => pays,
                 Call::WaitUntil(until, _) if lap < until && status == Status::Green => None,
                 _ => pays,
             };
@@ -984,6 +988,22 @@ mod tests {
         assert_eq!(ending.next_stop[0], 16);
         assert!(table.play(0, Call::Stay).next_stop[0] > 12);
         assert_eq!(table.play(0, Call::Pit(2)).next_stop[0], 12);
+    }
+
+    #[test]
+    fn a_planned_stop_is_dropped_once_a_red_flag_has_given_new_tyres() {
+        // Nobody who was handed fresh tyres for nothing comes in three laps later because the plan
+        // of an hour ago said so.
+        let mut table = Table::new(12, 1, quiet);
+        let from = table.line_now() + 100.0;
+        table.luck.cautions = vec![Slowed {
+            from,
+            to: from + 150.0,
+            status: Status::Red,
+            picked_up: from + 80.0,
+        }];
+        let ending = table.play(0, Call::WaitUntil(17, 2));
+        assert_ne!(ending.next_stop[0], 17, "{ending:?}");
     }
 
     #[test]
