@@ -15,6 +15,7 @@ const STORY = {
 const CHOICES = ["Stay out", "Stop for softs", "Stop for mediums", "Stop for hards"];
 const SHOWN = [0, 3, 2, 1];
 const GUESS = 0.1; // the share of futures on tyres run longer than teams have that is worth saying
+const SMALLEST = 0.5; // points: the gap finder names nothing smaller
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, className) => {
@@ -108,7 +109,8 @@ function option(i, row, at) {
   return node;
 }
 
-// The same rule the gap finder keeps: a call that rests on tyres nobody has run that long is a guess.
+// The gap finder's own rules: a call that rests on tyres nobody has run that long is a guess, and a
+// difference under half a point is not worth naming.
 function verdict(rows) {
   const stops = rows.slice(1);
   const best = stops.reduce((a, b) => (b.mean > a.mean ? b : a));
@@ -118,7 +120,9 @@ function verdict(rows) {
   else return "Too close to call.";
   const [row, what] = winner;
   const by = `by about ${points(Math.abs(best.mean).toFixed(1))}`;
-  return row.unseen >= GUESS ? `It can't tell. ${what} comes out ahead ${by}, on a guess.` : `${what} was better, ${by}.`;
+  if (row.unseen >= GUESS) return `It can't tell. ${what} comes out ahead ${by}, on a guess.`;
+  if (Math.abs(best.mean) < SMALLEST) return `It hardly matters. ${what} comes out ahead ${by}.`;
+  return `${what} was better, ${by}.`;
 }
 
 /* The race, lap by lap */

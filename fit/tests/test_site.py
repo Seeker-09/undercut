@@ -132,6 +132,18 @@ def test_the_seconds_written_as_words_are_the_datas() -> None:
     assert "eight seconds before Leclerc" in video
 
 
+def test_the_page_judges_by_the_gap_finders_own_bars() -> None:
+    script = (SITE / "app.js").read_text(encoding="utf-8")
+    for name, home in (("GUESS", "decide.rs"), ("SMALLEST", "gaps.rs")):
+        rust = (REPO / "crates/engine/src" / home).read_text(encoding="utf-8")
+        ours, theirs = (
+            re.search(rf"const {name}[^=]*= ([\d.]+);", text) for text in (script, rust)
+        )
+        assert ours, name
+        assert theirs, name
+        assert float(ours[1]) == float(theirs[1]), name
+
+
 def test_nothing_on_the_page_comes_from_another_site() -> None:
     script = (SITE / "app.js").read_text(encoding="utf-8")
     style = (SITE / "style.css").read_text(encoding="utf-8")
