@@ -1,0 +1,59 @@
+# Fitted by `uv --directory fit run python -m undercut_fit params`; not edited by hand.
+schema = 1
+race = "2023-20"
+circuit = "Interlagos"
+season = 2023
+fitted_through = "2023-10-29"
+fitted_on = 19
+data = "2d24a4845034c19d4607bbc3d186f3577d79abb70e386d3b0831a1680be268ad"
+
+[pace]
+trend = { mean = 0.0564313, sd = 0.0134191 }
+soft = { mean = -0.164833, sd = 0.619876 }
+hard = { mean = 0.0723588, sd = 0.440061 }
+wear_soft = { mean = 0.0953592, sd = 0.113601 }
+wear_medium = { mean = 0.0634495, sd = 0.036711 }
+wear_hard = { mean = 0.0562476, sd = 0.0296604 }
+noise_s = 0.337706
+stint_s = 0.155298
+wear_alike = 0.784426
+
+[tyres]
+life = { SOFT = 0.527778, MEDIUM = 0.634615, HARD = 0.827586 }
+cliff_s = 0.05
+
+[stop]
+loss_s = { mean = 21.2888, sd = 2.40126 }
+spread_s = 1.64346
+slow_share = 0.107143
+slow_extra_s = 9.40354
+under_sc = 0.630167
+under_vsc = 0.670362
+
+[cautions]
+sc = { per_lap = 0.00794314, laps = 4.72846, laps_sd = 2.5375, lap_factor = 1.62447 }
+vsc = { per_lap = 0.00794314, laps = 1.18412, laps_sd = 0.546966, lap_factor = 1.2466 }
+red = { per_lap = 0.00543478, laps = 19.0474, laps_sd = 8.61926, lap_factor = 13.3391 }
+
+[field]
+retire_per_lap = 0.00227833
+grid_s = 0.062614
+car_sd = 0.343007
+pass_ease = -3.06191
+pass_bite = 2.08052
+
+[rules]
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = true
+compounds_needed = 2
+sets_needed = 1
+max_laps_on_a_set = 999
+
+[policy]
+base = -2.4913
+gain = 0.243309
+caution = 1.19778
+cover = 0.475386
+traffic = -0.287065
+age = 2.59526
+run = -1.69014

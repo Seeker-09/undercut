@@ -48,7 +48,7 @@ fn a_bad_number_fails_and_says_which() {
 }
 
 /// Two cars, three laps: 4 pits at the end of lap 1.
-const RACE: &str = r#"{"schema":1,"id":"2026-01","season":2026,"round":1,"name":"Test Grand Prix",
+const RACE: &str = r#"{"schema":2,"id":"2026-01","season":2026,"round":1,"name":"Test Grand Prix",
 "circuit":"Test","date":"2026-03-08","laps":3,"entry_to_line_ms":4000,"inputs":{},
 "cars":[{"number":4,"code":"NOR","team":"M","grid":1,"new_sets":{"HARD":1,"MEDIUM":2,"SOFT":3},
 "laps":[{"n":1,"end_ms":90000,"time_ms":90000,"tyre":"MEDIUM","age":0,"in":true,"entry_ms":86000,"exit_ms":106000},
@@ -58,7 +58,7 @@ const RACE: &str = r#"{"schema":1,"id":"2026-01","season":2026,"round":1,"name":
 "laps":[{"n":1,"end_ms":91000,"time_ms":91000,"tyre":"MEDIUM","age":0},
 {"n":2,"end_ms":182000,"time_ms":91000,"tyre":"MEDIUM","age":1},
 {"n":3,"end_ms":273000,"time_ms":91000,"tyre":"MEDIUM","age":2}]}],
-"track":[{"t_ms":0,"status":"green"}],"weather":[],"result":[]}"#;
+"track":[{"t_ms":0,"status":"green"}],"pit_closed":[],"weather":[],"result":[]}"#;
 
 fn race_file(name: &str, text: &str) -> String {
     let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
@@ -94,7 +94,7 @@ fn state_shows_the_race_at_the_last_moment_to_call() {
 
 #[test]
 fn a_race_file_of_another_layout_is_refused() {
-    let race = race_file("layout.json", &RACE.replace("\"schema\":1", "\"schema\":9"));
+    let race = race_file("layout.json", &RACE.replace("\"schema\":2", "\"schema\":9"));
     let out = undercut(&["positions", &race]);
     assert!(!out.status.success());
     let err = String::from_utf8_lossy(&out.stderr);

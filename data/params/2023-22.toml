@@ -1,0 +1,59 @@
+# Fitted by `uv --directory fit run python -m undercut_fit params`; not edited by hand.
+schema = 1
+race = "2023-22"
+circuit = "Yas Marina Circuit"
+season = 2023
+fitted_through = "2023-11-19"
+fitted_on = 21
+data = "be10652df84749c4b6d8e1f456f531ccbfdc889e0dfddddd2671e59e5f791ab4"
+
+[pace]
+trend = { mean = 0.0572215, sd = 0.0128571 }
+soft = { mean = -0.152892, sd = 0.548449 }
+hard = { mean = 0.0594838, sd = 0.425266 }
+wear_soft = { mean = 0.0918114, sd = 0.104477 }
+wear_medium = { mean = 0.0626482, sd = 0.0360256 }
+wear_hard = { mean = 0.0542161, sd = 0.029895 }
+noise_s = 0.348489
+stint_s = 0.136022
+wear_alike = 0.801522
+
+[tyres]
+life = { SOFT = 0.526263, MEDIUM = 0.632692, HARD = 0.824569 }
+cliff_s = 0.05
+
+[stop]
+loss_s = { mean = 21.3015, sd = 2.25014 }
+spread_s = 1.64346
+slow_share = 0.0997732
+slow_extra_s = 9.45641
+under_sc = 0.601879
+under_vsc = 0.684406
+
+[cautions]
+sc = { per_lap = 0.00873197, laps = 4.72098, laps_sd = 2.3215, lap_factor = 1.66781 }
+vsc = { per_lap = 0.00721336, laps = 1.18412, laps_sd = 0.546966, lap_factor = 1.2466 }
+red = { per_lap = 0.00569476, laps = 19.1043, laps_sd = 7.8693, lap_factor = 14.6631 }
+
+[field]
+retire_per_lap = 0.00233853
+grid_s = 0.0604228
+car_sd = 0.369655
+pass_ease = -3.02416
+pass_bite = 2.14818
+
+[rules]
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = true
+compounds_needed = 2
+sets_needed = 1
+max_laps_on_a_set = 999
+
+[policy]
+base = -2.46076
+gain = 0.246615
+caution = 1.17901
+cover = 0.390166
+traffic = -0.292848
+age = 2.77058
+run = -1.76291

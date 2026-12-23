@@ -1,0 +1,59 @@
+# Fitted by `uv --directory fit run python -m undercut_fit params`; not edited by hand.
+schema = 1
+race = "2025-02"
+circuit = "Shanghai"
+season = 2025
+fitted_through = "2025-03-16"
+fitted_on = 47
+data = "26df0cd9caf0fba3de3cddc5622cb39a74f2fb254baaf15be2650b6ed9c0600f"
+
+[pace]
+trend = { mean = 0.0602325, sd = 0.0144345 }
+soft = { mean = -0.352153, sd = 0.722287 }
+hard = { mean = 0.0766269, sd = 0.468369 }
+wear_soft = { mean = 0.13385, sd = 0.19871 }
+wear_medium = { mean = 0.0829911, sd = 0.0349733 }
+wear_hard = { mean = 0.0781279, sd = 0.0274442 }
+noise_s = 0.384175
+stint_s = 0.10689
+wear_alike = 0.514994
+
+[tyres]
+life = { SOFT = 0.510577, MEDIUM = 0.615182, HARD = 0.810345 }
+cliff_s = 0.05
+
+[stop]
+loss_s = { mean = 22.4516, sd = 0.966243 }
+spread_s = 1.54969
+slow_share = 0.0897666
+slow_extra_s = 10.7076
+under_sc = 0.672861
+under_vsc = 0.722839
+
+[cautions]
+sc = { per_lap = 0.0123453, laps = 5.33689, laps_sd = 2.27362, lap_factor = 1.56701 }
+vsc = { per_lap = 0.00804003, laps = 1.13025, laps_sd = 0.599882, lap_factor = 1.26001 }
+red = { per_lap = 0.00253965, laps = 18.8811, laps_sd = 7.30604, lap_factor = 14.6631 }
+
+[field]
+retire_per_lap = 0.00187839
+grid_s = 0.0818898
+car_sd = 0.393879
+pass_ease = -2.50919
+pass_bite = 2.13253
+
+[rules]
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = false
+compounds_needed = 2
+sets_needed = 1
+max_laps_on_a_set = 999
+
+[policy]
+base = -2.25535
+gain = 0.21442
+caution = 1.27439
+cover = 0.627149
+traffic = -0.256931
+age = 2.37394
+run = -2.24491

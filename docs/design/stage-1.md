@@ -22,8 +22,9 @@ owner explains it back, decision log).
    the tools (FastF1, OpenF1, TUM race-simulation, Monte Carlo and survival-model libraries in Rust
    and Python), pin the best, write the field's practice with sources, set up the repo's gate
    (fmt, clippy, tests, Python tests, pre-push hook) and CI with the three-OS hash check.
-1. **Pull every race since 2023** (FastF1 + OpenF1 historical, free, 30 requests a minute: pull
-   once, cache outside git). Each pull gets a snapshot hash plus schema and data-quality checks,
+1. **Pull every race since 2023** (OpenF1 historical, free, 30 requests a minute, plus Jolpica's
+   official results; FastF1 was the plan, but F1's own archive has needed an F1 TV login since October
+   2026: pull once, cache outside git). Each pull gets a snapshot hash plus schema and data-quality checks,
    because both sources correct data after the fact. Practice, sprint and qualifying included.
 2. **Race state at any lap**, each decision taken at the last moment the team could still call the
    stop before pit entry. After 1.

@@ -32,7 +32,7 @@ after three review rounds, all four questions answered 2026-12-19.
 | Part | Built in |
 |---|---|
 | Engine: race state, Monte Carlo, gap finder (`crates/engine`) | Rust, deterministic, no I/O |
-| Data pull and model fitting (`fit/`) | Python: FastF1, OpenF1 |
+| Data pull and model fitting (`fit/`) | Python: OpenF1, checked against Jolpica's official results |
 | One shared parameter file | written by `fit/`, read by the engine, tested on both sides |
 | Python bindings (Stage 3) | PyO3 |
 | Live service (Stage 2) | Rust, reads OpenF1 live (sponsor tier, EUR 9.90/month, ~3 s delay) |

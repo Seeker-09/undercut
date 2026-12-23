@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 use undercut_engine::gaps::{self, Did, FALSE_SHARE, Measured, Question};
 use undercut_engine::race::Race;
 use undercut_engine::sim::Call;
+use undercut_engine::state;
 
 use crate::call::{SEED, in_order, name};
 use crate::files;
@@ -32,9 +33,10 @@ pub fn run(args: &[String]) -> Result<String, String> {
         .zip(answers)
         .filter_map(|(q, a)| Some((q, a?)))
         .collect();
-    let chances: Vec<f64> = asked.iter().map(|(_, m)| m.chance).collect();
-    let named = gaps::beyond_chance(&chances);
-    let unknown = questions.len() - asked.len();
+    let measured: Vec<&Measured> = asked.iter().map(|(_, m)| m).collect();
+    let named = gaps::named(&measured);
+    let judged = measured.iter().filter(|m| !m.is_a_guess()).count();
+    let unknown = questions.len() - judged;
     if as_json {
         let all: Vec<Value> = asked
             .iter()
@@ -43,7 +45,8 @@ pub fn run(args: &[String]) -> Result<String, String> {
             .collect();
         return Ok(json!({
             "race": race.id, "name": race.name, "season": race.season, "laps": race.laps,
-            "false_share": FALSE_SHARE, "cannot_tell": unknown, "questions": all,
+            "false_share": FALSE_SHARE, "judged": judged, "cannot_tell": unknown,
+            "questions": all,
         })
         .to_string());
     }
@@ -58,7 +61,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
         race.season,
         race.name,
         found.len(),
-        asked.len(),
+        judged,
     );
     #[allow(clippy::cast_precision_loss)] // a race has under two hundred
     let by_chance = found.len() as f64 * FALSE_SHARE;
@@ -90,10 +93,19 @@ pub fn in_words(race: &Race, question: &Question, m: &Measured) -> String {
     };
     let gained = m.gained();
     let (low, high) = gained.range();
+    let notice = notice_s(race, question.car, m.better.lap).map_or(String::new(), |s| {
+        format!("; the race was slowed {s:.0} s before the pit entry")
+    });
     format!(
-        "{who} {did}; {better} was better by about {:.1} points (90% range {low:.1} to {high:.1})",
+        "{who} {did}; {better} would have been worth about {:.1} points more (90% range {low:.1} to {high:.1}){notice}",
         gained.mean
     )
+}
+
+/// How many seconds before the pit entry the race was slowed; `None` on a green track.
+#[allow(clippy::cast_precision_loss)] // a race is under 2^31 ms
+pub fn notice_s(race: &Race, car: u32, lap: u32) -> Option<f64> {
+    state::notice_ms(race, car, lap).map(|ms| ms as f64 / 1000.0)
 }
 
 fn as_value(race: &Race, question: &Question, m: &Measured, gap: bool) -> Value {
@@ -101,10 +113,11 @@ fn as_value(race: &Race, question: &Question, m: &Measured, gap: bool) -> Value 
     let (low, high) = gained.range();
     let side = |i: usize| {
         let v = &m.verdicts[i];
-        json!({"call": name(v.call), "place": v.place, "places": [v.places.0, v.places.1], "points": v.points})
+        json!({"call": name(v.call), "unseen": v.unseen, "place": v.place, "places": [v.places.0, v.places.1], "points": v.points})
     };
     json!({
         "car": question.car, "code": code(race, question.car), "lap": m.better.lap, "gap": gap,
+        "guess": m.is_a_guess(), "notice_s": notice_s(race, question.car, m.better.lap),
         "points": gained.mean, "range": [low, high], "chance": m.chance,
         "did": side(0), "better": side(1), "words": in_words(race, question, m),
     })

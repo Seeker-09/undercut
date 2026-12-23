@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from undercut_fit import backtest, export, order, params, pull, quality, sources
+from undercut_fit import backtest, export, order, params, pull, quality, replay, sources
 from undercut_fit.cache import REPO, Store
 
 if TYPE_CHECKING:
@@ -33,6 +33,8 @@ def main(argv: list[str]) -> int:
     fitter.add_argument("race", nargs="+", help="a race id such as 2026-09, or a season")
     scorer = commands.add_parser("backtest", help="foretell a season's races and score it")
     scorer.add_argument("--season", type=int, default=2026)
+    replayer = commands.add_parser("replay", help="pull one race and reproduce the page's numbers")
+    replayer.add_argument("race", nargs="?", default="2026-01", help="a race the page shows")
     args = parser.parse_args(argv)
     actions: dict[str, Callable[[], int]] = {
         "pull": lambda: _pull(args),
@@ -41,6 +43,7 @@ def main(argv: list[str]) -> int:
         "races": _races,
         "order": lambda: _write("race-order.md", order.report(Store(), args.engine)),
         "params": lambda: _params(set(args.race)),
+        "replay": lambda: replay.run(args.race, Store(), _say),
         "backtest": lambda: _done(f"wrote {backtest.write(args.season)}"),
     }
     return actions[args.command]()

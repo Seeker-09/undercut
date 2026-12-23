@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undercut: was Ferrari's Melbourne call wrong?</title>
+<meta name="description" content="A race strategy engine that replays real pit calls using only what the team knew at the time. First race: Melbourne 2026.">
+<meta property="og:title" content="Ferrari took the blame for a call that was too close to call">
+<meta property="og:description" content="A race strategy engine that replays real pit calls using only what the team knew at the time.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23101418'/%3E%3Cpath d='M3 5h5l3 6h2' fill='none' stroke='%23ffd84a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="name" href="#top">Undercut</a>
+  <nav><a href="#gaps">Gaps</a><a href="#proof">Proof</a><a href="#run">Run it</a><a href="https://github.com/Seeker-09/undercut">Code</a></nav>
+</header>
+
+<main id="top">
+<section class="opening">
+  <h1>Ferrari took the blame for a call that was too close to call</h1>
+  <div class="lead">
+    <p>Melbourne, March 2026. Charles Leclerc leads. On lap 12 the race is slowed, which makes a pit stop about a third cheaper. Mercedes brings both cars in. Ferrari keeps both out, finishes third and fourth, and is <a href="https://www.motorsport.com/f1/news/ferrari-will-face-questions-after-vsc-strategy-call-in-australian-gp-says-bernie-collins/10803328/">asked why</a>.</p>
+    <p>Undercut played the rest of that race out <b data-from="futures">1,280</b> times for each choice Leclerc had, using only what was known on that lap. Stopping for hard tyres came out at</p>
+    <p class="figure"><mark data-from="hard">−0.6 points</mark> <span>against staying out</span></p>
+    <p>with nine chances in ten that it lies between <b data-from="hard-low">−1.6</b> and <b data-from="hard-high">+0.4</b>. On what Ferrari could know, neither choice was clearly right.</p>
+  </div>
+</section>
+
+<section class="tool" aria-label="Ask the engine about any call in this race">
+  <div class="race">
+    <h2>The race, lap by lap</h2>
+    <p class="hint">Pick any lap on the chart, and any car, to ask about that call.</p>
+    <div id="race" class="plot"></div>
+    <div class="pickers">
+      <label>Car <select id="car"><option>Leclerc</option></select></label>
+      <label class="wide">Lap <output id="lapno">12</output><input id="lap" type="range" min="1" max="57" value="12"></label>
+    </div>
+  </div>
+  <div class="answer" aria-live="polite">
+    <h2 id="who">Leclerc, end of lap 12</h2>
+    <p id="now" class="hint">&nbsp;</p>
+    <div id="options" class="options"></div>
+    <p id="verdict"></p>
+    <p id="guess" class="hint"></p>
+  </div>
+</section>
+
+<section class="second">
+  <h2>The second chance lasted four seconds</h2>
+  <p>The race was slowed again on lap 18, and Ferrari stayed out again. But the signal came <b data-from="notice-lec">4</b> seconds before Leclerc reached the pit entry, and <b data-from="notice-ham">7</b> before Lewis Hamilton did. By the time they came round again, race control had closed the pit lane so that a stopped car could be moved. The engine knows both: on lap 18 it finds a stop <button class="link" data-ask="LEC-18">too close to call</button>, and on lap 19 <button class="link" data-ask="LEC-19">there was no stop to make</button>.</p>
+  <p>Next to the stop Leclerc did make, on lap 25 at full price, stopping on lap 18 comes out <b data-from="late">0.7</b> points better (<span data-from="late-low">0.2</span> to <span data-from="late-high">1.2</span>). That only just clears the bar for a missed chance, and four seconds is not long to see one.</p>
+</section>
+
+<section id="gaps">
+  <h2>Most of the points thrown away were in the midfield</h2>
+  <p>Of <b data-from="judged">48</b> calls it could judge, <b data-from="named">6</b> were worse than another the team had, by more than chance explains. One is Leclerc on lap 18. The rest are a single moment: a short virtual safety car on lap 33, when a stop for fresh medium tyres was cheap. At most one in ten of the gaps it names should be luck.</p>
+  <p class="hint">On <span data-from="cannot">34</span> more it can't tell, mostly because the better call would need tyres to last longer than teams have run them. Gaps are measured on eight times as many futures as the chart above, so a figure can differ by a tenth.</p>
+  <div id="gaps-list" class="gaps"></div>
+</section>
+
+<section id="proof">
+  <h2>Why believe it</h2>
+  <div class="proof">
+    <div>
+      <p>The engine foretold <b data-from="races">20</b> races of 2026 from parameters fitted only on the races before each one, at five moments per race.</p>
+      <ul>
+        <li><b>Where each car would finish.</b> It beat a simple guess from past races at the same track by <b data-from="saved">0.13</b> places a car (nine in ten redraws put that between <span data-from="saved-low">0.07</span> and <span data-from="saved-high">0.20</span>).</li>
+        <li><b>When teams would first stop.</b> No better than the window Pirelli publishes before the race: <b data-from="stop-engine">7.5</b> laps out, against <b data-from="stop-pirelli">6.3</b>.</li>
+        <li><b>Long shots.</b> It is too sure about them. Cars it gave a <span data-from="long-said">1%</span> chance of points scored <span data-from="long-happened">4%</span> of the time.</li>
+        <li><b>Rain.</b> It has no model of wet tyres yet, so in three of the season's races it refuses to answer.</li>
+      </ul>
+      <p><a href="https://github.com/Seeker-09/undercut/blob/main/docs/reports/backtest.md">The whole backtest</a>, with what each part of the model earns.</p>
+    </div>
+    <figure>
+      <figcaption>When it says 70%, does it happen 70% of the time? <span class="hint">Chance of scoring points; on the line is perfect.</span></figcaption>
+      <div id="calibration" class="plot square"></div>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>How a call is judged</h2>
+  <ol>
+    <li><b>Stop the clock.</b> The race is rebuilt as it stood three seconds before the car reached the pit entry. Nothing that happened later is read, and a test pins that.</li>
+    <li><b>Learn the pace.</b> Each car's speed and each tyre's wear come from its clean laps so far, blended with every race since 2023.</li>
+    <li><b>Play it out.</b> The rest of the race runs over and over. Rivals answer, safety cars come out, engines fail. Every choice meets the same luck, so a difference between two choices is the choice.</li>
+    <li><b>Say how sure.</b> Pace and wear are only half known, so each block of futures draws them afresh. If the range crosses zero, the answer is that it can't tell.</li>
+  </ol>
+</section>
+
+<section id="run">
+  <h2>Check it yourself</h2>
+  <p>One command pulls the race, checks it is the data this page was made from, plays every call out again, and compares the result with this page byte for byte.</p>
+  <pre tabindex="0"><code>docker run --rm $(docker build -q https://github.com/Seeker-09/undercut.git)</code></pre>
+</section>
+</main>
+
+<footer>
+  <p>Undercut is unofficial and not associated with Formula 1 or any team. Built for study, not for sale.</p>
+  <p>Results worked out from <a href="https://openf1.org">OpenF1</a> and <a href="https://github.com/jolpica/jolpica-f1">Jolpica</a> data, both under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; the files in <code>data/</code> here carry the same licence. Typeface: Manrope, under the <a href="fonts/OFL.txt">Open Font License</a>. Code: MIT or Apache-2.0.</p>
+</footer>
+<noscript><p>The charts and the questions need JavaScript. The backtest and the gap report are in the repository.</p></noscript>
+</body>
+</html>

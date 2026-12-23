@@ -77,6 +77,14 @@ class Status:
 
 
 @dataclass(frozen=True)
+class Closure:
+    """A spell with the pit lane's entry closed; `to_ms` is None where it never opened again."""
+
+    from_ms: int
+    to_ms: int | None
+
+
+@dataclass(frozen=True)
 class Weather:
     """A weather reading."""
 
@@ -92,6 +100,7 @@ class Race:
 
     cars: list[Car]
     track: list[Status]
+    pit_closed: list[Closure]
     weather: list[Weather]
 
 
@@ -144,7 +153,8 @@ def assemble(tables: Tables) -> tuple[Race, list[Issue]]:
         for r in sorted(tables["weather"], key=lambda r: str(r["date"]))
     ]
     track = _track(build.clock, tables["race_control"], sorted(leader.values()))
-    return Race(cars, track, weather), build.issues
+    closed = _pit_closed(build.clock, tables["race_control"])
+    return Race(cars, track, closed, weather), build.issues
 
 
 def _of(driver: int, rows: Iterable[Row]) -> list[Row]:
@@ -303,6 +313,19 @@ def _safety_car(track: list[Status], t_ms: int, message: str, leader_crossings: 
         restart = next((c for c in leader_crossings if c > t_ms), None)
         if restart is not None:
             _turn(track, restart, "green")
+
+
+def _pit_closed(clock: _Clock, rows: list[Row]) -> list[Closure]:
+    """Read when the pit lane's entry was closed out of race control's messages."""
+    spells: list[Closure] = []
+    for row in sorted(rows, key=lambda r: str(r["date"])):
+        shut = bool(spells) and spells[-1].to_ms is None
+        message = (row["message"] or "").strip()
+        if message == "PIT LANE ENTRY CLOSED" and not shut:
+            spells.append(Closure(clock.ms(row["date"]), None))
+        elif message == "PIT LANE ENTRY OPEN" and shut:
+            spells[-1] = Closure(spells[-1].from_ms, clock.ms(row["date"]))
+    return spells
 
 
 def _track(clock: _Clock, rows: list[Row], leader_crossings: list[int]) -> list[Status]:

@@ -1,0 +1,621 @@
+{
+ "season": 2026,
+ "races": 20,
+ "refused": [
+  {
+   "race": "2026-04",
+   "moment": 15,
+   "why": "too few clean laps have been run to know anyone's pace"
+  },
+  {
+   "race": "2026-05",
+   "moment": 15,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-05",
+   "moment": 30,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-05",
+   "moment": 45,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-05",
+   "moment": 60,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-05",
+   "moment": 75,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-10",
+   "moment": 15,
+   "why": "too few clean laps have been run to know anyone's pace"
+  },
+  {
+   "race": "2026-13",
+   "moment": 15,
+   "why": "too few clean laps have been run to know anyone's pace"
+  },
+  {
+   "race": "2026-16",
+   "moment": 15,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-16",
+   "moment": 30,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-16",
+   "moment": 45,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-16",
+   "moment": 60,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-16",
+   "moment": 75,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-20",
+   "moment": 15,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-20",
+   "moment": 30,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-20",
+   "moment": 45,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-20",
+   "moment": 60,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-20",
+   "moment": 75,
+   "why": "the track is or has been wet: this model only knows dry tyres"
+  },
+  {
+   "race": "2026-21",
+   "moment": 15,
+   "why": "too few clean laps have been run to know anyone's pace"
+  }
+ ],
+ "scores": {
+  "all": {
+   "cars": 1904,
+   "engine": 1.498,
+   "past": 1.6318,
+   "held": 2.1843,
+   "better_than_past": {
+    "mean": 0.1337,
+    "low": 0.068,
+    "high": 0.1985
+   },
+   "better_than_held": {
+    "mean": 0.6863,
+    "low": 0.5602,
+    "high": 0.8113
+   },
+   "points_brier": [
+    0.1081,
+    0.1127
+   ],
+   "podium_brier": [
+    0.0524,
+    0.0641
+   ],
+   "stop_brier": [
+    0.1824,
+    0.208
+   ]
+  },
+  "moments": {
+   "15": {
+    "cars": 335,
+    "engine": 1.8797,
+    "past": 1.9323,
+    "held": 2.6388,
+    "better_than_past": {
+     "mean": 0.0526,
+     "low": -0.0455,
+     "high": 0.1602
+    },
+    "better_than_held": {
+     "mean": 0.7591,
+     "low": 0.551,
+     "high": 0.9665
+    },
+    "points_brier": [
+     0.1345,
+     0.1273
+    ],
+    "podium_brier": [
+     0.0545,
+     0.0497
+    ],
+    "stop_brier": [
+     0.2348,
+     0.2316
+    ]
+   },
+   "30": {
+    "cars": 407,
+    "engine": 1.7197,
+    "past": 1.9001,
+    "held": 2.6364,
+    "better_than_past": {
+     "mean": 0.1804,
+     "low": 0.0609,
+     "high": 0.3028
+    },
+    "better_than_held": {
+     "mean": 0.9167,
+     "low": 0.7381,
+     "high": 1.0823
+    },
+    "points_brier": [
+     0.1146,
+     0.1265
+    ],
+    "podium_brier": [
+     0.0631,
+     0.0682
+    ],
+    "stop_brier": [
+     0.1884,
+     0.2191
+    ]
+   },
+   "45": {
+    "cars": 399,
+    "engine": 1.5218,
+    "past": 1.6824,
+    "held": 2.2456,
+    "better_than_past": {
+     "mean": 0.1606,
+     "low": 0.0889,
+     "high": 0.2326
+    },
+    "better_than_held": {
+     "mean": 0.7238,
+     "low": 0.5621,
+     "high": 0.8903
+    },
+    "points_brier": [
+     0.1076,
+     0.1186
+    ],
+    "podium_brier": [
+     0.0549,
+     0.0697
+    ],
+    "stop_brier": [
+     0.178,
+     0.227
+    ]
+   },
+   "60": {
+    "cars": 390,
+    "engine": 1.322,
+    "past": 1.4845,
+    "held": 1.9538,
+    "better_than_past": {
+     "mean": 0.1625,
+     "low": 0.094,
+     "high": 0.2294
+    },
+    "better_than_held": {
+     "mean": 0.6318,
+     "low": 0.4793,
+     "high": 0.7791
+    },
+    "points_brier": [
+     0.1019,
+     0.1062
+    ],
+    "podium_brier": [
+     0.0469,
+     0.0713
+    ],
+    "stop_brier": [
+     0.1827,
+     0.1991
+    ]
+   },
+   "75": {
+    "cars": 373,
+    "engine": 1.0719,
+    "past": 1.1688,
+    "held": 1.4584,
+    "better_than_past": {
+     "mean": 0.0969,
+     "low": 0.0181,
+     "high": 0.1778
+    },
+    "better_than_held": {
+     "mean": 0.3865,
+     "low": 0.2674,
+     "high": 0.506
+    },
+    "points_brier": [
+     0.0846,
+     0.085
+    ],
+    "podium_brier": [
+     0.0418,
+     0.059
+    ],
+    "stop_brier": [
+     0.1334,
+     0.1386
+    ]
+   }
+  }
+ },
+ "calibration": {
+  "points": [
+   {
+    "cars": 615,
+    "said": 0.0119,
+    "happened": 0.0439
+   },
+   {
+    "cars": 80,
+    "said": 0.145,
+    "happened": 0.2875
+   },
+   {
+    "cars": 72,
+    "said": 0.2498,
+    "happened": 0.2639
+   },
+   {
+    "cars": 72,
+    "said": 0.3451,
+    "happened": 0.3889
+   },
+   {
+    "cars": 59,
+    "said": 0.4475,
+    "happened": 0.339
+   },
+   {
+    "cars": 64,
+    "said": 0.5467,
+    "happened": 0.3594
+   },
+   {
+    "cars": 55,
+    "said": 0.6553,
+    "happened": 0.6182
+   },
+   {
+    "cars": 84,
+    "said": 0.747,
+    "happened": 0.75
+   },
+   {
+    "cars": 232,
+    "said": 0.8662,
+    "happened": 0.8233
+   },
+   {
+    "cars": 571,
+    "said": 0.9407,
+    "happened": 0.9317
+   }
+  ],
+  "stop": [
+   {
+    "cars": 504,
+    "said": 0.0614,
+    "happened": 0.1071
+   },
+   {
+    "cars": 349,
+    "said": 0.1432,
+    "happened": 0.2063
+   },
+   {
+    "cars": 312,
+    "said": 0.2518,
+    "happened": 0.2917
+   },
+   {
+    "cars": 315,
+    "said": 0.3454,
+    "happened": 0.3683
+   },
+   {
+    "cars": 192,
+    "said": 0.4536,
+    "happened": 0.4531
+   },
+   {
+    "cars": 199,
+    "said": 0.5364,
+    "happened": 0.6131
+   },
+   {
+    "cars": 25,
+    "said": 0.6355,
+    "happened": 0.6
+   },
+   {
+    "cars": 3,
+    "said": 0.7784,
+    "happened": 0.0
+   },
+   {
+    "cars": 5,
+    "said": 0.8688,
+    "happened": 1.0
+   }
+  ]
+ },
+ "leftovers": {
+  "circuit": {
+   "Melbourne": {
+    "laps": 809,
+    "over_s": 0.189,
+    "typical_s": 0.481
+   },
+   "Shanghai": {
+    "laps": 816,
+    "over_s": 0.0016,
+    "typical_s": 0.273
+   },
+   "Suzuka": {
+    "laps": 739,
+    "over_s": -0.1811,
+    "typical_s": 0.436
+   },
+   "Miami": {
+    "laps": 834,
+    "over_s": 0.1066,
+    "typical_s": 0.3555
+   },
+   "Monte Carlo": {
+    "laps": 833,
+    "over_s": 0.0057,
+    "typical_s": 0.751
+   },
+   "Catalunya": {
+    "laps": 972,
+    "over_s": -0.4664,
+    "typical_s": 0.646
+   },
+   "Spielberg": {
+    "laps": 986,
+    "over_s": 0.0389,
+    "typical_s": 0.5065
+   },
+   "Silverstone": {
+    "laps": 973,
+    "over_s": -0.1479,
+    "typical_s": 0.383
+   },
+   "Spa-Francorchamps": {
+    "laps": 728,
+    "over_s": 0.1018,
+    "typical_s": 0.2985
+   },
+   "Hungaroring": {
+    "laps": 1118,
+    "over_s": -0.0923,
+    "typical_s": 0.4905
+   },
+   "Zandvoort": {
+    "laps": 935,
+    "over_s": -0.4338,
+    "typical_s": 0.778
+   },
+   "Monza": {
+    "laps": 800,
+    "over_s": -0.1763,
+    "typical_s": 0.4145
+   },
+   "Madring": {
+    "laps": 1092,
+    "over_s": -0.1975,
+    "typical_s": 0.632
+   },
+   "Baku": {
+    "laps": 667,
+    "over_s": -0.0537,
+    "typical_s": 0.286
+   },
+   "Singapore": {
+    "laps": 1110,
+    "over_s": -0.0293,
+    "typical_s": 0.408
+   },
+   "Austin": {
+    "laps": 1161,
+    "over_s": -0.1681,
+    "typical_s": 0.412
+   },
+   "Mexico City": {
+    "laps": 806,
+    "over_s": 0.0611,
+    "typical_s": 0.3975
+   },
+   "Las Vegas": {
+    "laps": 348,
+    "over_s": 0.2501,
+    "typical_s": 0.3905
+   },
+   "Lusail": {
+    "laps": 1152,
+    "over_s": -0.086,
+    "typical_s": 0.455
+   },
+   "Yas Marina Circuit": {
+    "laps": 993,
+    "over_s": -0.3615,
+    "typical_s": 0.398
+   }
+  },
+  "compound": {
+   "hard": {
+    "laps": 9179,
+    "over_s": -0.1132,
+    "typical_s": 0.458
+   },
+   "medium": {
+    "laps": 5063,
+    "over_s": -0.0316,
+    "typical_s": 0.422
+   },
+   "soft": {
+    "laps": 3630,
+    "over_s": -0.1714,
+    "typical_s": 0.469
+   }
+  },
+  "laps ahead": {
+   "6 to 10": {
+    "laps": 6194,
+    "over_s": -0.1154,
+    "typical_s": 0.471
+   },
+   "11 to 15": {
+    "laps": 5689,
+    "over_s": -0.146,
+    "typical_s": 0.537
+   },
+   "1 to 5": {
+    "laps": 5989,
+    "over_s": -0.0461,
+    "typical_s": 0.358
+   }
+  },
+  "tyre age": {
+   "0 to 9": {
+    "laps": 4942,
+    "over_s": -0.0772,
+    "typical_s": 0.509
+   },
+   "10 to 19": {
+    "laps": 7248,
+    "over_s": -0.0807,
+    "typical_s": 0.408
+   },
+   "20 to 29": {
+    "laps": 3997,
+    "over_s": -0.1094,
+    "typical_s": 0.442
+   },
+   "30 to 39": {
+    "laps": 1214,
+    "over_s": 0.0135,
+    "typical_s": 0.4085
+   },
+   "40 or more": {
+    "laps": 471,
+    "over_s": -0.922,
+    "typical_s": 0.829
+   }
+  },
+  "set": {
+   "one fitted later": {
+    "laps": 3991,
+    "over_s": -0.1277,
+    "typical_s": 0.575
+   },
+   "the one on the car": {
+    "laps": 13881,
+    "over_s": -0.0945,
+    "typical_s": 0.415
+   }
+  },
+  "race run": {
+   "15%": {
+    "laps": 3140,
+    "over_s": -0.2432,
+    "typical_s": 0.4775
+   },
+   "30%": {
+    "laps": 3886,
+    "over_s": -0.11,
+    "typical_s": 0.486
+   },
+   "45%": {
+    "laps": 3807,
+    "over_s": 0.0938,
+    "typical_s": 0.441
+   },
+   "60%": {
+    "laps": 3773,
+    "over_s": -0.1698,
+    "typical_s": 0.443
+   },
+   "75%": {
+    "laps": 3266,
+    "over_s": -0.1063,
+    "typical_s": 0.405
+   }
+  }
+ },
+ "pirelli": {
+  "stops": 286,
+  "engine_laps_out": 7.458,
+  "pirelli_laps_out": 6.3497,
+  "better_than_pirelli": {
+   "mean": -1.1084,
+   "low": -2.5439,
+   "high": 0.1673
+  },
+  "inside_window": 0.3392
+ },
+ "without": {
+  "how hard passing is": {
+   "mean": 0.0159,
+   "low": -0.0075,
+   "high": 0.0386
+  },
+  "what the race so far shows of pace": {
+   "mean": 0.0903,
+   "low": 0.0381,
+   "high": 0.1422
+  },
+  "teams' habits (stop when clear air says so)": {
+   "mean": 0.0419,
+   "low": 0.018,
+   "high": 0.0665
+  },
+  "tyre wear": {
+   "mean": 0.036,
+   "low": 0.0124,
+   "high": 0.0587
+  },
+  "breakdowns": {
+   "mean": 0.0906,
+   "low": 0.0293,
+   "high": 0.152
+  },
+  "safety cars and red flags": {
+   "mean": 0.0029,
+   "low": -0.0012,
+   "high": 0.0073
+  }
+ }
+}

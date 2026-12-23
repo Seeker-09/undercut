@@ -39,8 +39,8 @@ WEAR_KNOWN_SD = 0.03
 """A race that knows its wear no better than this says nothing about how compounds go together."""
 
 OLD_RULES_SD = {"trend": 0.015, "soft": 0.2, "hard": 0.2, "wear": 0.02}
-"""How far the 2026 rules may have moved each effect, all at once: other cars, other tyres (seconds on
-a 90 s lap). About three times what an ordinary winter did between 2023 and 2025."""
+"""How far the 2026 rules may have moved each effect, all at once: other cars, other tyres
+(seconds on a 90 s lap). About three times what an ordinary winter did between 2023 and 2025."""
 
 
 @dataclass(frozen=True)

@@ -43,8 +43,12 @@ def pull_openf1(  # noqa: PLR0913 (the last two are the command's own flags)
     before: str,
     refresh: bool = False,
     accept: bool = False,
+    only: int | None = None,
 ) -> Report:
-    """Pull every OpenF1 session of `years` that ended before `before`, a meeting at a time."""
+    """Pull every OpenF1 session of `years` that ended before `before`, a meeting at a time.
+
+    `only` keeps to the one meeting with that key.
+    """
     report = Report()
     keeper = _Keeper(store, report, accept)
     new_fields: set[str] = set()
@@ -53,7 +57,8 @@ def pull_openf1(  # noqa: PLR0913 (the last two are the command's own flags)
         sessions = _rows(fetch(f"{sources.OPENF1}/sessions?year={year}"))
         meetings: dict[int, list[Row]] = {}
         for session in sessions:
-            if not session["is_cancelled"] and session["date_end"] < before:
+            wanted = only in {None, session["meeting_key"]}
+            if wanted and not session["is_cancelled"] and session["date_end"] < before:
                 meetings.setdefault(session["meeting_key"], []).append(session)
         for meeting, its_sessions in sorted(meetings.items()):
             for table in sources.OPENF1_TABLES:
@@ -85,15 +90,19 @@ def pull_jolpica(  # noqa: PLR0913
     before: str,
     refresh: bool = False,
     accept: bool = False,
+    only: str | None = None,
 ) -> Report:
-    """Pull the official results, lap positions and stops of every race run before `before`."""
+    """Pull the official results, lap positions and stops of every race run before `before`.
+
+    `only` keeps to the one round with that number.
+    """
     report = Report()
     keeper = _Keeper(store, report, accept)
     for year in years:
         manifest = store.manifest("jolpica", year)
         season = _races(fetch(f"{sources.JOLPICA}/{year}.json?limit={PAGE}"))
         for race in season:
-            if race["date"] >= before[:10]:
+            if race["date"] >= before[:10] or only not in {None, race["round"]}:
                 continue
             number = race["round"]
             facts = {"race": race["raceName"], "date": race["date"]}

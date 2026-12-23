@@ -39,4 +39,77 @@ the academic baseline is 10,000 races per simulation, judged by convergence acro
 **What surprised us.** Release and debug builds print the same hash (Linux, 2026-12-20): Rust never fuses `a * b + c`
 on its own, so only an explicit `mul_add` could split them, and the engine refuses it.
 
-**Prediction vs result.** Step 4 measures how the answer settles as futures grow.
+**Prediction vs result.** Measured in step 4 (the table in `docs/learn/step-4.md`); the prediction is still
+the owner's to make before opening it.
+
+Steps 1 to 7 were built straight through (2026-12-23) on the owner's word, so their predictions are asked in
+`docs/learn/step-N.md`, above each answer, and are written here as the owner makes them.
+
+## Step 1: every race since 2023 (2026-12-23)
+
+**Chosen.** OpenF1 for timing, Jolpica for the official results and as a check on it. Every table is hashed;
+what the sources got wrong is repaired by rule and listed in `docs/reports/data-quality.md`.
+
+**Turned down.** FastF1, the survey's pick: F1's own archive, which it reads, has needed an F1 TV login since
+October 2026. Car telemetry and positions: large, and nothing in the small model reads them. Miami 2025, which
+has no lap 1 start times.
+
+**What surprised us.** Only 31 of 93 races had nothing wrong. 226 stops are missing from the pit table.
+
+## Step 2: the race at any moment (2026-12-23)
+
+**Chosen.** Everything is asked by the clock, never by lap number: the last moment to call a stop is three
+seconds before the pit entry. Tests rewrite the future of made-up races and check that nothing moves.
+
+**What surprised us.** A property test found the state reading a line crossing from the future, for a car that
+broke down a lap ahead of the leader.
+
+## Step 3: the small model (2026-12-23)
+
+**Chosen.** One regression over clean laps (trend, compound, wear), pooled across tracks; stop costs, cautions,
+breakdowns, passing and teams' stopping habits measured apart. All races before the 2026 rules share one unknown
+step, and the three tyres share part of their doubt about wear.
+
+**Turned down.** A neural network (too few races, no reasons given). A car drifting faster or slower through a
+race (0.001 places better, so out). Counting laps in the race itself for less (no clear gain).
+
+**What surprised us.** With old races treated as independent, real wear on the hards landed 4.5 error bars away.
+
+## Step 4: the engine (2026-12-23)
+
+**Chosen.** Closed-loop futures with every team deciding; one set of luck shared by all options; 64 blocks, each
+drawing its own version of what is unknown, so doubt and luck are told apart; 10,240 futures of each option.
+
+**Turned down.** Fixed rivals (an undercut would always work). A 3D or physical car model (stage 4).
+
+**What surprised us.** Three wrong answers that looked confident, each found by asking about a race we knew: the
+field bunched up the instant a safety car came out; teams waited ten laps for cautions that rarely come; and a
+car stopping behind the safety car came out in front of the queue.
+
+## Step 5: the backtest (2026-12-23)
+
+**Chosen.** Each 2026 race foretold with parameters from the races before it, scored as odds (CRPS and Brier),
+against simple guesses and Pirelli's window, with ranges from redrawing whole races.
+
+**What surprised us.** The engine is no better than Pirelli's published window at foretelling first stops, and
+teams stop inside that window only a third of the time.
+
+## Step 6: the gap finder (2026-12-23)
+
+**Chosen.** One question a stint and one a stop; the best option measured again on fresh futures; the false
+discovery rate held at 10%; nothing named that rests on tyres lasting longer than teams have run them, or that is
+worth under a tenth of a point; how long the team had to decide printed beside each.
+
+**Turned down.** Naming Verstappen's lap 41 stop, the largest number in the race: it needs 40-lap mediums.
+
+**What surprised us.** The race we picked for Ferrari's blunder shows four seconds of one, on
+lap 18, and only just. The clear missed chances are in the midfield, on lap 33. And a check against news reports showed the pit lane had been closed on lap 19, which the
+engine had not known.
+
+## Step 7: showing it (2026-12-23)
+
+**Chosen.** A static page with no build step and no dependencies, headlined by the finding; its prose tested
+against its data; one Docker command that reproduces it byte for byte; a video cut from the page by a script.
+
+**Turned down.** A web framework and a chart library: three files need neither. Lap times on the chart: positions
+tell the story without republishing timing data.

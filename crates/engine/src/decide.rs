@@ -17,6 +17,9 @@ use crate::state;
 
 /// The blocks a call is judged on.
 pub const BLOCKS: u64 = 64;
+/// The share of an option's futures on tyres older than teams have run them from which its worth is
+/// a guess.
+pub const GUESS: f64 = 0.10;
 /// The futures in each: [`BLOCKS`] times this is what a live call plays for every option.
 pub const FUTURES: u32 = 160;
 /// How many standard deviations hold nine in ten.
@@ -144,7 +147,11 @@ impl<'a> Decision<'a> {
     ) -> Result<Self, String> {
         let t = state::deadline(race, number, lap)
             .ok_or_else(|| format!("car {number} did not finish lap {lap}"))?;
-        let mut decision = prepare(race, params, &seen::at(race, t), seed)?;
+        let now = seen::at(race, t);
+        if now.state.pit_closed {
+            return Err("the pit lane's entry was closed, so there was no stop to make".into());
+        }
+        let mut decision = prepare(race, params, &now, seed)?;
         let car = race.cars.iter().position(|c| c.number == number);
         decision.car = car.ok_or("no such car")?;
         decision.lap = decision.field.lap_of(decision.car);
@@ -348,7 +355,7 @@ fn estimate(blocks: impl Iterator<Item = (f64, f64)>) -> Estimate {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::race::TrackChange;
+    use crate::race::{Closure, TrackChange};
     use crate::sample;
 
     fn verdicts(race: &Race, car: u32, lap: u32) -> Vec<Verdict> {
@@ -454,6 +461,12 @@ mod tests {
         let mut wet = race.clone();
         wet.cars[7].laps[0].tyre = Tyre::Intermediate;
         assert!(why(&wet, 30).contains("wet"));
+        let mut shut = race.clone();
+        shut.pit_closed = vec![Closure {
+            from_ms: 1_000_000,
+            to_ms: None,
+        }];
+        assert!(why(&shut, 30).contains("closed"));
         let mut red = race;
         red.track.push(TrackChange {
             t_ms: 1_000_000,

@@ -7,6 +7,7 @@ use undercut_engine::race::{Car, Race, Status};
 use undercut_engine::state;
 
 use crate::call::{SEED, in_order};
+use crate::gaps::notice_s;
 use crate::{files, number, pairs};
 
 /// Futures in each block unless told another: an eighth of a live call's, for a race has over
@@ -57,7 +58,8 @@ pub fn run(args: &[String]) -> Result<String, String> {
                         Status::Red => "red",
                     };
                     json!({"lap": lap.n, "place": place, "tyre": format!("{:?}", lap.tyre),
-                           "age": lap.age, "in": lap.pit_in, "status": status, "options": call})
+                           "age": lap.age, "in": lap.pit_in, "status": status,
+                           "notice_s": notice_s(&race, car.number, lap.n), "options": call})
                 })
                 .collect();
             json!({"number": car.number, "code": car.code, "grid": car.grid, "laps": laps})

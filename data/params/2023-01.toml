@@ -1,0 +1,59 @@
+# Fitted by `uv --directory fit run python -m undercut_fit params`; not edited by hand.
+schema = 1
+race = "2023-01"
+circuit = "Sakhir"
+season = 2023
+fitted_through = ""
+fitted_on = 0
+data = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+
+[pace]
+trend = { mean = 0.0, sd = 0.5 }
+soft = { mean = 0.0, sd = 0.5 }
+hard = { mean = 0.0, sd = 0.5 }
+wear_soft = { mean = 0.0, sd = 0.5 }
+wear_medium = { mean = 0.0, sd = 0.5 }
+wear_hard = { mean = 0.0, sd = 0.5 }
+noise_s = 0.4
+stint_s = 0.1
+wear_alike = 0.0
+
+[tyres]
+life = { SOFT = 0.7, MEDIUM = 0.7, HARD = 0.7 }
+cliff_s = 0.05
+
+[stop]
+loss_s = { mean = 22.0, sd = 3.0 }
+spread_s = 1.5
+slow_share = 0.05
+slow_extra_s = 10.0
+under_sc = 0.5
+under_vsc = 0.6
+
+[cautions]
+sc = { per_lap = 0.01, laps = 4.0, laps_sd = 2.0, lap_factor = 1.4 }
+vsc = { per_lap = 0.01, laps = 4.0, laps_sd = 2.0, lap_factor = 1.4 }
+red = { per_lap = 0.01, laps = 4.0, laps_sd = 2.0, lap_factor = 1.4 }
+
+[field]
+retire_per_lap = 0.00142857
+grid_s = 0.06
+car_sd = 0.5
+pass_ease = -2.0
+pass_bite = 1.0
+
+[rules]
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = true
+compounds_needed = 2
+sets_needed = 1
+max_laps_on_a_set = 999
+
+[policy]
+base = -2.5
+gain = 0.5
+caution = 0.0
+cover = 0.0
+traffic = 0.0
+age = 0.0
+run = 0.0

@@ -1,0 +1,59 @@
+# Fitted by `uv --directory fit run python -m undercut_fit params`; not edited by hand.
+schema = 1
+race = "2023-19"
+circuit = "Mexico City"
+season = 2023
+fitted_through = "2023-10-22"
+fitted_on = 18
+data = "4ddb7e90d2131135c25f1b88e87945df19980e6226de3599fc76b1d5d3de367b"
+
+[pace]
+trend = { mean = 0.0566939, sd = 0.0139514 }
+soft = { mean = -0.164833, sd = 0.619876 }
+hard = { mean = 0.0728146, sd = 0.460627 }
+wear_soft = { mean = 0.0953592, sd = 0.113601 }
+wear_medium = { mean = 0.063952, sd = 0.0382159 }
+wear_hard = { mean = 0.0561193, sd = 0.0307922 }
+noise_s = 0.337387
+stint_s = 0.135062
+wear_alike = 0.786075
+
+[tyres]
+life = { SOFT = 0.529487, MEDIUM = 0.634615, HARD = 0.827586 }
+cliff_s = 0.05
+
+[stop]
+loss_s = { mean = 21.2875, sd = 2.50583 }
+spread_s = 1.69387
+slow_share = 0.106667
+slow_extra_s = 9.58254
+under_sc = 0.630167
+under_vsc = 0.670362
+
+[cautions]
+sc = { per_lap = 0.00755556, laps = 5.0962, laps_sd = 2.45492, lap_factor = 1.61354 }
+vsc = { per_lap = 0.00755556, laps = 1.20288, laps_sd = 0.577409, lap_factor = 1.23318 }
+red = { per_lap = 0.00488889, laps = 4.0, laps_sd = 2.0, lap_factor = 13.0578 }
+
+[field]
+retire_per_lap = 0.00217316
+grid_s = 0.0625995
+car_sd = 0.344281
+pass_ease = -3.07126
+pass_bite = 2.10378
+
+[rules]
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = true
+compounds_needed = 2
+sets_needed = 1
+max_laps_on_a_set = 999
+
+[policy]
+base = -2.43645
+gain = 0.243817
+caution = 1.15323
+cover = 0.45384
+traffic = -0.254934
+age = 2.40484
+run = -1.60739

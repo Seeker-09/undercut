@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 
 /// The layout of the race file this engine reads.
-pub const SCHEMA: u32 = 1;
+pub const SCHEMA: u32 = 2;
 
 /// A tyre compound, by the name painted on it for the weekend.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
@@ -63,6 +63,15 @@ pub struct TrackChange {
     pub t_ms: i64,
     /// What it changed to.
     pub status: Status,
+}
+
+/// A spell in which race control had the pit lane's entry closed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub struct Closure {
+    /// When it closed.
+    pub from_ms: i64,
+    /// When it opened again; `None` where it never did.
+    pub to_ms: Option<i64>,
 }
 
 /// One weather reading.
@@ -167,6 +176,8 @@ pub struct Race {
     pub cars: Vec<Car>,
     /// The track's state through the race, in order.
     pub track: Vec<TrackChange>,
+    /// When the pit lane's entry was closed, in order.
+    pub pit_closed: Vec<Closure>,
     /// The weather through the race, in order.
     pub weather: Vec<Weather>,
     /// How it ended: hindsight, for scoring only.

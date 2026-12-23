@@ -1,0 +1,59 @@
+# Fitted by `uv --directory fit run python -m undercut_fit params`; not edited by hand.
+schema = 1
+race = "2023-21"
+circuit = "Las Vegas"
+season = 2023
+fitted_through = "2023-11-05"
+fitted_on = 20
+data = "a2d0c5b2cef72a4071ae705770c91802862849f5639d0033005542d17494cdee"
+
+[pace]
+trend = { mean = 0.0565723, sd = 0.0129288 }
+soft = { mean = -0.152892, sd = 0.548449 }
+hard = { mean = 0.0723588, sd = 0.440061 }
+wear_soft = { mean = 0.0918114, sd = 0.104477 }
+wear_medium = { mean = 0.0647842, sd = 0.0358287 }
+wear_hard = { mean = 0.0562476, sd = 0.0296604 }
+noise_s = 0.343098
+stint_s = 0.135062
+wear_alike = 0.784426
+
+[tyres]
+life = { SOFT = 0.526515, MEDIUM = 0.634615, HARD = 0.827586 }
+cliff_s = 0.05
+
+[stop]
+loss_s = { mean = 21.29, sd = 2.31126 }
+spread_s = 1.59305
+slow_share = 0.0988235
+slow_extra_s = 9.40354
+under_sc = 0.630167
+under_vsc = 0.670362
+
+[cautions]
+sc = { per_lap = 0.00749803, laps = 4.72846, laps_sd = 2.5375, lap_factor = 1.62447 }
+vsc = { per_lap = 0.00749803, laps = 1.18412, laps_sd = 0.546966, lap_factor = 1.2466 }
+red = { per_lap = 0.00591949, laps = 19.1043, laps_sd = 7.8693, lap_factor = 14.6631 }
+
+[field]
+retire_per_lap = 0.00230129
+grid_s = 0.0625996
+car_sd = 0.344281
+pass_ease = -3.0398
+pass_bite = 2.09158
+
+[rules]
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = true
+compounds_needed = 2
+sets_needed = 1
+max_laps_on_a_set = 999
+
+[policy]
+base = -2.49387
+gain = 0.247219
+caution = 1.16143
+cover = 0.454778
+traffic = -0.285886
+age = 2.63043
+run = -1.62365

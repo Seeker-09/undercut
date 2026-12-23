@@ -1,0 +1,59 @@
+# Fitted by `uv --directory fit run python -m undercut_fit params`; not edited by hand.
+schema = 1
+race = "2026-03"
+circuit = "Suzuka"
+season = 2026
+fitted_through = "2026-03-15"
+fitted_on = 71
+data = "27e9e788a74dfb1783134c56484580fe48fcea2dcb9c7702729e0c05bd4a9ca7"
+
+[pace]
+trend = { mean = 0.0505009, sd = 0.0155921 }
+soft = { mean = -0.255557, sd = 0.632867 }
+hard = { mean = 0.0703681, sd = 0.439077 }
+wear_soft = { mean = 0.108894, sd = 0.156179 }
+wear_medium = { mean = 0.0748785, sd = 0.0340387 }
+wear_hard = { mean = 0.0622238, sd = 0.0302193 }
+noise_s = 0.372995
+stint_s = 0.108456
+wear_alike = 0.510825
+
+[tyres]
+life = { SOFT = 0.5, MEDIUM = 0.62709, HARD = 0.810345 }
+cliff_s = 0.05
+
+[stop]
+loss_s = { mean = 21.8065, sd = 0.592936 }
+spread_s = 1.55191
+slow_share = 0.0948429
+slow_extra_s = 11.2773
+under_sc = 0.656223
+under_vsc = 0.684406
+
+[cautions]
+sc = { per_lap = 0.00576763, laps = 5.66067, laps_sd = 2.2268, lap_factor = 1.58457 }
+vsc = { per_lap = 0.00697355, laps = 1.5258, laps_sd = 0.864326, lap_factor = 1.32954 }
+red = { per_lap = 0.00134315, laps = 18.8811, laps_sd = 7.30604, lap_factor = 14.6631 }
+
+[field]
+retire_per_lap = 0.00177817
+grid_s = 0.0830466
+car_sd = 0.392824
+pass_ease = -3.31374
+pass_bite = 2.16761
+
+[rules]
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = false
+compounds_needed = 2
+sets_needed = 1
+max_laps_on_a_set = 999
+
+[policy]
+base = -2.5474
+gain = 0.198748
+caution = 1.82375
+cover = 0.722866
+traffic = -0.204305
+age = 2.49406
+run = -1.8941

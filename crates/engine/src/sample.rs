@@ -44,6 +44,7 @@ pub fn race(seed: u64) -> Race {
             t_ms: 0,
             status: Status::Green,
         }],
+        pit_closed: vec![],
         weather: vec![],
         result: vec![],
     }

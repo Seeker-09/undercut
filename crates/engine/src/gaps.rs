@@ -7,7 +7,7 @@
 //! measured again on fresh ones. And with many questions asked, some look like gaps by chance
 //! alone: Benjamini and Hochberg's rule holds the share of those among the gaps reported.
 
-use crate::decide::{BLOCKS, Decision, Estimate, FUTURES, Verdict};
+use crate::decide::{BLOCKS, Decision, Estimate, FUTURES, GUESS, Verdict};
 use crate::params::Params;
 use crate::race::{Car, Race, Status};
 use crate::sim::Call;
@@ -15,6 +15,8 @@ use crate::state;
 
 /// At most this share of the gaps reported are expected to be chance.
 pub const FALSE_SHARE: f64 = 0.10;
+/// The least a gap is worth in points: less rounds to nothing.
+const SMALLEST: f64 = 0.1;
 /// The first lap looked at: before it, too little has been seen.
 const FIRST_LAP: u32 = 5;
 /// Futures a block plays while looking for the best option; the measurement plays all of them.
@@ -81,6 +83,13 @@ impl Measured {
     #[must_use]
     pub fn gained(&self) -> Estimate {
         self.verdicts[1].gained
+    }
+
+    /// Whether the better call rests on tyres lasting longer than teams have run them: then the
+    /// engine cannot tell, however sure its numbers look.
+    #[must_use]
+    pub fn is_a_guess(&self) -> bool {
+        self.verdicts[1].unseen >= GUESS
     }
 }
 
@@ -193,7 +202,19 @@ pub fn measure(
     })
 }
 
-/// Which of these are gaps, when at most [`FALSE_SHARE`] of those named may be chance: the most
+/// Which of these are gaps: worth having, not a guess, and not chance.
+#[must_use]
+pub fn named(asked: &[&Measured]) -> Vec<bool> {
+    let sure = |m: &Measured| !m.is_a_guess();
+    let judged = asked.iter().filter(|m| sure(m));
+    let mut real = beyond_chance(&judged.map(|m| m.chance).collect::<Vec<_>>()).into_iter();
+    asked
+        .iter()
+        .map(|m| sure(m) && real.next() == Some(true) && m.gained().mean >= SMALLEST)
+        .collect()
+}
+
+/// Which of these are more than chance, when at most [`FALSE_SHARE`] of those named may be chance: the most
 /// that can be named while the least sure of them still clears its share of the bar.
 #[must_use]
 pub fn beyond_chance(chances: &[f64]) -> Vec<bool> {
@@ -216,6 +237,52 @@ pub fn beyond_chance(chances: &[f64]) -> Vec<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn measured(gained: f64, chance: f64, unseen: f64) -> Measured {
+        let verdict = |call, mean, unseen| Verdict {
+            call,
+            place: 5.0,
+            places: (4, 6),
+            points: 10.0,
+            gained: Estimate { mean, sd: 0.1 },
+            unseen,
+        };
+        let better = Candidate {
+            lap: 20,
+            call: Call::Pit(1),
+        };
+        Measured {
+            better,
+            verdicts: [
+                verdict(Call::Stay, 0.0, 0.9),
+                verdict(better.call, gained, unseen),
+            ],
+            chance,
+        }
+    }
+
+    #[test]
+    fn a_better_call_on_tyres_older_than_anyone_has_run_is_no_gap() {
+        let (sure, guess) = (measured(1.9, 1e-9, 0.0), measured(1.9, 1e-9, 0.86));
+        assert_eq!(named(&[&sure, &guess]), [true, false]);
+        assert!(guess.is_a_guess() && !sure.is_a_guess());
+    }
+
+    #[test]
+    fn a_gap_too_small_to_show_is_no_gap() {
+        assert_eq!(
+            named(&[&measured(0.035, 1e-9, 0.0), &measured(0.1, 1e-9, 0.0)]),
+            [false, true]
+        );
+    }
+
+    #[test]
+    fn a_guess_does_not_raise_the_bar_for_the_rest() {
+        // On its own 0.09 clears one question's bar; among ten, it would not.
+        let mut all = vec![measured(1.0, 0.09, 0.0)];
+        all.resize(10, measured(1.0, 0.9, 0.5));
+        assert!(named(&all.iter().collect::<Vec<_>>())[0]);
+    }
 
     #[test]
     fn chance_alone_is_not_named() {

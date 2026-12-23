@@ -3,17 +3,13 @@
 use core::fmt::Write as _;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use undercut_engine::decide::{BLOCKS, Decision, FUTURES, Verdict};
+use undercut_engine::decide::{BLOCKS, Decision, FUTURES, GUESS, Verdict};
 use undercut_engine::sim::Call;
 
 use crate::{files, number, pairs};
 
 /// The seed every call uses unless told another: the same question gives the same answer.
 pub const SEED: u64 = 2027;
-
-/// The share of an option's futures on tyres older than teams have run them that is worth a
-/// warning.
-const WORTH_SAYING: f64 = 0.10;
 
 /// Answers the command.
 pub fn run(args: &[String]) -> Result<String, String> {
@@ -61,7 +57,7 @@ fn row(v: &Verdict) -> String {
     } else {
         format!("   {:+.2} ({low:+.2} to {high:+.2})", v.gained.mean)
     };
-    let flag = if v.unseen >= WORTH_SAYING {
+    let flag = if v.unseen >= GUESS {
         format!(
             "\n                a guess in part: {:.0}% of these futures run a set longer than teams have",
             100.0 * v.unseen

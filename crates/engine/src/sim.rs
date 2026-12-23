@@ -526,6 +526,19 @@ impl Game<'_, '_> {
             led = true;
             self.slot_in(car, lap, end, slowed, &mut next);
         }
+        // A car that stopped cannot come out ahead of one that was in front of it and drove on. The
+        // safety car's queue crawls and a car alone behind it does not, so its time might say so.
+        let drove_on = next.len();
+        for &car in &late {
+            let started = self.line(lap - 1, car);
+            let in_front = next[..drove_on]
+                .iter()
+                .filter(|&&other| self.line(lap - 1, other) < started)
+                .map(|&other| self.line(lap, other))
+                .fold(f64::NEG_INFINITY, f64::max);
+            let out = self.line(lap, car).max(in_front + HELD_S);
+            self.set_line(lap, car, out);
+        }
         for &car in &late {
             let t = self.line(lap, car);
             let at = next.partition_point(|&other| self.line(lap, other) <= t);
@@ -1000,6 +1013,28 @@ mod tests {
         assert!(after < 9.0 && after < 0.8 * before, "{before} {after}");
         let (before, after) = squeeze(Status::Vsc);
         assert!(after > 0.95 * before, "{before} {after}");
+    }
+
+    #[test]
+    fn nobody_jumps_the_safety_cars_queue_by_stopping() {
+        // Silverstone 2026: Antonelli, ninth in the queue two laps from the end, came out of the
+        // pits first, because the queue crawls and a car alone behind it does not.
+        for ours in 0..20 {
+            let mut table = Table::new(12, 1, quiet);
+            let from = table.line_now() - 200.0;
+            table.luck.cautions = vec![Slowed {
+                from,
+                to: from + 900.0,
+                status: Status::Sc,
+                picked_up: from + 80.0,
+            }];
+            table.params.cautions.sc.lap_factor = 1.6;
+            table.params.policy.base = -50.0;
+            table.play(ours, Call::Pit(2));
+            let ahead = |lap, car: usize| table.line(lap, car) < table.line(lap, ours);
+            let jumped = (0..20).find(|&car| ahead(12, car) && !ahead(13, car));
+            assert_eq!(jumped, None, "car {ours} stopped and came out ahead");
+        }
     }
 
     #[test]

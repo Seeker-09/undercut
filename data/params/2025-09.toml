@@ -1,0 +1,59 @@
+# Fitted by `uv --directory fit run python -m undercut_fit params`; not edited by hand.
+schema = 1
+race = "2025-09"
+circuit = "Catalunya"
+season = 2025
+fitted_through = "2025-05-25"
+fitted_on = 53
+data = "7d528639b52ce644e13674639750ac822f248b5dd04f2c06f668104282134c6e"
+
+[pace]
+trend = { mean = 0.0600985, sd = 0.0142714 }
+soft = { mean = -0.325273, sd = 0.662524 }
+hard = { mean = 0.0713967, sd = 0.428573 }
+wear_soft = { mean = 0.114259, sd = 0.182869 }
+wear_medium = { mean = 0.0820024, sd = 0.0289669 }
+wear_hard = { mean = 0.0739966, sd = 0.0275264 }
+noise_s = 0.372995
+stint_s = 0.10689
+wear_alike = 0.537251
+
+[tyres]
+life = { SOFT = 0.519231, MEDIUM = 0.615385, HARD = 0.810345 }
+cliff_s = 0.05
+
+[stop]
+loss_s = { mean = 22.2247, sd = 0.696335 }
+spread_s = 1.52782
+slow_share = 0.0859873
+slow_extra_s = 11.1449
+under_sc = 0.667542
+under_vsc = 0.697543
+
+[cautions]
+sc = { per_lap = 0.00591409, laps = 5.56116, laps_sd = 2.49122, lap_factor = 1.56701 }
+vsc = { per_lap = 0.00457505, laps = 1.36147, laps_sd = 0.881369, lap_factor = 1.27295 }
+red = { per_lap = 0.00189697, laps = 18.8811, laps_sd = 7.30604, lap_factor = 14.6631 }
+
+[field]
+retire_per_lap = 0.00179073
+grid_s = 0.0814872
+car_sd = 0.384649
+pass_ease = -2.74591
+pass_bite = 2.18073
+
+[rules]
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = false
+compounds_needed = 2
+sets_needed = 1
+max_laps_on_a_set = 999
+
+[policy]
+base = -2.20889
+gain = 0.21499
+caution = 1.39028
+cover = 0.591742
+traffic = -0.175366
+age = 2.42264
+run = -2.46441

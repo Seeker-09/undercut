@@ -56,6 +56,8 @@ pub struct RaceState {
     pub status: Status,
     /// When it took that state.
     pub status_since_ms: i64,
+    /// Whether the pit lane's entry is closed.
+    pub pit_closed: bool,
     /// The last weather reading.
     pub weather: Option<Weather>,
 }
@@ -79,6 +81,15 @@ pub fn deadline(race: &Race, number: u32, lap: u32) -> Option<i64> {
     let lap = car.laps.iter().find(|l| l.n == lap)?;
     let entry = lap.entry_ms.unwrap_or(lap.end_ms - race.entry_to_line_ms);
     Some(entry.min(lap.end_ms) - CALL_MS)
+}
+
+/// How long before the pit entry the race was slowed, for a call made while it is; `None` on a
+/// green track, or where the car never finished that lap.
+#[must_use]
+pub fn notice_ms(race: &Race, number: u32, lap: u32) -> Option<i64> {
+    let entry = deadline(race, number, lap)? + CALL_MS;
+    let then = at(race, entry - CALL_MS);
+    (then.status != Status::Green).then_some(entry - then.status_since_ms)
 }
 
 /// The race as it stood at `t_ms`. Reads nothing that happened later.
@@ -122,6 +133,10 @@ pub fn at(race: &Race, t_ms: i64) -> RaceState {
         cars,
         status,
         status_since_ms: change.map_or(0, |c| c.t_ms),
+        pit_closed: race
+            .pit_closed
+            .iter()
+            .any(|c| c.from_ms <= t_ms && c.to_ms.is_none_or(|to| to > t_ms)),
         weather: race
             .weather
             .iter()
@@ -201,7 +216,7 @@ fn has_stopped(done: &[&Lap], t_ms: i64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::race::{SCHEMA, TrackChange};
+    use crate::race::{Closure, SCHEMA, TrackChange};
     use proptest::prelude::*;
 
     /// A car running even laps: a start offset, a lap time, and stops as (in-lap, new tyre).
@@ -257,6 +272,7 @@ mod tests {
                 t_ms: 0,
                 status: Status::Green,
             }],
+            pit_closed: vec![],
             weather: vec![],
             result: vec![],
         }
@@ -360,6 +376,33 @@ mod tests {
     }
 
     #[test]
+    fn notice_is_from_the_signal_to_the_pit_entry() {
+        let mut race = race(6, vec![car(1, 1, 90_000, 6, &[])]);
+        race.track.push(TrackChange {
+            t_ms: 260_000,
+            status: Status::Vsc,
+        });
+        assert_eq!(notice_ms(&race, 1, 2), None, "green");
+        let line = race.cars[0].laps[2].end_ms;
+        assert_eq!(notice_ms(&race, 1, 3), Some(line - 4_000 - 260_000));
+        assert_eq!(notice_ms(&race, 1, 9), None, "it never ran lap 9");
+    }
+
+    #[test]
+    fn the_pit_lane_is_closed_until_race_control_opens_it() {
+        let mut race = race(6, vec![car(1, 1, 90_000, 6, &[])]);
+        race.pit_closed = vec![Closure {
+            from_ms: 100_000,
+            to_ms: Some(165_000),
+        }];
+        let closed = |t| at(&race, t).pit_closed;
+        assert_eq!(
+            [99_999, 100_000, 164_999, 165_000].map(closed),
+            [false, true, true, false]
+        );
+    }
+
+    #[test]
     fn the_deadline_is_a_call_before_the_pit_entry() {
         let race = race(6, vec![car(1, 1, 90_000, 6, &[(3, Tyre::Hard)])]);
         assert_eq!(
@@ -401,6 +444,10 @@ mod tests {
             t_ms: t_ms + 1,
             status: Status::Red,
         });
+        other.pit_closed.retain(|c| c.from_ms <= t_ms);
+        for closed in &mut other.pit_closed {
+            closed.to_ms = closed.to_ms.filter(|&to| to <= t_ms);
+        }
         other.weather.retain(|w| w.t_ms <= t_ms);
         other.laps = race.laps;
         other.result.clear();
@@ -412,14 +459,19 @@ mod tests {
             field in prop::collection::vec(
                 (85_000_i64..99_000, 1_u32..30, prop::collection::btree_set(2_u32..28, 0..3)),
                 2..8,
-            )
+            ),
+            closed in (0_i64..3_000_000, prop::option::of(1_i64..600_000)),
         ) -> Race {
             let tyres = [Tyre::Hard, Tyre::Soft, Tyre::Medium];
             let cars = field.iter().zip(1_u32..).map(|((lap_ms, laps, stops), n)| {
                 let stops: Vec<_> = stops.iter().copied().zip(tyres).collect();
                 car(n, n, *lap_ms, *laps, &stops)
             });
-            race(30, cars.collect())
+            let mut race = race(30, cars.collect());
+            let (from_ms, lasted) = closed;
+            let to_ms = lasted.map(|ms| from_ms + ms);
+            race.pit_closed = vec![Closure { from_ms, to_ms }];
+            race
         }
     }
 

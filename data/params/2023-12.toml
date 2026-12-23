@@ -1,0 +1,59 @@
+# Fitted by `uv --directory fit run python -m undercut_fit params`; not edited by hand.
+schema = 1
+race = "2023-12"
+circuit = "Spa-Francorchamps"
+season = 2023
+fitted_through = "2023-07-23"
+fitted_on = 11
+data = "e371bac9d08448c100de5ba7aa23d729e4bf10b5c49633400664fabe94c98d28"
+
+[pace]
+trend = { mean = 0.0583807, sd = 0.0159919 }
+soft = { mean = -0.0237581, sd = 0.557814 }
+hard = { mean = 0.0936687, sd = 0.483674 }
+wear_soft = { mean = 0.0642291, sd = 0.0443828 }
+wear_medium = { mean = 0.0541673, sd = 0.0422891 }
+wear_hard = { mean = 0.0506384, sd = 0.0351752 }
+noise_s = 0.331368
+stint_s = 0.0963725
+wear_alike = 0.0
+
+[tyres]
+life = { SOFT = 0.515199, MEDIUM = 0.649679, HARD = 0.897845 }
+cliff_s = 0.05
+
+[stop]
+loss_s = { mean = 20.6973, sd = 1.5 }
+spread_s = 1.77615
+slow_share = 0.111111
+slow_extra_s = 7.58103
+under_sc = 0.51069
+under_vsc = 0.670362
+
+[cautions]
+sc = { per_lap = 0.00890411, laps = 4.76324, laps_sd = 2.43756, lap_factor = 1.62447 }
+vsc = { per_lap = 0.00753425, laps = 1.22734, laps_sd = 0.496793, lap_factor = 1.24819 }
+red = { per_lap = 0.00616438, laps = 4.0, laps_sd = 2.0, lap_factor = 13.0578 }
+
+[field]
+retire_per_lap = 0.0019568
+grid_s = 0.0646175
+car_sd = 0.340847
+pass_ease = -3.18626
+pass_bite = 2.26409
+
+[rules]
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = true
+compounds_needed = 2
+sets_needed = 1
+max_laps_on_a_set = 999
+
+[policy]
+base = -2.45393
+gain = 0.202674
+caution = 1.31735
+cover = 0.443791
+traffic = -0.196981
+age = 2.42702
+run = -2.15163

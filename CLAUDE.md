@@ -22,8 +22,8 @@ to defend every piece in an interview. So every build step, whatever the global 
 running end to end, runs this loop:
 
 1. **The strategy lesson first.** Before building, post the strategy idea the step teaches, told
-   from the driver's seat, with a real race moment as the example (the table in
-   `docs/design.md` *Learning F1 strategy*).
+   from the driver's seat, with a real race moment as the example (stage 1's are in
+   `docs/learn/`).
 2. **The owner calls it first.** Ask for their prediction ("softs lose about this much a lap
    here") and why, and write it into the step's entry in `docs/decision-log.md`. This is the one
    question a thread here asks before it builds; the rest of the step runs straight through.
@@ -57,7 +57,7 @@ step needs them present for steps 2 and 4.
 - **Say "can't tell".** A gap inside the noise is reported as such, never as a finding.
 - **Every number the AI race engineer says comes from an engine call**; the checker refuses
   anything else.
-- **Data is for personal, non-commercial use** (OpenF1, FastF1 terms): no team logos or F1
+- **Data is for personal, non-commercial use** (OpenF1 and Jolpica terms): no team logos or F1
   trademarks in the repo or on the page; the name is "Undercut", never "F1 ...".
 - **Season rules are data** (`data/rules/<season>.toml`, per-event overrides), never code paths.
 - **The engine's maths is libm and ChaCha8, never std's float functions or `rand_distr`**:
@@ -78,9 +78,22 @@ step needs them present for steps 2 and 4.
 
 - `crates/engine`: race state, the Monte Carlo, the gap finder (Rust, no I/O)
 - `crates/cli`: the command line
-- `fit/`: Python fitting (FastF1, OpenF1) writing one shared parameter file
-- `data/`: snapshot hashes and rules, never the raw downloads (cached outside git)
-- `docs/`: the design, the stage notes, the decision log and the owner's notes
+- `fit/`: Python: `python -m undercut_fit pull|verify|quality|races|order|params|backtest|replay`
+- `data/`: snapshot hashes, rules, Pirelli's windows and the fitted parameters, never the raw downloads
+  (cached outside git)
+- `site/`: the public page (plain HTML, CSS, JavaScript). `site/data/` is the command line's output byte
+  for byte; its prose is pinned to it by `fit/tests/test_site.py`. `.github/workflows/pages.yml` publishes it
+- `video/cut.mjs`: cuts the two-minute video from the page
+- `Dockerfile`: the one command that reproduces the page (`replay`)
+- `docs/`: the design, the stage notes, the lessons (`learn/`), the reports (`reports/`, written by commands), the decision log and the owner's notes
+
+## When the engine or the parameters change
+
+The numbers downstream are stale until these run, in this order (about six minutes on four cores):
+`undercut_fit params <seasons>` (only if the fitting changed), `undercut_fit backtest`, then from the repo
+root `undercut gaps --json` and `undercut explore` on `data/cache/races/2026-01.json` into
+`site/data/2026-01.{gaps,calls}.json`, and `docs/reports/backtest.json` copied to `site/data/`.
+`test_site.py` then names every sentence on the page that no longer holds.
 
 ## The gate
 

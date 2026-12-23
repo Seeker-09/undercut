@@ -443,7 +443,7 @@ def report(found: dict[str, Any], everything: Sequence[RaceFile]) -> str:
         "Places lost when one factor is taken out of the engine. One whose range reaches zero has",
         "not shown here that it belongs. Finishing order is a blunt test of safety cars and",
         "passing: both hardly move the order everyone is expected in, yet they decide what a stop",
-        "is worth (half price behind the safety car, or stuck in traffic after it).",
+        "is worth (a third cheaper behind the safety car, or stuck in traffic after it).",
         "",
         *_table(("without", "worse by"), [(k, _range(v, 3)) for k, v in found["without"].items()]),
         "## What is left over",

@@ -1,0 +1,6 @@
+.git
+target
+data/cache
+**/.venv
+**/__pycache__
+.env*

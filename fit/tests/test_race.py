@@ -182,6 +182,16 @@ def test_the_track_goes_green_when_the_field_crosses_the_line_after_in_this_lap(
     ]
 
 
+def test_the_pit_lane_is_closed_from_one_message_to_the_next() -> None:
+    control = [
+        rc(100, "Other", "PIT LANE ENTRY CLOSED"),
+        rc(165, "Other", "PIT LANE ENTRY OPEN"),
+        rc(300, "Other", "PIT LANE ENTRY CLOSED"),
+    ]
+    built, _ = race.assemble(one_stopper(race_control=control))
+    assert built.pit_closed == [race.Closure(100000, 165000), race.Closure(300000, None)]
+
+
 @pytest.mark.parametrize("prefix", ["VSC", "VIRTUAL SAFETY CAR"])
 def test_a_virtual_safety_car_ends_ten_seconds_after_it_says_so(prefix: str) -> None:
     control = [

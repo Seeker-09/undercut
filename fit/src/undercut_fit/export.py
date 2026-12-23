@@ -14,7 +14,7 @@ from undercut_fit import race
 from undercut_fit.cache import REPO, Manifest, Row, Store
 from undercut_fit.quality import RACE_TABLES, RaceKey, read_official, read_race
 
-SCHEMA = 1
+SCHEMA = 2
 FREE_STOP_MS = 120_000
 """A longer time in the lane than this is a wait under a red flag, not a stop."""
 
@@ -77,6 +77,7 @@ def race_file(store: Store, key: RaceKey, season: dict[str, Any]) -> dict[str, A
             for car in built.cars
         ],
         "track": [{"t_ms": s.t_ms, "status": s.status} for s in built.track],
+        "pit_closed": [{"from_ms": c.from_ms, "to_ms": c.to_ms} for c in built.pit_closed],
         "weather": [
             {"t_ms": w.t_ms, "track_c": w.track_c, "air_c": w.air_c, "rain": w.rain}
             for w in built.weather
