@@ -17,6 +17,10 @@ from undercut_fit.quality import RACE_TABLES, RaceKey, read_official, read_race
 SCHEMA = 3
 
 
+class UnmeasuredError(Exception):
+    """A race at a circuit whose pit lane no season has measured: its stops cannot be checked."""
+
+
 def rules(year: int) -> dict[str, Any]:
     """Read a season's rules."""
     path = REPO / "data" / "rules" / f"{year}.toml"
@@ -41,8 +45,7 @@ def race_file(
         return None
     pit_lane = lane.nearest(lanes, key.circuit, key.year)
     if pit_lane is None:
-        msg = f"{key.circuit}'s pit lane has not been measured: run the circuits command first"
-        raise SystemExit(msg)
+        raise UnmeasuredError
     lane.settle(built, pit_lane)
     manifest = store.manifest("openf1", key.year)
     facts = manifest[key.session]
@@ -138,13 +141,17 @@ def _new_sets(  # noqa: PLR0913, PLR0917 (one lookup, six places it reads from)
     return left
 
 
-def write_races(store: Store, keys: list[RaceKey]) -> list[str]:
-    """Write every race's file; return their ids."""
+def write_races(store: Store, keys: list[RaceKey]) -> tuple[list[str], list[str]]:
+    """Write every race's file; return their ids, and the races left out with the reason."""
     lanes = lane.load()
     seasons = {year: rules(year) for year in {key.year for key in keys}}
-    written = []
+    written, left_out = [], []
     for key in keys:
-        built = race_file(store, key, seasons[key.year], lanes)
+        try:
+            built = race_file(store, key, seasons[key.year], lanes)
+        except UnmeasuredError:
+            left_out.append(f"{key.year} {key.circuit}: its pit lane was never measured")
+            continue
         if built is None:
             continue
         path = race_path(store, built["id"])
@@ -152,7 +159,7 @@ def write_races(store: Store, keys: list[RaceKey]) -> list[str]:
         text = json.dumps(built, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
         path.write_text(text, encoding="utf-8", newline="\n")
         written.append(built["id"])
-    return written
+    return written, left_out
 
 
 def measure_lanes(store: Store, keys: list[RaceKey]) -> lane.Lanes:

@@ -65,7 +65,10 @@ def _circuits() -> int:
 
 def _races() -> int:
     store = Store()
-    return _done(f"wrote {len(export.write_races(store, list(quality.grands_prix(store))))} races")
+    written, left_out = export.write_races(store, list(quality.grands_prix(store)))
+    for race in left_out:
+        _say(f"left out {race}")
+    return _done(f"wrote {len(written)} races")
 
 
 def _params(asked: set[str]) -> int:

@@ -87,10 +87,14 @@ pub fn deadline(race: &Race, number: u32, lap: u32) -> Option<i64> {
     let car = race.cars.iter().find(|c| c.number == number)?;
     let lap = car.laps.iter().find(|l| l.n == lap)?;
     let entry = lap.entry_ms.unwrap_or_else(|| {
-        let racing = lap.end_ms - race.entry_to_line_ms;
-        // Judged by what was known at the call: a signal after it must not move the question.
-        let slowed = status_at(race, racing - CALL_MS).0 != Status::Green;
-        lap.end_ms - race.entry_to_line_ms * if slowed { SLOWED_TENTHS } else { 10 } / 10
+        // Slowed only if it was so by the earlier of the two moments: the signal may not move the
+        // question to before itself.
+        let slowed = lap.end_ms - race.entry_to_line_ms * SLOWED_TENTHS / 10;
+        if status_at(race, slowed - CALL_MS).0 == Status::Green {
+            lap.end_ms - race.entry_to_line_ms
+        } else {
+            slowed
+        }
     });
     Some(entry.min(lap.end_ms) - CALL_MS)
 }
@@ -447,6 +451,21 @@ mod tests {
         let line = race.cars[0].laps[2].end_ms;
         assert_eq!(notice_ms(&race, 1, 3), Some(line - 5_200 - 260_000));
         assert_eq!(notice_ms(&race, 1, 9), None, "it never ran lap 9");
+    }
+
+    #[test]
+    fn a_signal_never_moves_the_call_to_before_itself() {
+        let mut race = race(6, vec![car(1, 1, 90_000, 6, &[])]);
+        let usual = deadline(&race, 1, 3).unwrap();
+        for ago in [-1, 0, 600, 1_200, 5_000] {
+            race.track.truncate(1);
+            race.track.push(TrackChange {
+                t_ms: usual - ago,
+                status: Status::Vsc,
+            });
+            let t = deadline(&race, 1, 3).unwrap();
+            assert!(t == usual || at(&race, t).status == Status::Vsc, "{ago}");
+        }
     }
 
     #[test]

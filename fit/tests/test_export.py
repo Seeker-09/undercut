@@ -121,11 +121,18 @@ def test_a_stop_off_the_line_is_put_back_in_the_file(tmp_path: Path) -> None:
     assert race_file["cars"][0]["laps"][2]["exit_ms"] == 275_000 + 2_100
 
 
-def test_a_circuit_never_measured_is_refused(tmp_path: Path) -> None:
+def test_a_circuit_never_measured_is_left_out_and_named(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     store = store_with_a_race(tmp_path)
-    (key,) = quality.grands_prix(store)
-    with pytest.raises(SystemExit, match="Melbourne"):
-        export.race_file(store, key, RULES, {})
+    keys = list(quality.grands_prix(store))
+    monkeypatch.setattr(lane, "load", lambda: LANES)
+    assert export.write_races(store, keys) == (["2026-01"], [])
+    monkeypatch.setattr(lane, "load", dict)
+    assert export.write_races(store, keys) == (
+        [],
+        ["2026 Melbourne: its pit lane was never measured"],
+    )
 
 
 def test_sets_opened_before_the_race_are_gone(built: dict[str, Any]) -> None:

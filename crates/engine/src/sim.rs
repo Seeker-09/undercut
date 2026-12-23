@@ -723,16 +723,24 @@ impl Game<'_, '_> {
         let tyres = self.work.cars[car].tyres;
         let left = (self.rules.field.laps - lap) as usize;
         let gain = self.rules.plan.gain(tyres, left, status);
+        let asked = car == self.ours;
+        match self.call {
+            Call::Pit(tyre) if asked && lap == self.asked => return Some(Some(tyre)),
+            Call::WaitUntil(until, tyre)
+                if asked && lap == until && self.work.ending.stops[car] == 0 =>
+            {
+                return Some(Some(tyre));
+            }
+            _ => {}
+        }
         if gain > MUST_S {
             return Some(None);
         }
         let pays = (gain > 0.0).then_some(None);
-        if car == self.ours && self.call != Call::Usual {
+        if asked && self.call != Call::Usual {
             return match self.call {
-                Call::Pit(tyre) if lap == self.asked => Some(Some(tyre)),
                 Call::Stay | Call::WaitUntil(..) if lap == self.asked => None,
                 Call::WaitUntil(..) if self.work.ending.stops[car] > 0 => pays,
-                Call::WaitUntil(until, tyre) if lap == until => Some(Some(tyre)),
                 Call::WaitUntil(until, _) if lap < until && status == Status::Green => None,
                 _ => pays,
             };
@@ -1115,6 +1123,23 @@ mod tests {
                 );
                 assert!(ending.stops[car] >= 2, "{call:?} car {car}: {ending:?}");
             }
+        }
+    }
+
+    #[test]
+    fn a_named_tyre_goes_on_even_on_the_last_lap_the_rules_allow() {
+        let mut table = Table::new(20, 1, |p| {
+            quiet(p);
+            p.rules.max_laps_on_a_set = 20;
+        });
+        for (call, tyre) in [
+            (Call::Pit(0), 0),
+            (Call::Pit(2), 2),
+            (Call::WaitUntil(20, 0), 0),
+        ] {
+            table.luck.retires[0] = 22; // so that the tyres it left with are the last ones seen
+            table.play(0, call);
+            assert_eq!(table.work.cars[0].tyres.compound, tyre, "{call:?}");
         }
     }
 

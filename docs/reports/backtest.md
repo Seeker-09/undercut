@@ -49,8 +49,8 @@ In the points:
 | 64 | 35% | 38% |
 | 62 | 45% | 34% |
 | 65 | 55% | 37% |
-| 56 | 66% | 66% |
-| 84 | 75% | 71% |
+| 55 | 66% | 65% |
+| 85 | 75% | 72% |
 | 236 | 87% | 83% |
 | 566 | 94% | 93% |
 
@@ -58,11 +58,11 @@ Stops within 8 laps:
 
 | cars | said | happened |
 |---|---|---|
-| 475 | 6% | 10% |
-| 371 | 14% | 21% |
+| 478 | 6% | 10% |
+| 368 | 14% | 21% |
 | 312 | 25% | 28% |
-| 322 | 35% | 37% |
-| 199 | 45% | 46% |
+| 323 | 35% | 37% |
+| 198 | 45% | 45% |
 | 196 | 54% | 61% |
 | 23 | 63% | 57% |
 | 3 | 78% | 0% |
@@ -78,7 +78,7 @@ is worth (a third cheaper behind the safety car, or stuck in traffic after it).
 
 | without | worse by |
 |---|---|
-| how hard passing is | +0.015 (-0.008 to +0.039) |
+| how hard passing is | +0.015 (-0.008 to +0.038) |
 | what the race so far shows of pace | +0.095 (+0.052 to +0.139) |
 | teams' habits (stop when clear air says so) | +0.043 (+0.019 to +0.068) |
 | tyre wear | +0.036 (+0.012 to +0.058) |
