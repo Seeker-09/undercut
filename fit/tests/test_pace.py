@@ -41,7 +41,7 @@ def made_up_race(
             if n == stop + 1:
                 row["new_tyres"] = True
             rows.append(row | {"end_ms": round(clock), "time_ms": round(time * 1000)})
-        cars.append({"number": number, "laps": rows})
+        cars.append({"number": number, "grid": number, "laps": rows})
     return {
         "id": f"2026-{seed:02d}",
         "circuit": "Test",

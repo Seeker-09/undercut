@@ -1,0 +1,434 @@
+{
+ "1": {
+  "race": "Australian Grand Prix",
+  "date": "2025-03-16",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "3120cdf2a411c1757dfb3f430d26e493e5bc79329628930b12b75af00340b49f"
+   },
+   "laps": {
+    "rows": 921,
+    "sha256": "390ff5b06e69b0ef95a84d6389785cc1662a01f62fa21957edb910a547d5bb8b"
+   },
+   "pitstops": {
+    "rows": 82,
+    "sha256": "ed3a2715de2ec6766439b181204ad2ca3fd31f7ac222368747c89fd9f3b1e70a"
+   }
+  }
+ },
+ "2": {
+  "race": "Chinese Grand Prix",
+  "date": "2025-03-23",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "4fb8fc2aebb0b30efe459506c1ec0686c3fd727a6b6c1b2a1465752734d91937"
+   },
+   "laps": {
+    "rows": 1065,
+    "sha256": "136e6ad8391a207bada90aa7f5a57a34c8f5ba33682ce58c6b89d6380ade43fa"
+   },
+   "pitstops": {
+    "rows": 25,
+    "sha256": "c05e01f48c6f8aa10bc3b32b431f4219ab1f46851a07ed700d7fab26f17b40ac"
+   }
+  }
+ },
+ "3": {
+  "race": "Japanese Grand Prix",
+  "date": "2025-04-06",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "455e0b80b67af426dd91843507e08b1a73af2996339314e02129da1c33e9aad3"
+   },
+   "laps": {
+    "rows": 1059,
+    "sha256": "b8f5862c3c710814c442e3187ece4195ba7ed1fecf85303454d1371e580679b6"
+   },
+   "pitstops": {
+    "rows": 21,
+    "sha256": "9e289e2e6d8d4ef65b74f582160fd66219d993f44b09e4c87fc6f9e37f30a463"
+   }
+  }
+ },
+ "4": {
+  "race": "Bahrain Grand Prix",
+  "date": "2025-04-13",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "a9848fd0a1871a9d78f45794d401c36ac357ede22065eca4d3b2ce2655d56a47"
+   },
+   "laps": {
+    "rows": 1128,
+    "sha256": "0734e29ccee354ba5bf96d5ed96e1a2096de67cc9c70a77b72f6a935dab05808"
+   },
+   "pitstops": {
+    "rows": 42,
+    "sha256": "0ff87508d1c1016956a2596002b0067629625576152cccf7fa62588d019b5ece"
+   }
+  }
+ },
+ "5": {
+  "race": "Saudi Arabian Grand Prix",
+  "date": "2025-04-20",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "59ca1d1e982391aeec61f0294a99aeec471bfe7c7bec858d3a8b63807489d86f"
+   },
+   "laps": {
+    "rows": 897,
+    "sha256": "eaf8f0d14c52796fcd10cabe40421b15711705fa70f978b0ecf10e9b7f9e4e86"
+   },
+   "pitstops": {
+    "rows": 19,
+    "sha256": "220925af2c505c5a0a0ba616df2db74e09d324b926a909f4d47009c73060c72c"
+   }
+  }
+ },
+ "6": {
+  "race": "Miami Grand Prix",
+  "date": "2025-05-04",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "8065dd5ecb1ddea6e40d31c6d19e7ee50a3c4950466fb84be4d872a7970df1eb"
+   },
+   "laps": {
+    "rows": 1002,
+    "sha256": "c39ac1155df9b9aba8af30aaf0635373685ec83e06823591c9d6b075f8743f1e"
+   },
+   "pitstops": {
+    "rows": 18,
+    "sha256": "74287a959a664914f067ee5f02a096693241601ce8b5b3d7990ab03eba5029d1"
+   }
+  }
+ },
+ "7": {
+  "race": "Emilia Romagna Grand Prix",
+  "date": "2025-05-18",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "b0e4e60cebd68850b5cfcd8e61d10155ff7dc3b01d7093f76b24ebf78fe11ca9"
+   },
+   "laps": {
+    "rows": 1205,
+    "sha256": "8082605296ba40eb750e6258523032d38669cabbfbb14ed1681e7e91d4e2bbbc"
+   },
+   "pitstops": {
+    "rows": 37,
+    "sha256": "005bccaf1d1cd8821491354ed7aaa93ab5a4c8554b8b390bf1bb6dcdeddcf6c3"
+   }
+  }
+ },
+ "8": {
+  "race": "Monaco Grand Prix",
+  "date": "2025-05-25",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "4ccc363c01dc35863bfae77715bebf8ab70bb19162855a7beaa415df885632a6"
+   },
+   "laps": {
+    "rows": 1423,
+    "sha256": "f20d66ca41b7e69db95063d7f996ea15e383a35d911a4269fa14b723623801e1"
+   },
+   "pitstops": {
+    "rows": 40,
+    "sha256": "0ce7138ec90ea0b601070745de19a652e3fc1dcf0c02fc9e07d8a90c91d35ed0"
+   }
+  }
+ },
+ "9": {
+  "race": "Spanish Grand Prix",
+  "date": "2025-06-01",
+  "tables": {
+   "results": {
+    "rows": 19,
+    "sha256": "2482f9f1b5357d51159c67240b4f76622e21e634395da39cf7b18c236eb9760d"
+   },
+   "laps": {
+    "rows": 1202,
+    "sha256": "f94c3af79a2a74800eea45aebb25502590ddf54b2b21682fb22c491dc4daf956"
+   },
+   "pitstops": {
+    "rows": 54,
+    "sha256": "df2970f65423e3ebf9412c2d0ff764182b84c146b36d6473d9f1dfa61bfca787"
+   }
+  }
+ },
+ "10": {
+  "race": "Canadian Grand Prix",
+  "date": "2025-06-15",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "6231bb887004775f4e18cd87a0b3a7d0f53e6234ba74f2e5f9db5a17ecb7ecbf"
+   },
+   "laps": {
+    "rows": 1346,
+    "sha256": "a17c8538849178b2df0a0f79debc54441f6eea91c61ab2b1ac8b647667786933"
+   },
+   "pitstops": {
+    "rows": 82,
+    "sha256": "9fe14fba11962debabc5794c26d4bdb5cab8f6203102a1958c1f32860ddff978"
+   }
+  }
+ },
+ "11": {
+  "race": "Austrian Grand Prix",
+  "date": "2025-06-29",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "23d244797e742f93de2eca9ca249f49b0a83c5a96858b6c99fc9465a57137ead"
+   },
+   "laps": {
+    "rows": 1124,
+    "sha256": "764b4c180df090a14614f09ceb67b568a474567a6c8a217d5200326f0703346e"
+   },
+   "pitstops": {
+    "rows": 32,
+    "sha256": "361e5171513bcaf2f7dfc3e77b228fd99a4498b2a3b8dd2f0d6833afcdd98f7e"
+   }
+  }
+ },
+ "12": {
+  "race": "British Grand Prix",
+  "date": "2025-07-06",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "ee28672eb501452db374da26c51b7468bab904e4640e186bb9a1e507664cc7e5"
+   },
+   "laps": {
+    "rows": 822,
+    "sha256": "0984e6531c73db826686e40d06bc90a349ed7e642c6feb5cd4776efb58822a77"
+   },
+   "pitstops": {
+    "rows": 35,
+    "sha256": "a57062d5499cd6ffac71b5458fc92c66cdfbaa029aa616a8e931df91bcae6f50"
+   }
+  }
+ },
+ "13": {
+  "race": "Belgian Grand Prix",
+  "date": "2025-07-27",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "876d04bcd54010350cdd8ff9b5ce1aa983dca3060cad2ca340da4e8b3e49b9f6"
+   },
+   "laps": {
+    "rows": 879,
+    "sha256": "85e9bb7d1fbed91f79a7bb96b566bcfe9cfcbeb81097d7967e107f90fcb1eee5"
+   },
+   "pitstops": {
+    "rows": 26,
+    "sha256": "3d49ccd151d1d8815d2f35aa949b4e4621d7794aab30ddff2051fdcb6188bba2"
+   }
+  }
+ },
+ "14": {
+  "race": "Hungarian Grand Prix",
+  "date": "2025-08-03",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "86a8f04b141c09ab90db70324ef2f46e1b9efdb770f403c2f56e12b16bacda77"
+   },
+   "laps": {
+    "rows": 1368,
+    "sha256": "782fed5f48bf06eb822a81058a1a75233a55f610f7b0ae671515612c5e9525db"
+   },
+   "pitstops": {
+    "rows": 29,
+    "sha256": "54bf5aa00670b3aca7745e3c52637fd4522e8e7e764e14b62af79cd51c057f5a"
+   }
+  }
+ },
+ "15": {
+  "race": "Dutch Grand Prix",
+  "date": "2025-08-31",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "07174744668c3f0f0febc5f35b034bb5264c1419eceae3b383d704b1256cf804"
+   },
+   "laps": {
+    "rows": 1362,
+    "sha256": "cf1d7c1685686b72cc58f1103f7a9c8a4ac3c1bcac7280ffc9c4c364e40e789f"
+   },
+   "pitstops": {
+    "rows": 40,
+    "sha256": "c6765458195589bbeefe829a42ba4a569cfa8a2b73bdfb6736849f057ab4915f"
+   }
+  }
+ },
+ "16": {
+  "race": "Italian Grand Prix",
+  "date": "2025-09-07",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "19e7819c6f2ee590519c4008b1100811d96629470b17042473e903760d5ca4ea"
+   },
+   "laps": {
+    "rows": 974,
+    "sha256": "b3a41098813d46b868e2486dbfda4c312477a75114672ad39eafb6ff4c066a24"
+   },
+   "pitstops": {
+    "rows": 19,
+    "sha256": "9f6281cee6e56ec253d2058f1d252ff3d36a362ef625eb0336d6f459baf36155"
+   }
+  }
+ },
+ "17": {
+  "race": "Azerbaijan Grand Prix",
+  "date": "2025-09-21",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "6ab88452b4768c8c1a8375d5d4c9722cb2247ec17aa45a26590ed1724fc19788"
+   },
+   "laps": {
+    "rows": 967,
+    "sha256": "84bb96c7ffcda9440f03d0acf26a633407f3e58b91daf6806ebc677d704b85b7"
+   },
+   "pitstops": {
+    "rows": 21,
+    "sha256": "1205a363b71b1610dd4014ed1cc3c0a4404ddf6d3c2d4c3d1c7d2798f4ec00ef"
+   }
+  }
+ },
+ "18": {
+  "race": "Singapore Grand Prix",
+  "date": "2025-10-05",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "637c5d73d84e0894410de5652e81ada3872fd6988a55a484f86d68d3b9a56f72"
+   },
+   "laps": {
+    "rows": 1229,
+    "sha256": "0743650a8a2c4757212ddf98a50331ba45c610dfcd6acf90d1360fc2bbe5b862"
+   },
+   "pitstops": {
+    "rows": 23,
+    "sha256": "7680402c07b11ea54bbdff787336ae262c2c7d965058490031e7878e95e33c87"
+   }
+  }
+ },
+ "19": {
+  "race": "United States Grand Prix",
+  "date": "2025-10-19",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "6b3cf75a2ad88b897b13b16c245ed81a139efe095e2962f2444dc4ef11667960"
+   },
+   "laps": {
+    "rows": 1066,
+    "sha256": "ab0ac647c82a5529b50d859084501b459eb365dc77badffb3b014a13b1b508f7"
+   },
+   "pitstops": {
+    "rows": 21,
+    "sha256": "508dfd75032354db6cb11ecde80ef89b3ff7a93135201c60ea46e7ed47d0e258"
+   }
+  }
+ },
+ "20": {
+  "race": "Mexico City Grand Prix",
+  "date": "2025-10-26",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "78c94843aa264ac5f70a0cf47a75dbf5ba5ce6b15fa244141971dc9c33cca857"
+   },
+   "laps": {
+    "rows": 1262,
+    "sha256": "7b6cd6cb6ffac59aa49e3d3ef58c8b48a6ea28da00e59754c2530b80394da1e2"
+   },
+   "pitstops": {
+    "rows": 27,
+    "sha256": "3459b68edc9e269eb48ff941a91e4fe5f1698b9c9c1d5d3806aaec47fbaca414"
+   }
+  }
+ },
+ "21": {
+  "race": "São Paulo Grand Prix",
+  "date": "2025-11-09",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "ca8a35b682a20e0c66b574dd192482ef2c9a1e4f4b639112c06d218a96b1c207"
+   },
+   "laps": {
+    "rows": 1249,
+    "sha256": "abfffd13dec750525c043b95fbb88e2d999484a0375703256ae1faf0b1ae560b"
+   },
+   "pitstops": {
+    "rows": 37,
+    "sha256": "5f973cf85c86a925e31d483f6ab2b7b7acfa1320c057bcc97efe47caf7f09550"
+   }
+  }
+ },
+ "22": {
+  "race": "Las Vegas Grand Prix",
+  "date": "2025-11-23",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "8564d0beda3eafa77e10d291eee95d21dd0a870dd3373f9d91e99e85291bd5d7"
+   },
+   "laps": {
+    "rows": 885,
+    "sha256": "597076d7106872966457221eed0a23ef849bcf662a5a3f5e9f465fa123ec0c9b"
+   },
+   "pitstops": {
+    "rows": 23,
+    "sha256": "e90479f6d66070c2d6ab0109e27786c334fc47b83c083d725e85e2c08bf97f83"
+   }
+  }
+ },
+ "23": {
+  "race": "Qatar Grand Prix",
+  "date": "2025-11-30",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "4e737ce2ee14568401d24dfb727a21a9299a069a408e73df0b1bb6536eb2d4c3"
+   },
+   "laps": {
+    "rows": 1066,
+    "sha256": "fd5b9967b1862ebe4c7b7235aeadcdfe68e1303fcb145abc120437290595baad"
+   },
+   "pitstops": {
+    "rows": 41,
+    "sha256": "3f23b031123252c8d159b7bf25256d2edc3cb3ae4bfdf785b6563974b79f3ead"
+   }
+  }
+ },
+ "24": {
+  "race": "Abu Dhabi Grand Prix",
+  "date": "2025-12-07",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "6b5c341a77a115f7c7959e8c5f257942abd23f10daf5d016458c4b91c8436ac7"
+   },
+   "laps": {
+    "rows": 1156,
+    "sha256": "c1d03d9ebdbb1eba7970d02d490e7fb77ec3807c6feeb1839eae28e95f3a10e6"
+   },
+   "pitstops": {
+    "rows": 27,
+    "sha256": "863c9f52f2d0dfed3d5e1cb7fe5c95c51429d61aebee985d3d3febb858fdda56"
+   }
+  }
+ }
+}

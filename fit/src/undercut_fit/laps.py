@@ -15,6 +15,7 @@ type Floats = NDArray[np.float64]
 type Ints = NDArray[np.int64]
 
 SLICKS = ("SOFT", "MEDIUM", "HARD")
+WET = ("INTERMEDIATE", "WET")
 
 REFERENCE_LAP_S = 90.0
 """Lap times are scaled to a 90 s lap, so a tenth means the same at Monaco and at Spa."""
@@ -89,6 +90,11 @@ def is_racing(lap: dict[str, Any]) -> bool:
         and not lap.get("out")
         and lap["tyre"] in SLICKS
     )
+
+
+def was_wet(race: RaceFile) -> bool:
+    """Say whether anyone raced on wet tyres: a drying track hides everything else."""
+    return any(lap["tyre"] in WET for car in race["cars"] for lap in car["laps"])
 
 
 def clean(race: RaceFile) -> Laps:

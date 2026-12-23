@@ -119,6 +119,14 @@ def test_verify_names_a_missing_file(store: cache.Store) -> None:
     assert store.verify() == ["openf1 2024 20 stints: not in the cache (run the pull)"]
 
 
+def test_verify_names_a_table_a_killed_pull_never_hashed(store: cache.Store) -> None:
+    pull_2024(FakeSource({"sessions": [RACE], "stints": [STINT]}), store)
+    manifest = store.manifest("openf1", 2024)
+    del manifest["20"]["tables"]["stints"]
+    store.write_manifest("openf1", 2024, manifest)
+    assert store.verify() == ["openf1 2024 20 stints: cached but never hashed (run the pull)"]
+
+
 @pytest.mark.parametrize(
     ("row", "problem"),
     [

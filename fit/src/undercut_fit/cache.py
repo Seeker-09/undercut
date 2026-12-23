@@ -82,7 +82,17 @@ class Store:
                             != (wanted["sha256"])
                         ):
                             problems.append(f"{name}: the cached data is not what was hashed")
+                    problems += self._unhashed(source, year, session, set(entry["tables"]))
         return problems
+
+    def _unhashed(self, source: str, year: int, session: str, hashed: set[str]) -> list[str]:
+        """Name the tables a killed pull cached and never hashed: every later step skips them."""
+        folder = self.path(source, year, session, "any").parent
+        cached = {path.name.split(".")[0] for path in folder.glob("*.json.gz")}
+        return [
+            f"{source} {year} {session} {table}: cached but never hashed (run the pull)"
+            for table in sorted(cached - hashed)
+        ]
 
     def _manifest_path(self, source: str, year: int) -> Path:
         return self.manifests / source / f"{year}.json"

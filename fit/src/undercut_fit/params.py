@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from undercut_fit import events, pace
+from undercut_fit import events, pace, policy
 from undercut_fit.cache import REPO, Store
 from undercut_fit.export import rules
 from undercut_fit.laps import SLICKS, RaceFile
@@ -53,6 +53,7 @@ def fit(race: RaceFile, past: Sequence[RaceFile], season: Params) -> Params:
     slow_share, slow_extra = events.slow_stops(past)
     chances = [(r["circuit"], events.chances(r, fits[r["id"]])) for r in past if r["id"] in fits]
     passing = events.passing(chances, circuit)
+    per_slot, car_sd = grid_pace(past, fits)
     event = season.get("events", {}).get(race["name"], {})
     return {
         "schema": SCHEMA,
@@ -82,6 +83,8 @@ def fit(race: RaceFile, past: Sequence[RaceFile], season: Params) -> Params:
         },
         "field": {
             "retire_per_lap": events.retirement_odds(past),
+            "grid_s": per_slot,
+            "car_sd": car_sd,
             "pass_ease": passing.ease,
             "pass_bite": passing.bite,
         },
@@ -93,6 +96,26 @@ def fit(race: RaceFile, past: Sequence[RaceFile], season: Params) -> Params:
             "max_laps_on_a_set": event.get("max_laps_on_a_set", 999),
         },
     }
+
+
+def grid_pace(past: Sequence[RaceFile], fits: dict[str, pace.RaceFit]) -> tuple[float, float]:
+    """Say how much slower each grid slot back tends to race, and how far cars sit off that line."""
+    slots, paces = [], []
+    for race in past:
+        if race["id"] not in fits:
+            continue
+        cars = fits[race["id"]].cars
+        grid = {c["number"]: c["grid"] for c in race["cars"] if c["number"] in cars}
+        slot = np.array([grid[n] for n in cars], dtype=float)
+        time = np.array(list(cars.values()))
+        slots.append(slot - slot.mean())
+        paces.append(time - time.mean())
+    if not slots:
+        return 0.06, 0.5
+    slot, time = np.concatenate(slots), np.concatenate(paces)
+    per_slot = float(slot @ time / (slot @ slot))
+    left = time - per_slot * slot
+    return per_slot, float(1.4826 * np.median(np.abs(left)))
 
 
 def lives(past: Sequence[RaceFile]) -> dict[str, float]:
@@ -148,14 +171,27 @@ def _value(value: Any) -> str:  # noqa: ANN401 (whatever TOML can hold)
 
 
 def write(store: Store, race_ids: Sequence[str]) -> list[str]:
-    """Fit and write the parameter file of each race asked for."""
+    """Fit and write the parameter file of each race asked for.
+
+    It takes two passes: teams' habits are learnt from what the engine makes of earlier races'
+    calls, and for that the engine needs those races' own parameters.
+    """
     everything = races(store)
-    written = []
+    fitted = {}
+    last = max((r["date"] for r in everything if r["id"] in race_ids), default="")
+    for race in everything:
+        if race["date"] <= last:
+            fitted[race["id"]] = fit(race, before(everything, race), rules(race["season"]))
+            _write(race["id"], fitted[race["id"]])
+    calls = policy.ask_engine(store, [r["id"] for r in everything if r["date"] < last])
     for race in everything:
         if race["id"] in race_ids:
-            params = fit(race, before(everything, race), rules(race["season"]))
-            path = path_for(race["id"])
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(to_toml(params), encoding="utf-8", newline="\n")
-            written.append(race["id"])
-    return written
+            past = {r["id"] for r in before(everything, race)}
+            _write(race["id"], fitted[race["id"]] | {"policy": policy.fit(calls, past)})
+    return [r["id"] for r in everything if r["id"] in race_ids]
+
+
+def _write(race_id: str, params: Params) -> None:
+    path = path_for(race_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(to_toml(params), encoding="utf-8", newline="\n")

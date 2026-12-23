@@ -4,9 +4,13 @@ import argparse
 import datetime as dt
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from undercut_fit import export, order, params, pull, quality, sources
+from undercut_fit import backtest, export, order, params, pull, quality, sources
 from undercut_fit.cache import REPO, Store
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 FIRST_YEAR = 2023
 
@@ -27,23 +31,35 @@ def main(argv: list[str]) -> int:
     orders.add_argument("--engine", type=Path, default=REPO / "target" / "release" / "undercut")
     fitter = commands.add_parser("params", help="fit each race's parameters on the races before it")
     fitter.add_argument("race", nargs="+", help="a race id such as 2026-09, or a season")
+    scorer = commands.add_parser("backtest", help="foretell a season's races and score it")
+    scorer.add_argument("--season", type=int, default=2026)
     args = parser.parse_args(argv)
-    if args.command == "pull":
-        return _pull(args)
-    if args.command == "quality":
-        return _write("data-quality.md", quality.report(Store()))
-    if args.command == "order":
-        return _write("race-order.md", order.report(Store(), args.engine))
-    if args.command == "races":
-        store = Store()
-        _say(f"wrote {len(export.write_races(store, list(quality.grands_prix(store))))} races")
-        return 0
-    if args.command == "params":
-        store = Store()
-        ids = [r["id"] for r in params.races(store) if {r["id"], r["id"][:4]} & set(args.race)]
-        _say(f"wrote {len(params.write(store, ids))} parameter files")
-        return 0
-    return _verify()
+    actions: dict[str, Callable[[], int]] = {
+        "pull": lambda: _pull(args),
+        "verify": _verify,
+        "quality": lambda: _write("data-quality.md", quality.report(Store())),
+        "races": _races,
+        "order": lambda: _write("race-order.md", order.report(Store(), args.engine)),
+        "params": lambda: _params(set(args.race)),
+        "backtest": lambda: _done(f"wrote {backtest.write(args.season)}"),
+    }
+    return actions[args.command]()
+
+
+def _done(message: str) -> int:
+    _say(message)
+    return 0
+
+
+def _races() -> int:
+    store = Store()
+    return _done(f"wrote {len(export.write_races(store, list(quality.grands_prix(store))))} races")
+
+
+def _params(asked: set[str]) -> int:
+    store = Store()
+    ids = [r["id"] for r in params.races(store) if {r["id"], r["id"][:4]} & asked]
+    return _done(f"wrote {len(params.write(store, ids))} parameter files")
 
 
 def _pull(args: argparse.Namespace) -> int:

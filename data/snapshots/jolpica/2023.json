@@ -1,0 +1,398 @@
+{
+ "1": {
+  "race": "Bahrain Grand Prix",
+  "date": "2023-03-05",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "5cce77353245ad4fa6aef4bc742e9bee15fa5f479888954b48d1ce8f4daa7bf9"
+   },
+   "laps": {
+    "rows": 1055,
+    "sha256": "268822888257e16fa2defa581c14672ac64ea9e591fb4e322c659816655d02df"
+   },
+   "pitstops": {
+    "rows": 50,
+    "sha256": "644b29bf486725044c8b9173c031ce1b7028f15dbc269723ca9a471cdcc729f7"
+   }
+  }
+ },
+ "2": {
+  "race": "Saudi Arabian Grand Prix",
+  "date": "2023-03-19",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "a4be5831e5619942fd9e893fdcc9265f93387e0578ff44f27728d86627aac4d1"
+   },
+   "laps": {
+    "rows": 942,
+    "sha256": "cff7f1d764763fae2ac51d809b78f289d7447f2f79a3d6304e4b7ed35ffdd64f"
+   },
+   "pitstops": {
+    "rows": 24,
+    "sha256": "b2c738a4ea0871b6bd31af448f43b018e6dac5fa62e04d43531f8045635e1aaa"
+   }
+  }
+ },
+ "3": {
+  "race": "Australian Grand Prix",
+  "date": "2023-04-02",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "211dbca82d1301f2eb2874ab91575a448e93ecee8cb525d8c77367e7adeedb46"
+   },
+   "laps": {
+    "rows": 995,
+    "sha256": "574aed00d341c89f01cb2a8950b78f16a1a07f00a9d9a135602c18e063bcbdea"
+   },
+   "pitstops": {
+    "rows": 65,
+    "sha256": "6eed2e045375640ad9fa6670cc51343bfd5fd24c5c2089fa58a6904814eef5cc"
+   }
+  }
+ },
+ "4": {
+  "race": "Azerbaijan Grand Prix",
+  "date": "2023-04-30",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "349cdd4aabcf42c165757f593bb22387f65932d329162e05326c4f43041adde1"
+   },
+   "laps": {
+    "rows": 961,
+    "sha256": "e7b0571736eb0b7d6b45dfd908e25aa89b990443250a5e96c931bb9c4ed31e3f"
+   },
+   "pitstops": {
+    "rows": 23,
+    "sha256": "11a73b3cacb1842abd2d58e6d0f4503fd63773e8b3461af879569b3be89bdf5f"
+   }
+  }
+ },
+ "5": {
+  "race": "Miami Grand Prix",
+  "date": "2023-05-07",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "37ce35d503f501d8bf91f6f765e17f80355abd487bc366faf89cf51afb944b0b"
+   },
+   "laps": {
+    "rows": 1138,
+    "sha256": "6fa9689b12eab164114e21362239434baa252471c2223c64ed81d74ed57f593c"
+   },
+   "pitstops": {
+    "rows": 20,
+    "sha256": "8eaa9e557c91db12382503624505f10364e1392076a71ef822ff1c59be156d8e"
+   }
+  }
+ },
+ "6": {
+  "race": "Monaco Grand Prix",
+  "date": "2023-05-28",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "39412a83d845269dbee669afce02c538a5c9e53c725ddbe847c14d47f9c32e09"
+   },
+   "laps": {
+    "rows": 1513,
+    "sha256": "3d5172db56367a97ce5a18c78838498a0baa449f6b6bd249350f6e724b63af83"
+   },
+   "pitstops": {
+    "rows": 37,
+    "sha256": "9b44650f811070983bb17d03deda4fb5f52cc2c1e576071763b4147c4d0d9c31"
+   }
+  }
+ },
+ "7": {
+  "race": "Spanish Grand Prix",
+  "date": "2023-06-04",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "cce955906f6e007764ca9a44bc5fa916e8362ed51ee1ae9f28b0f1e2e8a6f83a"
+   },
+   "laps": {
+    "rows": 1312,
+    "sha256": "dab91e239b20dc1ba3147aa1f9b5e3ea1634a4d57b714f0efddc3057dbcb7c59"
+   },
+   "pitstops": {
+    "rows": 43,
+    "sha256": "d138c87e678eeb2f2e03dea34aff34c08342b20964c1a021632a7e2442d14f05"
+   }
+  }
+ },
+ "8": {
+  "race": "Canadian Grand Prix",
+  "date": "2023-06-18",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "070b4977f1f1ccdc1aa92593bdb5f362a1e00e6cc397e706e82633fa1e2c90e4"
+   },
+   "laps": {
+    "rows": 1315,
+    "sha256": "cefd9289ff68e1ad68ab4bf8676b249c4bfee28499b50a55e0bb60828e8750b1"
+   },
+   "pitstops": {
+    "rows": 33,
+    "sha256": "438b5d923d925af2d9310b6f7b3753385cf2866582939a75bf24a10267a5382b"
+   }
+  }
+ },
+ "9": {
+  "race": "Austrian Grand Prix",
+  "date": "2023-07-02",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "2eaa773c0235ac974a090dc2491b0e66f07a95c752872a572dbf2736f6e57288"
+   },
+   "laps": {
+    "rows": 1353,
+    "sha256": "2cba89b6af7f87fa57c83b7e781471e0e018a6f62a0b4af347ba5f1132613b77"
+   },
+   "pitstops": {
+    "rows": 63,
+    "sha256": "7a23b2f90b647a844bcbfc9e18de0ef9d918576c80c5e5ba73121cb9bc53665c"
+   }
+  }
+ },
+ "10": {
+  "race": "British Grand Prix",
+  "date": "2023-07-09",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "d50492fac6fe8d018af3d602f497d09c9682c536a74920a6bdd98f281d49c7ef"
+   },
+   "laps": {
+    "rows": 970,
+    "sha256": "252dfdfeebd699987b9accd840ae27cae87052e54842880c8c9f68abbb3e2561"
+   },
+   "pitstops": {
+    "rows": 24,
+    "sha256": "c54262c8b706e533bcdbd76bb7c35f7f25db99a40b15a3ecb267f01232d808db"
+   }
+  }
+ },
+ "11": {
+  "race": "Hungarian Grand Prix",
+  "date": "2023-07-23",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "b02d82e7f6f73a9f0e43dbbc54a913b65c988f50ecadadeabd93266eb5a0af07"
+   },
+   "laps": {
+    "rows": 1252,
+    "sha256": "0cc5cc4c006e10625c002dc0f4d2b018536e91034ec0705047a390abbcdc4daa"
+   },
+   "pitstops": {
+    "rows": 36,
+    "sha256": "40345614ab47f596727e81a405edf8a639af223aa323b78d6c4345fee8de5834"
+   }
+  }
+ },
+ "12": {
+  "race": "Belgian Grand Prix",
+  "date": "2023-07-30",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "c01c6c5ed19b9a662d7318a41db469eee5b0f25bbac9426b8f5b3c5743f605ea"
+   },
+   "laps": {
+    "rows": 815,
+    "sha256": "7a84d26617668f7355e3b744aa0918504021584cfef9ed2767ee77aae03bbb14"
+   },
+   "pitstops": {
+    "rows": 37,
+    "sha256": "b7a1e63e2e85b06d72db882cd664286ba2402df30be87d98aa52691ba60198d3"
+   }
+  }
+ },
+ "13": {
+  "race": "Dutch Grand Prix",
+  "date": "2023-08-27",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "a2eca4adf70e98f57f86d81d870e4e7136f3d7ab6f4293b314943163561e6cb7"
+   },
+   "laps": {
+    "rows": 1341,
+    "sha256": "1ff5127da566d8415205e9c1e51960b469bebd830520836a315b00d131147495"
+   },
+   "pitstops": {
+    "rows": 101,
+    "sha256": "61e754eec107055a152d1be0e671e63d20280401c1a1d7fe87036964fc8ecc03"
+   }
+  }
+ },
+ "14": {
+  "race": "Italian Grand Prix",
+  "date": "2023-09-03",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "1b33ca2cff84027f7cfcc7f674097147495e9605d82e984a47caf199932834db"
+   },
+   "laps": {
+    "rows": 955,
+    "sha256": "7c3a69e2583dfeca83d4817c61608d09cb9a027ac68e9d0877deef6a4f3370e6"
+   },
+   "pitstops": {
+    "rows": 25,
+    "sha256": "f8778406554d0e1f0edc85fe8120a697a862ab8bc86c53f468f71ae7c5847dfb"
+   }
+  }
+ },
+ "15": {
+  "race": "Singapore Grand Prix",
+  "date": "2023-09-17",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "d748e316836e07fe28a161d13a453e04874ca33ddaf14619ba6ceaab86586452"
+   },
+   "laps": {
+    "rows": 1084,
+    "sha256": "0c64d4d0d7da719739ff54ded3ba540796b4f4dbe263170d355a320e72dbaed2"
+   },
+   "pitstops": {
+    "rows": 25,
+    "sha256": "750e158023153f90ee541b09255a911aec85b2ccfb1e2f8f771e8bc15a1439a3"
+   }
+  }
+ },
+ "16": {
+  "race": "Japanese Grand Prix",
+  "date": "2023-09-24",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "3842f6dc7920745341103edf2f5798a612b1fd8c8bb4eadcb5bdaf53a3bb0358"
+   },
+   "laps": {
+    "rows": 880,
+    "sha256": "8a313398f8b8eb54a70b73388a78927e379c40d733dba4bd095ec5c2c64ac46b"
+   },
+   "pitstops": {
+    "rows": 43,
+    "sha256": "b890ae4494acdf64113a2079481f7a128f90eadf4568cac5c9e91a10594b3e69"
+   }
+  }
+ },
+ "17": {
+  "race": "Qatar Grand Prix",
+  "date": "2023-10-08",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "549637d711d1a30f90226b886d140fb067d84085310ca188eb16c055b0b0a368"
+   },
+   "laps": {
+    "rows": 1005,
+    "sha256": "e5893252ae1331db911b16b9a105b12f4e5955cf4f139f58349543c9095d05f4"
+   },
+   "pitstops": {
+    "rows": 54,
+    "sha256": "7bf0b5531c82b92d22b70db445851ea751778b42d4e067c7d923b11bcf745060"
+   }
+  }
+ },
+ "18": {
+  "race": "United States Grand Prix",
+  "date": "2023-10-22",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "0499c6e79a0b623e69da1b2d727e11b341c54cd537884b3f2472807ad6db897c"
+   },
+   "laps": {
+    "rows": 1014,
+    "sha256": "37f392d4e3f461ed5cd26ae537e622752321b866614993ddba25f12b6bda0300"
+   },
+   "pitstops": {
+    "rows": 36,
+    "sha256": "77995f59d16d98d5b2247cf7e55df021578a12ebb6fd006f448c1d7258dd17f3"
+   }
+  }
+ },
+ "19": {
+  "race": "Mexico City Grand Prix",
+  "date": "2023-10-29",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "8989dd5c932663e73c5f95c629360768c88c7acb57745ead767b6a0f5699dcf9"
+   },
+   "laps": {
+    "rows": 1280,
+    "sha256": "a774c4850758c18653e8bfc4f471ed97ad5a19af543d7b1c5a052209a786e0e7"
+   },
+   "pitstops": {
+    "rows": 38,
+    "sha256": "5a4b18dfaa2929870032eabfcad8518592cf2dfc477e111193043c531c577e55"
+   }
+  }
+ },
+ "20": {
+  "race": "São Paulo Grand Prix",
+  "date": "2023-11-05",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "0038e7c63f71fc416d5adabfe802912a1e39fb7005ecd75f05b0e306888eb0e4"
+   },
+   "laps": {
+    "rows": 1106,
+    "sha256": "064da784f3cc8387e489fbbfe754a3540ec542938056fb646ba6922cd1bba3fb"
+   },
+   "pitstops": {
+    "rows": 67,
+    "sha256": "18dcc76e89e93672ceeec857868179f8505721b934c8a99d9ac0ebcbaeeebdb2"
+   }
+  }
+ },
+ "21": {
+  "race": "Las Vegas Grand Prix",
+  "date": "2023-11-19",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "8511ed0b1b96dc66294141c54f4cac4e47897d7924e50e91424555f7bb5e7116"
+   },
+   "laps": {
+    "rows": 943,
+    "sha256": "1085ed9ef134186af1d5908bf6cd3a912b695308f2a2963be9ffc0937417abc8"
+   },
+   "pitstops": {
+    "rows": 31,
+    "sha256": "2658941098ea7cd1a2009a90c1ed44f00665487d89577b2ab835ac93c8742fc6"
+   }
+  }
+ },
+ "22": {
+  "race": "Abu Dhabi Grand Prix",
+  "date": "2023-11-26",
+  "tables": {
+   "results": {
+    "rows": 20,
+    "sha256": "c462d6c474a21cf909c0a79be74b6c11f38a4cc6dcf13fed5e8200be07fd780c"
+   },
+   "laps": {
+    "rows": 1157,
+    "sha256": "915c853476ca5a4821b05018dd226a7097d502d72aecd63fef8d9047bc5c9cf8"
+   },
+   "pitstops": {
+    "rows": 37,
+    "sha256": "ccfb05ce628bd7ad4b51e5d9a9236d3560551c9ed11e6b0bca9e0189b578281e"
+   }
+  }
+ }
+}

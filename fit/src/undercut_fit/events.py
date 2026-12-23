@@ -138,6 +138,8 @@ class Cautions:
 
     per_lap: float
     laps: float
+    """How long one lasts, counted in laps at racing speed."""
+    laps_sd: float
     lap_factor: float
 
 
@@ -154,27 +156,42 @@ def caution_odds(races: Sequence[RaceFile], circuit: str, status: str) -> Cautio
     for race in races:
         leader = _leader_laps(race)
         usual = float(np.median([t for _, t in leader.values()]))
-        periods = [(a, b) for a, b, s in cautions(race) if s == status]
         # Lap 1 cautions come from the start, which the engine never has to foresee.
-        later = [(a, b) for a, b in periods if a > leader[min(leader)][0]]
+        later = [(a, b) for a, b in _periods(race, status) if a > leader[min(leader)][0]]
         here = seen[race["circuit"] == circuit]
         here[0] += len(later)
         here[1] += race["laps"]
+        flag = max(end for end, _ in leader.values())
         for a, b in later:
             inside = [t for end, t in leader.values() if a < end - t / 2 < b]
-            if inside:
-                lengths.append(len(inside))
-                factors += [t / usual for t in inside]
+            factors += [t / usual for t in inside]
+            if b < flag:  # one the race ended behind says only how long it had lasted by then
+                lengths.append((b - a) / usual)
     events = seen[True][0] + seen[False][0]
     exposure = seen[True][1] + seen[False][1]
     average = (events + 0.5) / (exposure + 50)
     weight = _PRIOR_RACES * REFERENCE_LAPS
     rate = (seen[True][0] + average * weight) / (seen[True][1] + weight)
+    enough = len(lengths) >= 5  # noqa: PLR2004
     return Cautions(
         rate,
-        float(np.mean(lengths)) if lengths else 3.0,
+        float(np.mean(lengths)) if enough else 4.0,
+        float(np.std(lengths)) if enough else 2.0,
         float(np.median(factors)) if factors else 1.4,
     )
+
+
+def _periods(race: RaceFile, status: str) -> list[tuple[int, int]]:
+    """List when the race was slowed this way; a safety car on its way in is still out."""
+    found: list[tuple[int, int]] = []
+    for a, b, seen in cautions(race):
+        if seen.removesuffix("_ending") != status:
+            continue
+        if found and a - found[-1][1] < 1_000:  # noqa: PLR2004
+            found[-1] = (found[-1][0], b)
+        else:
+            found.append((a, b))
+    return found
 
 
 def _leader_laps(race: RaceFile) -> dict[int, tuple[int, int]]:

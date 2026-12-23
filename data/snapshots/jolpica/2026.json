@@ -1,0 +1,416 @@
+{
+ "1": {
+  "race": "Australian Grand Prix",
+  "date": "2026-03-08",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "d8c16ff6b67aed80d71bbc4a47146e8163ba235363bf8d64a666825f1de7062b"
+   },
+   "laps": {
+    "rows": 1003,
+    "sha256": "fe48d145b5a2913c50164e662fff9e411136ea049fbd16d3321116048c1c6717"
+   },
+   "pitstops": {
+    "rows": 32,
+    "sha256": "01e3a0ae3b78eab85c167d97b09324d58b7818cd081c4deca1a25d5a64ceb016"
+   }
+  }
+ },
+ "2": {
+  "race": "Chinese Grand Prix",
+  "date": "2026-03-15",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "74cf3790e3a6dc2a9698845230f1f12f78f852848e813e4b93f6e37e4b8acce9"
+   },
+   "laps": {
+    "rows": 919,
+    "sha256": "e9c0b6dab24c06992eb26c844bb28c1afda7381d2ad0f6c005e40cb8aaaf18ed"
+   },
+   "pitstops": {
+    "rows": 19,
+    "sha256": "01a7e667ce3f0ff3ece1cd1f0b62970373aba6d9f4d7685677ad73298390067f"
+   }
+  }
+ },
+ "3": {
+  "race": "Japanese Grand Prix",
+  "date": "2026-03-29",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "8b9d54381a157f23a804cb2f08c33d4dfe2418609bd0cd8b95f30527ae464cb3"
+   },
+   "laps": {
+    "rows": 1106,
+    "sha256": "a5075fca541f2dcb64d20d314890698f84cf56f9f00e5399e1be86bdca3c35ad"
+   },
+   "pitstops": {
+    "rows": 29,
+    "sha256": "822403bed47f67d31f21ecabed6bee4a22e639afa784035410393e2a2c8c86dc"
+   }
+  }
+ },
+ "4": {
+  "race": "Miami Grand Prix",
+  "date": "2026-05-03",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "2c7d9fa65743dfbf5470f30622088c716197cc86fc5c53cc04ae563e984c8505"
+   },
+   "laps": {
+    "rows": 1038,
+    "sha256": "7fa87b42d0ea1e5bc8849488d16670a04c808d1a1818c58747a90b7105110ca8"
+   },
+   "pitstops": {
+    "rows": 22,
+    "sha256": "00018c4fff32902dc93511fde20a163e11a657de7becdf6e9f076d46861094d6"
+   }
+  }
+ },
+ "5": {
+  "race": "Canadian Grand Prix",
+  "date": "2026-05-24",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "078b27f6cd05425baa51099db5f7eba9a90e3022bd4fa5e1c29a1e430adaec89"
+   },
+   "laps": {
+    "rows": 1206,
+    "sha256": "5f195d1be05f6a23a91b59411890a6a3a5e3655984073695e0f50b0f15b9e044"
+   },
+   "pitstops": {
+    "rows": 34,
+    "sha256": "a430e6ecb9b6239a1a5879ec9644e046164a2ec644781fb0cb7af26596406df3"
+   }
+  }
+ },
+ "6": {
+  "race": "Monaco Grand Prix",
+  "date": "2026-06-07",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "b99ccbdd41674d0b2f3070f18d03b76a230cd89b075abd1a0485fc30310abc6b"
+   },
+   "laps": {
+    "rows": 1445,
+    "sha256": "9ae75b1341aa480f40507f05316272c27e302c5cd182d3df9218234aadbe4182"
+   },
+   "pitstops": {
+    "rows": 86,
+    "sha256": "14d51aa741ebfb886ad426c53f436de625224bd6969bb53dcf424ef9984f023c"
+   }
+  }
+ },
+ "7": {
+  "race": "Barcelona Grand Prix",
+  "date": "2026-06-14",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "66c566be1cbace09df53e70ccb887985687c1c4b164b65ac8a7b72a8c9042f8e"
+   },
+   "laps": {
+    "rows": 1234,
+    "sha256": "cedde5f6cefc0a1e05e1bfa2143df98b631899bbb7e21c7951dfacb2fa862347"
+   },
+   "pitstops": {
+    "rows": 48,
+    "sha256": "4720190e5318853c5c460d5fc274a295178d4f52c2b59f083f586fbcde9df67c"
+   }
+  }
+ },
+ "8": {
+  "race": "Austrian Grand Prix",
+  "date": "2026-06-28",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "92e39078baa25cb56f725734c8ef8c16d04abe98538972e2be864b1a8e995cd4"
+   },
+   "laps": {
+    "rows": 1338,
+    "sha256": "fe21f381bf2b8a7f4f90f71fbfd09c0f334cff06271a29ae0000fe88cd77e617"
+   },
+   "pitstops": {
+    "rows": 41,
+    "sha256": "3b7a13bd4c79057275b89b20a60edb9139941c32199f55a9c7558b8a066a4964"
+   }
+  }
+ },
+ "9": {
+  "race": "British Grand Prix",
+  "date": "2026-07-05",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "326afe60ef0e5fd89b6fa41eddd8d0c4f658e766b6fe83dbe5a9cbce08e0aa39"
+   },
+   "laps": {
+    "rows": 1111,
+    "sha256": "11b8b4e396786c798fb087b1c3041a0a5446218b9a3cc724737f3d2f46586a14"
+   },
+   "pitstops": {
+    "rows": 51,
+    "sha256": "cca5d2a07d99cab4d20269e1e6ad602e0f0f85fc049a0ff28fc08b9f8b9898e8"
+   }
+  }
+ },
+ "10": {
+  "race": "Belgian Grand Prix",
+  "date": "2026-07-19",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "9ae4836d682018cbc856078201fbdf4c38d8dc4c47cfc8a828993e2a90af3db6"
+   },
+   "laps": {
+    "rows": 871,
+    "sha256": "1f6a17d4c800b0803fe639d0fa8ca1e921600558f7863399a4c294e7429ea7a9"
+   },
+   "pitstops": {
+    "rows": 28,
+    "sha256": "31228dbf62f9bfd0020c2c6706f0ba654b05d3dff35f3b08c9f22032bbe755c4"
+   }
+  }
+ },
+ "11": {
+  "race": "Hungarian Grand Prix",
+  "date": "2026-07-26",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "d12116127e7e73f164521a31554782d9b6fcbc8e0e7ea443342901fc9ed331c4"
+   },
+   "laps": {
+    "rows": 1429,
+    "sha256": "d16157f92b97dbc474c3c0448d24e1df491b68556075ffcfcc58d36be5d22504"
+   },
+   "pitstops": {
+    "rows": 45,
+    "sha256": "e254e04a11196263349aeb72e90b8a9724e72f771d693ffd6ea92eba230aa465"
+   }
+  }
+ },
+ "12": {
+  "race": "Dutch Grand Prix",
+  "date": "2026-08-23",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "ada0be6c408f9e31b243e087dcc64b54209531904462083012204c42d42ef1b8"
+   },
+   "laps": {
+    "rows": 1366,
+    "sha256": "3ad73c6584b489866e2a9757df0fc135d2976a76763fb2fd8142ba2c6e0f770c"
+   },
+   "pitstops": {
+    "rows": 65,
+    "sha256": "da825e58cae777319a9b221109c523d3438f98b0d6cbfedfaec871baadaa7e6a"
+   }
+  }
+ },
+ "13": {
+  "race": "Italian Grand Prix",
+  "date": "2026-09-06",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "2116ae37c7e0e8e239debfde4109e7f9497a8ce8ca8718119adec5350fbad970"
+   },
+   "laps": {
+    "rows": 1052,
+    "sha256": "f775c43800f6960086986b396acf21a949d6237d4a476f45e6851a303c8ac2e0"
+   },
+   "pitstops": {
+    "rows": 30,
+    "sha256": "4d91a99252a8ae71cf19c3b0a5523d1a7cb446c6dd24258991173988f5d93fd7"
+   }
+  }
+ },
+ "14": {
+  "race": "Spanish Grand Prix",
+  "date": "2026-09-13",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "61d80b8fa556ea5c799e53c9652996f1e70edf9f031df9c588ec7dc743c6a765"
+   },
+   "laps": {
+    "rows": 1105,
+    "sha256": "9b5dfe67d998a6a9725e5ef7cbf941d37094f8edb03b4a36e1a7e45f32a9485e"
+   },
+   "pitstops": {
+    "rows": 25,
+    "sha256": "1adb8ae68d7c2172147f7c18dfbb90b0a38dbda0fa47574c01187278576a97d7"
+   }
+  }
+ },
+ "15": {
+  "race": "Azerbaijan Grand Prix",
+  "date": "2026-09-26",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "88b238987656cce0cb2b808a745a1224274900082fd722b54c4f59affaf9c26f"
+   },
+   "laps": {
+    "rows": 976,
+    "sha256": "f5b5fa5537fa82bc5475ef3fa0eeb9787cae4cae55e889529c67216e9b69400b"
+   },
+   "pitstops": {
+    "rows": 36,
+    "sha256": "774cd5aae9b0be1353948b67f02f11801bf77b77c5a646e14cc3f58ed098355d"
+   }
+  }
+ },
+ "16": {
+  "race": "Bahrain Grand Prix in Malaysia",
+  "date": "2026-10-04",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "063184315034bbb2822931f8a27b3c8e12549f99c2f6863a6a59389e637ae871"
+   },
+   "laps": {
+    "rows": 1142,
+    "sha256": "d398b5f5d070c92cc4052c8c0d8f41b891ffbc468ee90a4b6b5760a5e8aafc62"
+   },
+   "pitstops": {
+    "rows": 73,
+    "sha256": "90faf2fbf7918d1e95c570c249b23d156c40fd108dc28b6203eb4e7e39575eb8"
+   }
+  }
+ },
+ "17": {
+  "race": "Singapore Grand Prix",
+  "date": "2026-10-11",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "7f1d56f00f69dfa426658171a1ef4e2a2b4398d0fe0f0b1daff03d5201772dd0"
+   },
+   "laps": {
+    "rows": 1236,
+    "sha256": "e99604c0108b18be6f468e111f9346e6dd1f239df3226ff07400c669a4b5974c"
+   },
+   "pitstops": {
+    "rows": 25,
+    "sha256": "d69c82c1ccf5e48767771f7e4c13d34ce69fdef12889f804a01a1b060d38a25a"
+   }
+  }
+ },
+ "18": {
+  "race": "United States Grand Prix",
+  "date": "2026-10-25",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "38cbae91a93e653c16637c0842eba76441beb79bcbf02a09862aa8e6fd7ad5c4"
+   },
+   "laps": {
+    "rows": 1163,
+    "sha256": "e4e4e81a5a587a9036f94c0d9b4f096dcfdc68208055270d7e5d2651ff5826a7"
+   },
+   "pitstops": {
+    "rows": 32,
+    "sha256": "f74649e5354d89653c30b3bd62676d747f2c359370bfc854bdb9cb2f8a0e2eb0"
+   }
+  }
+ },
+ "19": {
+  "race": "Mexico City Grand Prix",
+  "date": "2026-11-01",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "039f8383ec15264ef5fef2ad4ed94309b8acfe506a03bac3fd0a9cc90e071c31"
+   },
+   "laps": {
+    "rows": 1364,
+    "sha256": "599e079b1cbd5f0d30415b355de5ed935d5a933975c784273bd3b6ec84bcff1f"
+   },
+   "pitstops": {
+    "rows": 58,
+    "sha256": "2bfc9f31be12ce7fa192163d6375467ddfd058157d0062d29e851c46abf9a0f2"
+   }
+  }
+ },
+ "20": {
+  "race": "Brazilian Grand Prix",
+  "date": "2026-11-08",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "a9bf990c854e2be33568458955720790076d64901e01405a65aa7766503562a3"
+   },
+   "laps": {
+    "rows": 1435,
+    "sha256": "99afc7252035d659304b53c0dd40cebfec4e809e5341a53272179903c4fa1fb0"
+   },
+   "pitstops": {
+    "rows": 58,
+    "sha256": "9df57e5dc066e7b41f9992dd4c939fddd415b867b64bd6d1f8af5bc36f148158"
+   }
+  }
+ },
+ "21": {
+  "race": "Las Vegas Grand Prix",
+  "date": "2026-11-22",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "a4fab89ede0a27213695861607476d767b8ba4211080255c7a05fb9892387907"
+   },
+   "laps": {
+    "rows": 985,
+    "sha256": "84c8d34a0fca13eba2cbb613ec98ff1fd4a7e2debc81273e8b59f0458c3bb761"
+   },
+   "pitstops": {
+    "rows": 23,
+    "sha256": "fad666d4195a18d697bacff2c28a0b97238b6d0d5db1e2f82671e175c5d9494c"
+   }
+  }
+ },
+ "22": {
+  "race": "Qatar Grand Prix",
+  "date": "2026-11-29",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "ffc256ff95f4afe893580681f3b1cebb4faf2061c2c19bbaabe07a19cb855c5d"
+   },
+   "laps": {
+    "rows": 1139,
+    "sha256": "3593deb4360ee47e14ef4ed34c343a391a2b27ea251020484c6c03eb82dbb11d"
+   },
+   "pitstops": {
+    "rows": 41,
+    "sha256": "fce33f259deb4c134d6ffd00fbb3678f631195c9be022e7df3bb615692620125"
+   }
+  }
+ },
+ "23": {
+  "race": "Abu Dhabi Grand Prix",
+  "date": "2026-12-06",
+  "tables": {
+   "results": {
+    "rows": 22,
+    "sha256": "f75275d2ad176155a25e45e9a13a7b5369d818bce2139fdc893e9e8c07a07fac"
+   },
+   "laps": {
+    "rows": 1154,
+    "sha256": "c170f15793351dfc8b2ac3934f804f468300e7a92d59119ec7250c5ceefa1219"
+   },
+   "pitstops": {
+    "rows": 36,
+    "sha256": "fe6c5e527050514d1dcd7b5afb776b35259e09406ed09d038c83c133dce6fff4"
+   }
+  }
+ }
+}

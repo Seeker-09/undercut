@@ -1,0 +1,112 @@
+# The plan Pirelli rated fastest the evening before each 2026 race: the tyres in order, and the laps
+# between which each stop was advised. The backtest's human baseline. Read 2026-12-23 from the race
+# weekend write-ups named under `source`, which quote Pirelli's race strategy graphic. Races that were
+# wet, or had no dry plan to test, are left out.
+
+["2026-01"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[20, 26]]
+source = "https://coffeecornermotorsport.com/f1-australian-grand-prix-2026-tyre-strategy/"
+
+["2026-02"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[17, 23]]
+source = "https://coffeecornermotorsport.com/f1-chinese-grand-prix-2026-tyre-strategy/"
+
+["2026-03"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[15, 21]]
+source = "https://coffeecornermotorsport.com/f1-japanese-grand-prix-2026-tyre-strategy/"
+
+["2026-04"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[22, 28]]
+source = "https://coffeecornermotorsport.com/f1-miami-grand-prix-2026-tyre-strategy/"
+
+["2026-05"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[21, 27]]
+source = "https://coffeecornermotorsport.com/f1-canadian-grand-prix-2026-tyre-strategy/"
+
+["2026-06"]
+tyres = ["SOFT", "MEDIUM"]
+stops = [[31, 37]]
+source = "https://coffeecornermotorsport.com/f1-monaco-grand-prix-2026-tyre-strategy/"
+
+["2026-07"]
+tyres = ["MEDIUM", "HARD", "HARD"]
+stops = [[15, 21], [38, 44]]
+note = "the write-up gives this as the baseline route rather than as Pirelli's fastest"
+source = "https://coffeecornermotorsport.com/f1-barcelona-grand-prix-2026-tyre-strategy/"
+
+["2026-08"]
+tyres = ["MEDIUM", "HARD", "HARD"]
+stops = [[17, 23], [46, 52]]
+source = "https://coffeecornermotorsport.com/f1-austrian-grand-prix-2026-tyre-strategy/"
+
+["2026-09"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[24, 30]]
+source = "https://coffeecornermotorsport.com/f1-british-grand-prix-2026-tyre-strategy/"
+
+["2026-10"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[17, 23]]
+source = "https://coffeecornermotorsport.com/f1-belgian-grand-prix-2026-tyre-strategy/"
+
+["2026-11"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[26, 32]]
+source = "https://coffeecornermotorsport.com/hungarian-grand-prix-2026-tyre-strategy/"
+
+["2026-12"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[27, 33]]
+source = "https://coffeecornermotorsport.com/dutch-grand-prix-2026-tyre-strategy/"
+
+["2026-13"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[24, 30]]
+source = "https://coffeecornermotorsport.com/italian-grand-prix-2026-tyre-strategy/"
+
+["2026-14"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[18, 24]]
+source = "https://coffeecornermotorsport.com/spanish-grand-prix-2026-tyre-strategy/"
+
+["2026-15"]
+tyres = ["MEDIUM", "SOFT"]
+stops = [[26, 32]]
+source = "https://coffeecornermotorsport.com/azerbaijan-grand-prix-2026-tyre-strategy/"
+
+["2026-17"]
+tyres = ["SOFT", "MEDIUM"]
+stops = [[26, 32]]
+note = "first on Pirelli's graphic; the write-up quotes the hard-tyre plans as about 5 s slower"
+source = "https://coffeecornermotorsport.com/singapore-grand-prix-2026-tyre-strategy/"
+
+["2026-18"]
+tyres = ["MEDIUM", "HARD"]
+stops = [[21, 27]]
+note = "rated level with SOFT, HARD on laps 20 to 26"
+source = "https://coffeecornermotorsport.com/united-states-grand-prix-2026-tyre-strategy/"
+
+["2026-19"]
+tyres = ["MEDIUM", "SOFT"]
+stops = [[35, 41]]
+source = "https://coffeecornermotorsport.com/mexico-city-grand-prix-2026-tyre-strategy/"
+
+["2026-21"]
+tyres = ["SOFT", "MEDIUM"]
+stops = [[22, 28]]
+source = "https://coffeecornermotorsport.com/las-vegas-grand-prix-2026-tyre-strategy/"
+
+["2026-22"]
+tyres = ["MEDIUM", "HARD", "HARD"]
+stops = [[15, 21], [34, 40]]
+source = "https://coffeecornermotorsport.com/qatar-grand-prix-2026-tyre-strategy/"
+
+["2026-23"]
+tyres = ["SOFT", "MEDIUM"]
+stops = [[23, 29]]
+source = "https://coffeecornermotorsport.com/abu-dhabi-grand-prix-2026-tyre-strategy/"

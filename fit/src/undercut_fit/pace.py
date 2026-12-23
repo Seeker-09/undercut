@@ -14,7 +14,16 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from undercut_fit.laps import REFERENCE_LAP_S, REFERENCE_LAPS, SLICKS, Floats, Laps, RaceFile, clean
+from undercut_fit.laps import (
+    REFERENCE_LAP_S,
+    REFERENCE_LAPS,
+    SLICKS,
+    Floats,
+    Laps,
+    RaceFile,
+    clean,
+    was_wet,
+)
 
 EFFECTS = ("trend", "soft", "hard", "wear_soft", "wear_medium", "wear_hard")
 """What the pooled model holds, in order; compounds are measured against the medium."""
@@ -68,7 +77,9 @@ def design(laps: Laps, race_laps: int) -> tuple[Floats, Floats, list[int]]:
 
 
 def fit_race(race: RaceFile) -> RaceFit | None:
-    """Fit one race; None when it had too few clean laps."""
+    """Fit one race; None when it was wet or had too few clean laps."""
+    if was_wet(race):
+        return None
     laps = clean(race)
     if len(laps) < MIN_LAPS:
         return None
