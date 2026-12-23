@@ -144,6 +144,11 @@ def test_the_page_judges_by_the_gap_finders_own_bars() -> None:
         assert float(ours[1]) == float(theirs[1]), name
 
 
+def test_a_late_font_never_moves_the_page() -> None:
+    style = (SITE / "style.css").read_text(encoding="utf-8")
+    assert re.findall(r"font-display: (\w+)", style) == ["optional"]
+
+
 def test_nothing_on_the_page_comes_from_another_site() -> None:
     script = (SITE / "app.js").read_text(encoding="utf-8")
     style = (SITE / "style.css").read_text(encoding="utf-8")
