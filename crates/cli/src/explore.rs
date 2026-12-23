@@ -10,9 +10,9 @@ use crate::call::{SEED, in_order};
 use crate::gaps::notice_s;
 use crate::{files, number, pairs};
 
-/// Futures in each block unless told another: an eighth of a live call's, for a race has over
-/// a thousand calls. The range hardly moves with it, for most of the doubt is not luck.
-const FUTURES: u32 = 20;
+/// Futures in each block unless told another: a quarter of a live call's, for a race has
+/// about a thousand calls. A little more luck is left in the answer, and shows in its range.
+const FUTURES: u32 = 40;
 
 /// Answers the command, as one line of JSON.
 pub fn run(args: &[String]) -> Result<String, String> {

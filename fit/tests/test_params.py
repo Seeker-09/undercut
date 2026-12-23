@@ -1,12 +1,13 @@
 """The parameter file: no hindsight in it, and readable back as it was meant."""
 
 import tomllib
+from pathlib import Path
 from typing import Any
 
 import pytest
 from test_pace import made_up_race
 
-from undercut_fit import params
+from undercut_fit import cache, params, policy
 from undercut_fit.export import rules
 
 
@@ -57,3 +58,25 @@ def test_the_file_reads_back_as_it_was_fitted() -> None:
 def test_values_are_toml(value: object, text: str) -> None:
     assert params._value(value) == text  # noqa: SLF001
     assert tomllib.loads(f"x = {text}")["x"] == pytest.approx(value, rel=1e-5)
+
+
+def test_fitting_one_race_touches_no_other_races_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Earlier races are fitted on the way, to weigh their calls; their own files are not half-done
+    # copies of that.
+    races = season()
+    asked: list[str] = []
+
+    def engine(_: object, race_ids: list[str], folder: Path) -> policy.Calls:
+        asked.extend(race_ids)
+        assert all((folder / f"{race}.toml").exists() for race in race_ids)
+        return policy.read("")
+
+    monkeypatch.setattr(params, "races", lambda _: races)
+    monkeypatch.setattr(params, "path_for", lambda race: tmp_path / f"{race}.toml")
+    monkeypatch.setattr(policy, "ask_engine", engine)
+    assert params.write(cache.Store(), ["2026-04"]) == ["2026-04"]
+    assert asked == ["2026-01", "2026-02", "2026-03"]
+    assert [p.name for p in tmp_path.iterdir()] == ["2026-04.toml"]
+    assert "[policy]" in (tmp_path / "2026-04.toml").read_text(encoding="utf-8")

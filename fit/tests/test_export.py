@@ -1,5 +1,6 @@
 """The race file the engine reads."""
 
+import datetime as dt
 import json
 from pathlib import Path
 from typing import Any
@@ -8,8 +9,9 @@ import pytest
 from test_quality import RESULT, official
 from test_race import START, one_stopper, stint
 
-from undercut_fit import cache, export, quality
+from undercut_fit import cache, export, lane, quality
 
+LANES = {("Melbourne", 2025): lane.Lane("out", in_ms=20_000, out_ms=2_100, pass_ms=4_000)}
 RULES = {"sets": {"normal": {"HARD": 2, "MEDIUM": 3, "SOFT": 8}, "sprint": {"HARD": 2}}}
 
 
@@ -69,7 +71,7 @@ def store_with_a_race(tmp_path: Path) -> cache.Store:
 def built(tmp_path: Path) -> dict[str, Any]:
     store = store_with_a_race(tmp_path)
     (key,) = quality.grands_prix(store)
-    race_file = export.race_file(store, key, RULES)
+    race_file = export.race_file(store, key, RULES, LANES)
     assert race_file is not None
     return race_file
 
@@ -100,8 +102,30 @@ def test_the_outcome_sits_apart_from_what_the_pit_wall_could_see(built: dict[str
     assert "position" not in json.dumps(built["cars"])
 
 
-def test_the_entry_to_line_time_is_the_median_of_the_races_stops(built: dict[str, Any]) -> None:
-    assert built["entry_to_line_ms"] == 20500
+def test_the_entry_to_line_time_is_the_circuits_for_a_car_that_stays_out(
+    built: dict[str, Any],
+) -> None:
+    assert built["entry_to_line_ms"] == 4_000
+
+
+def test_a_stop_off_the_line_is_put_back_in_the_file(tmp_path: Path) -> None:
+    store = store_with_a_race(tmp_path)
+    late = [
+        r | {"date": (START + dt.timedelta(seconds=300)).isoformat()}
+        for r in store.read("openf1", 2026, "11234", "pit")
+    ]
+    store.write("openf1", 2026, "11234", "pit", late)
+    (key,) = quality.grands_prix(store)
+    race_file = export.race_file(store, key, RULES, LANES)
+    assert race_file is not None
+    assert race_file["cars"][0]["laps"][2]["exit_ms"] == 275_000 + 2_100
+
+
+def test_a_circuit_never_measured_is_refused(tmp_path: Path) -> None:
+    store = store_with_a_race(tmp_path)
+    (key,) = quality.grands_prix(store)
+    with pytest.raises(SystemExit, match="Melbourne"):
+        export.race_file(store, key, RULES, {})
 
 
 def test_sets_opened_before_the_race_are_gone(built: dict[str, Any]) -> None:
@@ -114,4 +138,4 @@ def test_a_race_with_no_clock_is_left_out(tmp_path: Path) -> None:
     laps = [r | {"date_start": None} for r in store.read("openf1", 2026, "11234", "laps")]
     store.write("openf1", 2026, "11234", "laps", laps)
     (key,) = quality.grands_prix(store)
-    assert export.race_file(store, key, RULES) is None
+    assert export.race_file(store, key, RULES, LANES) is None

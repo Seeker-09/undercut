@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 
 /// The layout of the race file this engine reads.
-pub const SCHEMA: u32 = 2;
+pub const SCHEMA: u32 = 3;
 
 /// A tyre compound, by the name painted on it for the weekend.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
@@ -168,7 +168,8 @@ pub struct Race {
     pub date: String,
     /// Its length in laps.
     pub laps: u32,
-    /// The time from the pit lane's entry to the timing line, on a lap that ends in the pits.
+    /// The time from the pit lane's entry to the timing line for a car that stays out, at racing
+    /// speed.
     pub entry_to_line_ms: i64,
     /// The hash of every table the file was built from.
     pub inputs: BTreeMap<String, String>,

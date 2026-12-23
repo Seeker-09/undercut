@@ -15,8 +15,9 @@ use crate::state;
 
 /// At most this share of the gaps reported are expected to be chance.
 pub const FALSE_SHARE: f64 = 0.10;
-/// The least a gap is worth in points: less rounds to nothing.
-const SMALLEST: f64 = 0.1;
+/// The least a gap is worth in points: half of the point the smallest gain on track brings. Inside the
+/// model a smaller one can be certain; the model is not that good.
+const SMALLEST: f64 = 0.5;
 /// The first lap looked at: before it, too little has been seen.
 const FIRST_LAP: u32 = 5;
 /// Futures a block plays while looking for the best option; the measurement plays all of them.
@@ -271,7 +272,7 @@ mod tests {
     #[test]
     fn a_gap_too_small_to_show_is_no_gap() {
         assert_eq!(
-            named(&[&measured(0.035, 1e-9, 0.0), &measured(0.1, 1e-9, 0.0)]),
+            named(&[&measured(0.2, 1e-9, 0.0), &measured(0.5, 1e-9, 0.0)]),
             [false, true]
         );
     }

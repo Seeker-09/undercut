@@ -54,7 +54,10 @@ what the sources got wrong is repaired by rule and listed in `docs/reports/data-
 October 2026. Car telemetry and positions: large, and nothing in the small model reads them. Miami 2025, which
 has no lap 1 start times.
 
-**What surprised us.** Only 31 of 93 races had nothing wrong. 226 stops are missing from the pit table.
+**What surprised us.** Only 26 of 93 races had nothing wrong. 226 stops are missing from the pit table. In the
+race the page is about, 18 stops were timed at the wrong moment, by up to a minute, and each race's own middle
+value hid it. The review found it; every circuit's pit lane is now measured across seasons and each stop
+checked against it.
 
 ## Step 2: the race at any moment (2026-12-23)
 
@@ -62,7 +65,8 @@ has no lap 1 start times.
 seconds before the pit entry. Tests rewrite the future of made-up races and check that nothing moves.
 
 **What surprised us.** A property test found the state reading a line crossing from the future, for a car that
-broke down a lap ahead of the leader.
+broke down a lap ahead of the leader. The review found the same moment set wrong for cars that stay out: they
+pass the pit entry at racing speed, not at the pit lane's limit.
 
 ## Step 3: the small model (2026-12-23)
 
@@ -98,11 +102,11 @@ teams stop inside that window only a third of the time.
 
 **Chosen.** One question a stint and one a stop; the best option measured again on fresh futures; the false
 discovery rate held at 10%; nothing named that rests on tyres lasting longer than teams have run them, or that is
-worth under a tenth of a point; how long the team had to decide printed beside each.
+worth under half a point (a tenth at first; raised when the engine was certain of a gap of 0.2); how long the team had to decide printed beside each.
 
 **Turned down.** Naming Verstappen's lap 41 stop, the largest number in the race: it needs 40-lap mediums.
 
-**What surprised us.** The race we picked for Ferrari's blunder shows four seconds of one, on
+**What surprised us.** The race we picked for Ferrari's blunder shows eight seconds of one, on
 lap 18, and only just. The clear missed chances are in the midfield, on lap 33. And a check against news reports showed the pit lane had been closed on lap 19, which the
 engine had not known.
 

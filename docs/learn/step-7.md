@@ -28,7 +28,7 @@ The last four words are the ones a strategist will like.
 - `site/` is the page: three plain files and the data. The engine prints its answers once (`undercut explore`, `undercut
   gaps`); the page only draws them. No number is worked out in the browser.
 - **Every number in the page's sentences is tested.** `fit/tests/test_site.py` recomputes each one from the data and fails
-  if the prose says otherwise. It also checks the story: that Leclerc did lead, that lap 18 does fall short.
+  if the prose says otherwise. It also checks the story: that Leclerc did lead, that lap 18 only just counts.
 - **One command proves it** (`replay.py`, `Dockerfile`): pull the race again, check each table's fingerprint, play every
   call again, compare byte for byte.
 - `video/cut.mjs` cuts the two-minute video from the page itself, so the two can't disagree. `node video/cut.mjs --script`

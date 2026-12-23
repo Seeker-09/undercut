@@ -11,6 +11,7 @@ use crate::params::{Caution, Params, Policy};
 use crate::plan::{GAIN_CAP_S, Owed, Plan, Tyres, slow};
 use crate::race::{Race, Status, Tyre};
 use crate::seen::{Seen, seconds};
+use crate::state::status_at;
 
 /// Within this at the line, a car may pass the one ahead on the next lap.
 const CLOSE_S: f64 = 1.5;
@@ -32,6 +33,9 @@ const STINTS: usize = 6;
 const DUEL_S: f64 = 3.0;
 /// A car this close ahead after a stop holds the stopper up.
 const TRAFFIC_S: f64 = 2.0;
+/// About when a car reaches the pit entry before the line: what the track is then is what its stop
+/// costs.
+const ENTRY_MS: i64 = 5_000;
 /// A gain past this is the rules speaking: the car must stop.
 const MUST_S: f64 = 500.0;
 
@@ -67,6 +71,8 @@ struct Start {
     tyres: Tyres,
     sets: [u32; 3],
     stopping: Stopping,
+    /// The track's state when it last came in.
+    under: Status,
     /// The laps it stopped at the end of.
     stops: Vec<u32>,
 }
@@ -91,7 +97,7 @@ impl Field {
         let cars: Vec<Start> = race
             .cars
             .iter()
-            .map(|car| start(seen, car.number, params))
+            .map(|car| start(race, seen, car.number, params))
             .collect();
         let first = cars.iter().filter(|c| c.running).map(|c| c.done).min()?;
         (first > 0).then(|| Self {
@@ -158,7 +164,7 @@ impl Field {
     }
 }
 
-fn start(seen: &Seen, number: u32, params: &Params) -> Start {
+fn start(race: &Race, seen: &Seen, number: u32, params: &Params) -> Start {
     let slicks = |t: Tyre| if t.is_slick() { index(t) } else { 1 };
     let Some(now) = seen.state.car(number) else {
         return Start {
@@ -175,17 +181,20 @@ fn start(seen: &Seen, number: u32, params: &Params) -> Start {
             },
             sets: [0; 3],
             stopping: Stopping::No,
+            under: Status::Green,
             stops: vec![],
         };
     };
     let compounds = u32::try_from(now.used.len()).unwrap_or(3);
-    let fitted = u32::try_from(now.stops.len()).unwrap_or(9) + 1;
     let sets = Tyre::SLICKS.map(|t| now.new_sets.get(&t).copied().unwrap_or(0));
     let stopping = match now.stops.last() {
         Some(&lap) if lap == now.laps_done + 1 => Stopping::Entering,
         Some(&lap) if lap == now.laps_done && lap > 0 => Stopping::Out(!now.in_pit),
         _ => Stopping::No,
     };
+    // A set counts once it is on the car: the simulation fits the ones still to come.
+    let to_come = matches!(stopping, Stopping::Entering | Stopping::Out(false));
+    let fitted = u32::try_from(now.stops.len()).unwrap_or(9) + u32::from(!to_come);
     Start {
         running: !now.stopped && now.laps_done > 0,
         done: now.laps_done,
@@ -200,6 +209,7 @@ fn start(seen: &Seen, number: u32, params: &Params) -> Start {
         },
         sets,
         stopping,
+        under: status_at(race, now.crossed_ms - ENTRY_MS).0,
         stops: now.stops.clone(),
     }
 }
@@ -510,7 +520,7 @@ impl Game<'_, '_> {
                 if !seen {
                     self.fit(car, lap - 1, None);
                 }
-                self.work.cars[car].owes = self.stop_cost(car, Status::Green);
+                self.work.cars[car].owes = self.stop_cost(car, start.under);
             }
             if lap >= self.facts.luck.retires[car] {
                 self.work.cars[car].running = false;
@@ -662,7 +672,10 @@ impl Game<'_, '_> {
                 self.work.cars[car].stopped = start.stops.contains(&lap);
                 continue;
             }
-            let status = self.facts.luck.status(self.line(lap, car) - 5.0);
+            let status = self
+                .facts
+                .luck
+                .status(self.line(lap, car) - seconds(ENTRY_MS));
             let choice = self.choose(car, lap, status, &stopped, &order);
             let mut now = self.work.cars[car];
             now.stopped = choice.is_some();
@@ -710,7 +723,7 @@ impl Game<'_, '_> {
         let tyres = self.work.cars[car].tyres;
         let left = (self.rules.field.laps - lap) as usize;
         let gain = self.rules.plan.gain(tyres, left, status);
-        if left == 1 && gain > MUST_S {
+        if gain > MUST_S {
             return Some(None);
         }
         let pays = (gain > 0.0).then_some(None);
@@ -1035,6 +1048,85 @@ mod tests {
             let jumped = (0..20).find(|&car| ahead(12, car) && !ahead(13, car));
             assert_eq!(jumped, None, "car {ours} stopped and came out ahead");
         }
+    }
+
+    /// The field as it stood at a moment around the first car's own stop, at the end of lap 25.
+    fn around_a_stop(after_line_ms: i64, status: Status, params: &Params) -> Field {
+        let mut race = sample::race(3);
+        let line = race.cars[0].laps[24].end_ms;
+        assert!(race.cars[0].laps[24].pit_in);
+        race.track.extend([
+            crate::race::TrackChange {
+                t_ms: line - 60_000,
+                status,
+            },
+            crate::race::TrackChange {
+                t_ms: line + 5_000,
+                status: Status::Green,
+            },
+        ]);
+        Field::new(&race, &seen::at(&race, line + after_line_ms), params).unwrap()
+    }
+
+    #[test]
+    fn a_stop_under_way_does_not_count_as_a_set_fitted_until_it_is() {
+        let mut params = sample::params();
+        params.rules.sets_needed = 2;
+        let owed = |at| {
+            around_a_stop(at, Status::Green, &params).cars[0]
+                .tyres
+                .owed
+                .sets
+        };
+        assert_eq!(owed(-1_000), 1, "in the lane, before the line");
+        assert_eq!(owed(1_000), 1, "in the lane, past the line");
+        assert_eq!(owed(30_000), 0, "out again");
+    }
+
+    #[test]
+    fn a_stop_made_behind_the_safety_car_costs_what_it_does_there() {
+        let mut table = Table::new(12, 1, quiet);
+        let out = |status, table: &mut Table| {
+            table.field = around_a_stop(30_000, status, &table.params);
+            let truth = &table.truth;
+            table
+                .luck
+                .draw(&table.field, truth, &table.params, &mut Chance::new(1, 1));
+            table.play(0, Call::Usual);
+            table.line(26, 0)
+        };
+        let saved = out(Status::Green, &mut table) - out(Status::Sc, &mut table);
+        assert!((saved - 0.3 * 22.0).abs() < 0.01, "{saved}");
+    }
+
+    #[test]
+    fn no_car_runs_a_set_past_the_rules_limit() {
+        for call in [Call::Stay, Call::WaitUntil(40, 2), Call::Usual] {
+            let mut table = Table::new(12, 1, |p| {
+                quiet(p);
+                p.rules.max_laps_on_a_set = 20;
+                p.policy.base = -50.0;
+            });
+            let ending = table.play(0, call);
+            for car in 0..20 {
+                assert!(
+                    ending.next_stop[car] <= 20,
+                    "{call:?} car {car}: {ending:?}"
+                );
+                assert!(ending.stops[car] >= 2, "{call:?} car {car}: {ending:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_race_that_asks_for_two_stops_gets_them() {
+        let mut table = Table::new(12, 1, |p| {
+            quiet(p);
+            p.rules.sets_needed = 3;
+            p.policy.base = -50.0;
+        });
+        let ending = table.play(0, Call::Stay);
+        assert!(ending.stops.iter().all(|&n| n >= 2), "{ending:?}");
     }
 
     #[test]

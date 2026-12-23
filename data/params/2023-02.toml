@@ -52,8 +52,8 @@ max_laps_on_a_set = 999
 [policy]
 base = -2.5
 gain = 0.5
-caution = 1.95213
-cover = 0.912517
-traffic = 0.752459
-age = 1.60415
+caution = 1.93419
+cover = 0.884535
+traffic = 0.751654
+age = 1.56654
 run = 0.0

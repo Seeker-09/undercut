@@ -6,17 +6,15 @@ engine's race state never sees. The files are built from the raw pull, so they s
 
 import json
 import tomllib
+from collections.abc import Iterator
 from pathlib import Path
-from statistics import median
 from typing import Any
 
-from undercut_fit import race
+from undercut_fit import lane, race
 from undercut_fit.cache import REPO, Manifest, Row, Store
 from undercut_fit.quality import RACE_TABLES, RaceKey, read_official, read_race
 
-SCHEMA = 2
-FREE_STOP_MS = 120_000
-"""A longer time in the lane than this is a wait under a red flag, not a stop."""
+SCHEMA = 3
 
 
 def rules(year: int) -> dict[str, Any]:
@@ -30,7 +28,9 @@ def race_path(store: Store, race_id: str) -> Path:
     return store.cache / "races" / f"{race_id}.json"
 
 
-def race_file(store: Store, key: RaceKey, season: dict[str, Any]) -> dict[str, Any] | None:
+def race_file(
+    store: Store, key: RaceKey, season: dict[str, Any], lanes: lane.Lanes
+) -> dict[str, Any] | None:
     """Build a race's file; None when it has no official result or no clock."""
     official = read_official(store, key)
     if official is None or key.round is None:
@@ -39,18 +39,17 @@ def race_file(store: Store, key: RaceKey, season: dict[str, Any]) -> dict[str, A
         built, _ = race.assemble(read_race(store, key))
     except race.UnusableError:
         return None
+    pit_lane = lane.nearest(lanes, key.circuit, key.year)
+    if pit_lane is None:
+        msg = f"{key.circuit}'s pit lane has not been measured: run the circuits command first"
+        raise SystemExit(msg)
+    lane.settle(built, pit_lane)
     manifest = store.manifest("openf1", key.year)
     facts = manifest[key.session]
     entry = store.manifest("jolpica", key.year)[key.round]
     results = {r["number"]: r for r in official["results"]}
     event = season.get("events", {}).get(entry["race"], {})
     sets = _new_sets(store, key.year, manifest, facts, season["sets"], event)
-    leads = [
-        lap.end_ms - entry_ms
-        for car in built.cars
-        for lap, (entry_ms, _) in _stops(car)
-        if (lap.lane_ms or 0) < FREE_STOP_MS
-    ]
     inputs = {f"openf1 {key.session} {t}": facts["tables"][t]["sha256"] for t in RACE_TABLES}
     inputs |= {f"jolpica {key.round} {t}": e["sha256"] for t, e in entry["tables"].items()}
     return {
@@ -62,7 +61,7 @@ def race_file(store: Store, key: RaceKey, season: dict[str, Any]) -> dict[str, A
         "circuit": key.circuit,
         "date": entry["date"],
         "laps": max(r["laps"] for r in official["results"]),
-        "entry_to_line_ms": round(median(leads)) if leads else 0,
+        "entry_to_line_ms": pit_lane.pass_ms,
         "inputs": inputs,
         "cars": [
             {
@@ -89,17 +88,7 @@ def race_file(store: Store, key: RaceKey, season: dict[str, Any]) -> dict[str, A
     }
 
 
-def _stops(car: race.Car) -> list[tuple[race.Lap, tuple[int, int]]]:
-    """Pair a car's in-laps with when it entered and left the pit lane, where both are known."""
-    return [
-        (lap, (lap.exit_ms - lap.lane_ms, lap.exit_ms))
-        for lap in car.laps
-        if lap.exit_ms is not None and lap.lane_ms is not None
-    ]
-
-
 def _laps(car: race.Car) -> list[Row]:
-    stops = {lap.number: times for lap, times in _stops(car)}
     rows = []
     for lap in car.laps:
         row: Row = {
@@ -111,8 +100,9 @@ def _laps(car: race.Car) -> list[Row]:
         }
         if lap.pit_in:
             row["in"] = True
-        if lap.number in stops:
-            row["entry_ms"], row["exit_ms"] = stops[lap.number]
+            row["entry_ms"] = lap.entry_ms
+        if lap.exit_ms is not None:
+            row["exit_ms"] = lap.exit_ms
         if lap.pit_out:
             row["out"] = True
         if lap.new_tyres:
@@ -150,10 +140,11 @@ def _new_sets(  # noqa: PLR0913, PLR0917 (one lookup, six places it reads from)
 
 def write_races(store: Store, keys: list[RaceKey]) -> list[str]:
     """Write every race's file; return their ids."""
+    lanes = lane.load()
     seasons = {year: rules(year) for year in {key.year for key in keys}}
     written = []
     for key in keys:
-        built = race_file(store, key, seasons[key.year])
+        built = race_file(store, key, seasons[key.year], lanes)
         if built is None:
             continue
         path = race_path(store, built["id"])
@@ -162,3 +153,16 @@ def write_races(store: Store, keys: list[RaceKey]) -> list[str]:
         path.write_text(text, encoding="utf-8", newline="\n")
         written.append(built["id"])
     return written
+
+
+def measure_lanes(store: Store, keys: list[RaceKey]) -> lane.Lanes:
+    """Measure every circuit's pit lane from these races' stops."""
+
+    def assembled() -> Iterator[tuple[str, int, race.Race]]:
+        for key in keys:
+            try:
+                yield key.circuit, key.year, race.assemble(read_race(store, key))[0]
+            except race.UnusableError:
+                continue
+
+    return lane.gather(assembled())

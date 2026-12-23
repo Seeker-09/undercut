@@ -5,6 +5,7 @@ from it. The engine checks the date again when it loads the file.
 """
 
 import json
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -175,24 +176,26 @@ def write(store: Store, race_ids: Sequence[str]) -> list[str]:
     """Fit and write the parameter file of each race asked for.
 
     It takes two passes: teams' habits are learnt from what the engine makes of earlier races'
-    calls, and for that the engine needs those races' own parameters.
+    calls, and for that the engine needs those races' own parameters. The first pass is a draft, so
+    it goes to a folder of its own: nobody's finished file is overwritten with half of one.
     """
     everything = races(store)
     fitted = {}
     last = max((r["date"] for r in everything if r["id"] in race_ids), default="")
-    for race in everything:
-        if race["date"] <= last:
-            fitted[race["id"]] = fit(race, before(everything, race), rules(race["season"]))
-            _write(race["id"], fitted[race["id"]])
-    calls = policy.ask_engine(store, [r["id"] for r in everything if r["date"] < last])
+    with tempfile.TemporaryDirectory() as folder:
+        for race in everything:
+            if race["date"] <= last:
+                fitted[race["id"]] = fit(race, before(everything, race), rules(race["season"]))
+                _write(Path(folder) / f"{race['id']}.toml", fitted[race["id"]])
+        earlier = [r["id"] for r in everything if r["date"] < last]
+        calls = policy.ask_engine(store, earlier, Path(folder))
     for race in everything:
         if race["id"] in race_ids:
             past = {r["id"] for r in before(everything, race)}
-            _write(race["id"], fitted[race["id"]] | {"policy": policy.fit(calls, past)})
+            _write(path_for(race["id"]), fitted[race["id"]] | {"policy": policy.fit(calls, past)})
     return [r["id"] for r in everything if r["id"] in race_ids]
 
 
-def _write(race_id: str, params: Params) -> None:
-    path = path_for(race_id)
+def _write(path: Path, params: Params) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(to_toml(params), encoding="utf-8", newline="\n")

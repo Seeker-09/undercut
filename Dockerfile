@@ -11,7 +11,8 @@ RUN cargo build --release --locked -p undercut-cli
 FROM ghcr.io/astral-sh/uv:python3.13-trixie-slim
 WORKDIR /undercut
 COPY . .
-COPY --from=engine /undercut/target/release/undercut target/release/undercut
+COPY --from=engine /undercut/target/release/undercut /usr/local/bin/undercut
+ENV UNDERCUT_ENGINE=/usr/local/bin/undercut
 RUN uv --directory fit sync --locked --no-dev
 ENTRYPOINT ["uv", "--directory", "fit", "run", "--no-sync", "python", "-m", "undercut_fit"]
 CMD ["replay"]

@@ -9,6 +9,7 @@ logistic regression), on earlier races only.
 import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -40,12 +41,13 @@ def read(text: str) -> Calls:
     return Calls([row[0] for row in rows], table[:, :-1], table[:, -1])
 
 
-def ask_engine(store: Store, race_ids: Sequence[str]) -> Calls:
-    """Have the engine weigh every call of these races, with each race's own parameters."""
+def ask_engine(store: Store, race_ids: Sequence[str], folder: Path) -> Calls:
+    """Have the engine weigh every call of these races, with each race's parameters in `folder`."""
     paths = [str(store.cache / "races" / f"{race}.json") for race in race_ids]
     if not paths:
         return read("")
-    command = ["cargo", "run", "-q", "--release", "-p", "undercut-cli", "--", "features", *paths]
+    command = ["cargo", "run", "-q", "--release", "-p", "undercut-cli", "--", "features"]
+    command += ["--params-dir", str(folder), *paths]
     done = subprocess.run(command, cwd=REPO, check=True, capture_output=True, text=True)  # noqa: S603
     return read(done.stdout)
 

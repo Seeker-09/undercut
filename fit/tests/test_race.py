@@ -68,7 +68,7 @@ def test_a_clean_race_has_no_issues() -> None:
     assert [lap.age for lap in car.laps] == [0, 1, 2, 2, 3, 4]
     assert [lap.end_ms for lap in car.laps] == [90000, 180000, 275000, 380000, 470000, 560000]
     assert [lap.pit_in for lap in car.laps] == [False, False, True, False, False, False]
-    assert car.laps[2].lane_ms == 22500
+    assert (car.laps[2].entry_ms, car.laps[2].exit_ms) == (254500, 277000)
 
 
 def test_stints_a_lap_early_are_moved_to_the_out_lap() -> None:
@@ -84,14 +84,14 @@ def test_a_stop_logged_on_the_wrong_lap_is_put_where_its_clock_says() -> None:
     # Melbourne 2026: Norris's lap 11 stop is filed under lap 46.
     pit = [{"driver_number": 63, "lap_number": 46, "date": at(277), "lane_duration": 22.5}]
     built, issues = race.assemble(one_stopper(pit=pit))
-    assert built.cars[0].laps[2].lane_ms == 22500
+    assert built.cars[0].laps[2].entry_ms == 254500
     assert kinds(issues) == {"stop on the wrong lap"}
 
 
 def test_a_stop_the_pit_table_missed_is_still_a_stop() -> None:
     built, issues = race.assemble(one_stopper(pit=[]))
     assert built.cars[0].laps[2].pit_in
-    assert built.cars[0].laps[2].lane_ms is None
+    assert built.cars[0].laps[2].entry_ms is None
     assert kinds(issues) == {"stop missing from the pit table"}
 
 
@@ -243,7 +243,7 @@ def test_a_wait_in_the_pit_lane_under_a_red_flag_matches_its_lap() -> None:
     rows = laps_of(63, [90, 90, 95, 1700, 90, 90], out_laps=(4,))
     pit = [{"driver_number": 63, "lap_number": 3, "date": at(1850), "lane_duration": 1580.0}]
     built, issues = race.assemble(one_stopper(laps=rows, pit=pit))
-    assert built.cars[0].laps[2].lane_ms == 1580000
+    assert (built.cars[0].laps[2].entry_ms, built.cars[0].laps[2].exit_ms) == (270000, 1850000)
     assert issues == []
 
 

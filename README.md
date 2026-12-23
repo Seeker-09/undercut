@@ -7,8 +7,8 @@ On lap 12 in Melbourne, Leclerc led, a virtual safety car made pit stops cheap, 
 Ferrari did not. Undercut rebuilds the race as it stood three seconds before the pit entry, plays the
 rest of it out thousands of times for every option, and answers: **too close to call**.
 
-It says "can't tell" when it can't tell. In that race it judged 48 calls, declined 34, and named six
-that did cost points: Leclerc six laps later, by a whisker, and five in the midfield on lap 33.
+It says "can't tell" when it can't tell. In that race it judged 44 calls, declined 38, and named six
+that did cost points: Leclerc six laps later, by a whisker, and five in the midfield around lap 33.
 
 ```bash
 docker run --rm $(docker build -q https://github.com/Seeker-09/undercut.git)

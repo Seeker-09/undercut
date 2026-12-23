@@ -20,7 +20,7 @@ who guessed the first stop better, Pirelli before the race, or Undercut after wa
 **34%.** Two stops in three fall outside. Safety cars, undercuts and traffic move them.
 
 And Undercut does **not** beat Pirelli: its middle guess is 7.5 laps out, the middle of Pirelli's window
-6.3. The gap between them could be chance (−2.5 to +0.2 laps), so the fair words are "no better". That is
+6.3. The gap between them could be chance (−2.5 to +0.1 laps), so the fair words are "no better". That is
 in the report because leaving it out would be lying by silence.
 </details>
 
@@ -51,12 +51,12 @@ The gain over past races is 0.13 places, somewhere from 0.07 to 0.20. Small, and
 
 | without | worse by, in places | does its range clear zero? |
 |---|---|---|
-| what the race so far shows of pace | 0.167 | yes |
-| breakdowns | 0.091 | yes |
-| teams' habits | 0.041 | yes |
+| what the race so far shows of pace | 0.095 | yes |
+| breakdowns | 0.088 | yes |
+| teams' habits | 0.043 | yes |
 | tyre wear | 0.036 | yes |
-| how hard passing is | 0.016 | no |
-| safety cars | 0.003 | no |
+| how hard passing is | 0.015 | no |
+| safety cars | 0.002 | no |
 
 *(An ablation study.)* The last two stay for a stated reason: they hardly move where cars are expected to
 finish, but they decide what a stop costs, which this test hardly sees.
@@ -64,7 +64,7 @@ finish, but they decide what a stop costs, which this test hardly sees.
 ## Why it was built this way
 
 - **When it says 70%, does it happen 70% of the time?** *(Calibration.)* Mostly. But long shots come in
-  too often: cars given a 15% chance of points got them 29% of the time. The engine is too sure about cars
+  too often: cars given a 14% chance of points got them 26% of the time. The engine is too sure about cars
   at the back, probably because it knows nothing of the chaos it has not modelled.
 - **Turned down: scoring the finishing order it thinks most likely.** That throws away how sure it was, and a
   forecast that is never unsure is no use to a pit wall.
@@ -73,6 +73,10 @@ finish, but they decide what a stop costs, which this test hardly sees.
 cheap stop under a safety car, and the code had made safety cars look far too likely: it took the share of
 laps spent *under* one as a fresh chance *each* lap. One wrong probability, and every simulated team
 gambled. The backtest found it, because first stops came out late at almost every track.
+
+The first version of the table above was wrong too. To take out "what the race so far shows", we told the engine that
+laps are wildly noisy, so it would not learn from them. It then *simulated* wildly noisy laps as well, and the test
+measured both. Now it is told to learn nothing and nothing else changes. Taking one thing out means one thing.
 
 ## Questions an interviewer would ask
 

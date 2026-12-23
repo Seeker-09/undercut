@@ -1,0 +1,507 @@
+# Measured by `uv --directory fit run python -m undercut_fit circuits`; not hand-edited.
+# fixed: the steady side of the lane; in_ms: entry to line; out_ms: line to exit;
+# pass_ms: pit entry to line for a car that stays out (fit/src/undercut_fit/lane.py).
+
+["Austin".2023]
+fixed = "in"
+in_ms = 1005
+out_ms = 23351
+pass_ms = 785
+
+["Austin".2024]
+fixed = "in"
+in_ms = 732
+out_ms = 23528
+pass_ms = 220
+
+["Austin".2025]
+fixed = "in"
+in_ms = 995
+out_ms = 23001
+pass_ms = 298
+
+["Austin".2026]
+fixed = "in"
+in_ms = 1044
+out_ms = 23180
+pass_ms = 486
+
+["Baku".2024]
+fixed = "in"
+in_ms = 1246
+out_ms = 19330
+pass_ms = 374
+
+["Baku".2025]
+fixed = "in"
+in_ms = 1362
+out_ms = 19307
+pass_ms = 409
+
+["Baku".2026]
+fixed = "in"
+in_ms = 1308
+out_ms = 19336
+pass_ms = 392
+
+["Catalunya".2023]
+fixed = "in"
+in_ms = 2784
+out_ms = 19766
+pass_ms = 835
+
+["Catalunya".2024]
+fixed = "in"
+in_ms = 2730
+out_ms = 19520
+pass_ms = 819
+
+["Catalunya".2025]
+fixed = "in"
+in_ms = 2754
+out_ms = 19507
+pass_ms = 826
+
+["Catalunya".2026]
+fixed = "in"
+in_ms = 2799
+out_ms = 19922
+pass_ms = 840
+
+["Hungaroring".2023]
+fixed = "in"
+in_ms = 1788
+out_ms = 20180
+pass_ms = 536
+
+["Hungaroring".2024]
+fixed = "in"
+in_ms = 1738
+out_ms = 20031
+pass_ms = 521
+
+["Hungaroring".2025]
+fixed = "in"
+in_ms = 1763
+out_ms = 19770
+pass_ms = 529
+
+["Hungaroring".2026]
+fixed = "in"
+in_ms = 1764
+out_ms = 20276
+pass_ms = 529
+
+["Imola".2024]
+fixed = "in"
+in_ms = 4413
+out_ms = 25691
+pass_ms = 1324
+
+["Imola".2025]
+fixed = "in"
+in_ms = 4480
+out_ms = 25993
+pass_ms = 1344
+
+["Interlagos".2023]
+fixed = "in"
+in_ms = 2930
+out_ms = 20672
+pass_ms = 879
+
+["Interlagos".2024]
+fixed = "in"
+in_ms = 2748
+out_ms = 23014
+pass_ms = 824
+
+["Interlagos".2025]
+fixed = "in"
+in_ms = 2870
+out_ms = 20728
+pass_ms = 861
+
+["Interlagos".2026]
+fixed = "in"
+in_ms = 2900
+out_ms = 21671
+pass_ms = 870
+
+["Jeddah".2024]
+fixed = "in"
+in_ms = 1034
+out_ms = 21014
+pass_ms = 310
+
+["Jeddah".2025]
+fixed = "in"
+in_ms = 1074
+out_ms = 19834
+pass_ms = 322
+
+["Kuala Lumpur".2026]
+fixed = "in"
+in_ms = 6579
+out_ms = 21687
+pass_ms = 1974
+
+["Las Vegas".2023]
+fixed = "in"
+in_ms = 2976
+out_ms = 19219
+pass_ms = 893
+
+["Las Vegas".2024]
+fixed = "in"
+in_ms = 2751
+out_ms = 18582
+pass_ms = 825
+
+["Las Vegas".2025]
+fixed = "in"
+in_ms = 2939
+out_ms = 18612
+pass_ms = 882
+
+["Las Vegas".2026]
+fixed = "in"
+in_ms = 2954
+out_ms = 19532
+pass_ms = 886
+
+["Lusail".2023]
+fixed = "in"
+in_ms = 4130
+out_ms = 24570
+pass_ms = 1239
+
+["Lusail".2025]
+fixed = "in"
+in_ms = 4133
+out_ms = 24800
+pass_ms = 1240
+
+["Lusail".2026]
+fixed = "in"
+in_ms = 4125
+out_ms = 24634
+pass_ms = 1238
+
+["Madring".2026]
+fixed = "in"
+in_ms = 1058
+out_ms = 30511
+pass_ms = 317
+
+["Melbourne".2024]
+fixed = "out"
+in_ms = 16098
+out_ms = 1888
+pass_ms = 4080
+
+["Melbourne".2025]
+fixed = "out"
+in_ms = 13708
+out_ms = 2143
+pass_ms = 3362
+
+["Mexico City".2023]
+fixed = "in"
+in_ms = 2676
+out_ms = 19960
+pass_ms = 803
+
+["Mexico City".2024]
+fixed = "in"
+in_ms = 2502
+out_ms = 20269
+pass_ms = 751
+
+["Mexico City".2025]
+fixed = "in"
+in_ms = 2667
+out_ms = 20040
+pass_ms = 800
+
+["Mexico City".2026]
+fixed = "in"
+in_ms = 2676
+out_ms = 21032
+pass_ms = 803
+
+["Miami".2024]
+fixed = "in"
+in_ms = 5421
+out_ms = 17134
+pass_ms = 1626
+
+["Miami".2026]
+fixed = "in"
+in_ms = 5518
+out_ms = 17704
+pass_ms = 1656
+
+["Monte Carlo".2024]
+fixed = "out"
+in_ms = 23621
+out_ms = 628
+pass_ms = 6873
+
+["Monte Carlo".2025]
+fixed = "out"
+in_ms = 23714
+out_ms = 606
+pass_ms = 6612
+
+["Monte Carlo".2026]
+fixed = "out"
+in_ms = 23518
+out_ms = 660
+pass_ms = 6879
+
+["Montreal".2023]
+fixed = "out"
+in_ms = 22647
+out_ms = 1453
+pass_ms = 6151
+
+["Montreal".2024]
+fixed = "out"
+in_ms = 23245
+out_ms = 1474
+pass_ms = 6467
+
+["Montreal".2025]
+fixed = "out"
+in_ms = 16784
+out_ms = 1546
+pass_ms = 5813
+
+["Montreal".2026]
+fixed = "out"
+in_ms = 23872
+out_ms = 1500
+pass_ms = 6659
+
+["Monza".2023]
+fixed = "in"
+in_ms = 3835
+out_ms = 20578
+pass_ms = 1150
+
+["Monza".2024]
+fixed = "in"
+in_ms = 3812
+out_ms = 20782
+pass_ms = 1144
+
+["Monza".2025]
+fixed = "in"
+in_ms = 3874
+out_ms = 21100
+pass_ms = 1162
+
+["Monza".2026]
+fixed = "in"
+in_ms = 3904
+out_ms = 22402
+pass_ms = 1171
+
+["Sakhir".2024]
+fixed = "in"
+in_ms = 1736
+out_ms = 23140
+pass_ms = 521
+
+["Sakhir".2025]
+fixed = "in"
+in_ms = 1774
+out_ms = 23023
+pass_ms = 532
+
+["Shanghai".2024]
+fixed = "in"
+in_ms = 1720
+out_ms = 21138
+pass_ms = 516
+
+["Shanghai".2025]
+fixed = "in"
+in_ms = 1709
+out_ms = 20999
+pass_ms = 513
+
+["Shanghai".2026]
+fixed = "in"
+in_ms = 1787
+out_ms = 21498
+pass_ms = 536
+
+["Silverstone".2023]
+fixed = "in"
+in_ms = 5958
+out_ms = 22672
+pass_ms = 6508
+
+["Silverstone".2024]
+fixed = "in"
+in_ms = 5952
+out_ms = 23422
+pass_ms = 6048
+
+["Silverstone".2025]
+fixed = "in"
+in_ms = 5958
+out_ms = 23107
+pass_ms = 6665
+
+["Silverstone".2026]
+fixed = "in"
+in_ms = 5956
+out_ms = 23561
+pass_ms = 6699
+
+["Singapore".2023]
+fixed = "in"
+in_ms = 7866
+out_ms = 22734
+pass_ms = 2360
+
+["Singapore".2024]
+fixed = "in"
+in_ms = 7817
+out_ms = 21771
+pass_ms = 2345
+
+["Singapore".2025]
+fixed = "in"
+in_ms = 5875
+out_ms = 18188
+pass_ms = 1762
+
+["Singapore".2026]
+fixed = "in"
+in_ms = 5910
+out_ms = 18488
+pass_ms = 1773
+
+["Spa-Francorchamps".2023]
+fixed = "in"
+in_ms = 3803
+out_ms = 19531
+pass_ms = 1141
+
+["Spa-Francorchamps".2024]
+fixed = "in"
+in_ms = 3762
+out_ms = 19270
+pass_ms = 1129
+
+["Spa-Francorchamps".2025]
+fixed = "in"
+in_ms = 3786
+out_ms = 19910
+pass_ms = 1136
+
+["Spa-Francorchamps".2026]
+fixed = "in"
+in_ms = 3842
+out_ms = 20930
+pass_ms = 1153
+
+["Spielberg".2023]
+fixed = "in"
+in_ms = 3410
+out_ms = 18250
+pass_ms = 1023
+
+["Spielberg".2024]
+fixed = "in"
+in_ms = 3355
+out_ms = 18346
+pass_ms = 1006
+
+["Spielberg".2025]
+fixed = "in"
+in_ms = 3352
+out_ms = 18268
+pass_ms = 1006
+
+["Spielberg".2026]
+fixed = "in"
+in_ms = 4195
+out_ms = 17356
+pass_ms = 1258
+
+["Suzuka".2023]
+fixed = "in"
+in_ms = 1363
+out_ms = 22663
+pass_ms = 409
+
+["Suzuka".2024]
+fixed = "in"
+in_ms = 1330
+out_ms = 22003
+pass_ms = 399
+
+["Suzuka".2025]
+fixed = "in"
+in_ms = 1400
+out_ms = 22360
+pass_ms = 420
+
+["Suzuka".2026]
+fixed = "in"
+in_ms = 1411
+out_ms = 22824
+pass_ms = 423
+
+["Yas Marina Circuit".2023]
+fixed = "in"
+in_ms = 1041
+out_ms = 20734
+pass_ms = 312
+
+["Yas Marina Circuit".2024]
+fixed = "in"
+in_ms = 965
+out_ms = 21398
+pass_ms = 290
+
+["Yas Marina Circuit".2025]
+fixed = "in"
+in_ms = 1081
+out_ms = 20763
+pass_ms = 324
+
+["Yas Marina Circuit".2026]
+fixed = "in"
+in_ms = 1070
+out_ms = 20882
+pass_ms = 321
+
+["Zandvoort".2023]
+fixed = "in"
+in_ms = 1683
+out_ms = 18789
+pass_ms = 505
+
+["Zandvoort".2024]
+fixed = "in"
+in_ms = 1607
+out_ms = 19457
+pass_ms = 482
+
+["Zandvoort".2025]
+fixed = "in"
+in_ms = 1193
+out_ms = 16923
+pass_ms = 358
+
+["Zandvoort".2026]
+fixed = "in"
+in_ms = 1245
+out_ms = 16824
+pass_ms = 374

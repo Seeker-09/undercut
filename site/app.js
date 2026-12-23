@@ -217,7 +217,11 @@ function raceTable() {
 
 /* The gaps */
 
-const inWords = (call) => call.replace("stay out", "staying out").replace(/^pit for (\w+)$/, "stopping for $1s");
+const inWords = (call) =>
+  call
+    .replace("stay out", "staying out")
+    .replace(/^pit for (\w+)$/, "stopping for $1s")
+    .replace(/^lap (\d+), (\w+)$/, "stopping on lap $1 for $2s");
 
 function gaps(report) {
   const found = report.questions.filter((q) => q.gap).sort((a, b) => b.points - a.points);

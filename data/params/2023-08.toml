@@ -50,10 +50,10 @@ sets_needed = 1
 max_laps_on_a_set = 999
 
 [policy]
-base = -2.43535
-gain = 0.176812
-caution = 1.51703
-cover = 0.789074
-traffic = -0.276528
-age = 2.10702
-run = -2.29809
+base = -2.74357
+gain = 0.168024
+caution = 1.60298
+cover = 0.911398
+traffic = -0.364609
+age = 0.441579
+run = -0.195937

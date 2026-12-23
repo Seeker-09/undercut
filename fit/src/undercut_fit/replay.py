@@ -6,6 +6,7 @@ data and the same seed must print the same bytes on any machine.
 
 import datetime as dt
 import json
+import os
 import subprocess
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -23,12 +24,19 @@ type Say = Callable[[str], None]
 type Engine = Callable[[Sequence[str]], bytes]
 
 
-def ask_engine(args: Sequence[str]) -> bytes:
-    """Run the engine's command line: the built one, or through cargo."""
-    built = REPO / "target" / "release" / "undercut"
+def engine_command() -> list[str]:
+    """Say how to run the engine: through cargo, so it is this source, unless one is named.
+
+    The Docker image names the one it has just built.
+    """
+    named = os.environ.get("UNDERCUT_ENGINE")
     cargo = ["cargo", "run", "-q", "--release", "--locked", "-p", "undercut-cli", "--"]
-    command = [str(built)] if built.exists() else cargo
-    done = subprocess.run([*command, *args], cwd=REPO, check=True, stdout=subprocess.PIPE)  # noqa: S603
+    return [named] if named else cargo
+
+
+def ask_engine(args: Sequence[str]) -> bytes:
+    """Run the engine's command line."""
+    done = subprocess.run([*engine_command(), *args], cwd=REPO, check=True, stdout=subprocess.PIPE)  # noqa: S603
     return done.stdout
 
 

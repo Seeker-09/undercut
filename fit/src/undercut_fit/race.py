@@ -54,7 +54,8 @@ class Lap:
     pit_in: bool = False
     pit_out: bool = False
     new_tyres: bool = False
-    lane_ms: int | None = None
+    entry_ms: int | None = None
+    """When it entered the pit lane, on a lap it pitted at the end of; known with `exit_ms`."""
     exit_ms: int | None = None
 
 
@@ -279,9 +280,9 @@ def _lanes(build: _Build, driver: int, laps: list[Lap], rows: list[Row]) -> None
         # Where the timing line sits before the pit boxes, the source names the out-lap: both count.
         if row["lap_number"] not in {into.number, into.number + 1}:
             build.note("stop on the wrong lap", driver, into.number)
-        into.exit_ms = build.clock.ms(row["date"])
         if row["lane_duration"] is not None:
-            into.lane_ms = round(row["lane_duration"] * 1000)
+            into.exit_ms = build.clock.ms(row["date"])
+            into.entry_ms = into.exit_ms - round(row["lane_duration"] * 1000)
     for row in unused:
         build.note("pit row with no stop", driver, row["lap_number"])
 

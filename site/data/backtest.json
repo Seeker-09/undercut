@@ -100,79 +100,79 @@
  ],
  "scores": {
   "all": {
-   "cars": 1904,
-   "engine": 1.498,
-   "past": 1.6318,
-   "held": 2.1843,
+   "cars": 1908,
+   "engine": 1.4984,
+   "past": 1.6311,
+   "held": 2.1819,
    "better_than_past": {
-    "mean": 0.1337,
-    "low": 0.068,
-    "high": 0.1985
+    "mean": 0.1328,
+    "low": 0.0665,
+    "high": 0.1986
    },
    "better_than_held": {
-    "mean": 0.6863,
-    "low": 0.5602,
-    "high": 0.8113
+    "mean": 0.6835,
+    "low": 0.557,
+    "high": 0.8087
    },
    "points_brier": [
-    0.1081,
-    0.1127
+    0.1077,
+    0.1125
    ],
    "podium_brier": [
-    0.0524,
-    0.0641
+    0.0525,
+    0.064
    ],
    "stop_brier": [
-    0.1824,
-    0.208
+    0.182,
+    0.2078
    ]
   },
   "moments": {
    "15": {
-    "cars": 335,
-    "engine": 1.8797,
-    "past": 1.9323,
-    "held": 2.6388,
+    "cars": 336,
+    "engine": 1.8823,
+    "past": 1.9299,
+    "held": 2.631,
     "better_than_past": {
-     "mean": 0.0526,
-     "low": -0.0455,
-     "high": 0.1602
+     "mean": 0.0475,
+     "low": -0.0535,
+     "high": 0.1567
     },
     "better_than_held": {
-     "mean": 0.7591,
-     "low": 0.551,
-     "high": 0.9665
+     "mean": 0.7486,
+     "low": 0.536,
+     "high": 0.9614
     },
     "points_brier": [
-     0.1345,
-     0.1273
+     0.1343,
+     0.1269
     ],
     "podium_brier": [
      0.0545,
-     0.0497
+     0.0496
     ],
     "stop_brier": [
-     0.2348,
-     0.2316
+     0.2345,
+     0.2313
     ]
    },
    "30": {
     "cars": 407,
-    "engine": 1.7197,
+    "engine": 1.719,
     "past": 1.9001,
     "held": 2.6364,
     "better_than_past": {
-     "mean": 0.1804,
-     "low": 0.0609,
-     "high": 0.3028
+     "mean": 0.1811,
+     "low": 0.0612,
+     "high": 0.3038
     },
     "better_than_held": {
-     "mean": 0.9167,
-     "low": 0.7381,
-     "high": 1.0823
+     "mean": 0.9173,
+     "low": 0.7383,
+     "high": 1.0839
     },
     "points_brier": [
-     0.1146,
+     0.1145,
      0.1265
     ],
     "podium_brier": [
@@ -180,92 +180,92 @@
      0.0682
     ],
     "stop_brier": [
-     0.1884,
+     0.1887,
      0.2191
     ]
    },
    "45": {
     "cars": 399,
-    "engine": 1.5218,
+    "engine": 1.5164,
     "past": 1.6824,
     "held": 2.2456,
     "better_than_past": {
-     "mean": 0.1606,
-     "low": 0.0889,
-     "high": 0.2326
+     "mean": 0.166,
+     "low": 0.0944,
+     "high": 0.2379
     },
     "better_than_held": {
-     "mean": 0.7238,
-     "low": 0.5621,
-     "high": 0.8903
+     "mean": 0.7292,
+     "low": 0.5666,
+     "high": 0.8953
     },
     "points_brier": [
-     0.1076,
+     0.1072,
      0.1186
     ],
     "podium_brier": [
-     0.0549,
+     0.0541,
      0.0697
     ],
     "stop_brier": [
-     0.178,
+     0.1785,
      0.227
     ]
    },
    "60": {
-    "cars": 390,
-    "engine": 1.322,
-    "past": 1.4845,
-    "held": 1.9538,
+    "cars": 392,
+    "engine": 1.3178,
+    "past": 1.4838,
+    "held": 1.949,
     "better_than_past": {
-     "mean": 0.1625,
-     "low": 0.094,
-     "high": 0.2294
+     "mean": 0.166,
+     "low": 0.0987,
+     "high": 0.2328
     },
     "better_than_held": {
-     "mean": 0.6318,
-     "low": 0.4793,
-     "high": 0.7791
+     "mean": 0.6312,
+     "low": 0.4774,
+     "high": 0.7801
     },
     "points_brier": [
-     0.1019,
-     0.1062
+     0.1006,
+     0.1057
     ],
     "podium_brier": [
-     0.0469,
-     0.0713
+     0.0466,
+     0.0709
     ],
     "stop_brier": [
-     0.1827,
-     0.1991
+     0.1812,
+     0.1985
     ]
    },
    "75": {
-    "cars": 373,
-    "engine": 1.0719,
-    "past": 1.1688,
-    "held": 1.4584,
+    "cars": 374,
+    "engine": 1.0834,
+    "past": 1.1697,
+    "held": 1.4599,
     "better_than_past": {
-     "mean": 0.0969,
-     "low": 0.0181,
-     "high": 0.1778
+     "mean": 0.0864,
+     "low": -0.0017,
+     "high": 0.1736
     },
     "better_than_held": {
-     "mean": 0.3865,
-     "low": 0.2674,
-     "high": 0.506
+     "mean": 0.3765,
+     "low": 0.2625,
+     "high": 0.4949
     },
     "points_brier": [
-     0.0846,
-     0.085
+     0.0843,
+     0.0848
     ],
     "podium_brier": [
-     0.0418,
-     0.059
+     0.0436,
+     0.0588
     ],
     "stop_brier": [
-     0.1334,
-     0.1386
+     0.1322,
+     0.1383
     ]
    }
   }
@@ -273,100 +273,105 @@
  "calibration": {
   "points": [
    {
-    "cars": 615,
-    "said": 0.0119,
-    "happened": 0.0439
+    "cars": 621,
+    "said": 0.0123,
+    "happened": 0.0435
+   },
+   {
+    "cars": 74,
+    "said": 0.1443,
+    "happened": 0.2568
    },
    {
     "cars": 80,
-    "said": 0.145,
-    "happened": 0.2875
-   },
-   {
-    "cars": 72,
-    "said": 0.2498,
-    "happened": 0.2639
-   },
-   {
-    "cars": 72,
-    "said": 0.3451,
-    "happened": 0.3889
-   },
-   {
-    "cars": 59,
-    "said": 0.4475,
-    "happened": 0.339
+    "said": 0.2503,
+    "happened": 0.3125
    },
    {
     "cars": 64,
-    "said": 0.5467,
-    "happened": 0.3594
+    "said": 0.3458,
+    "happened": 0.375
    },
    {
-    "cars": 55,
-    "said": 0.6553,
-    "happened": 0.6182
+    "cars": 62,
+    "said": 0.4465,
+    "happened": 0.3387
+   },
+   {
+    "cars": 65,
+    "said": 0.548,
+    "happened": 0.3692
+   },
+   {
+    "cars": 56,
+    "said": 0.6563,
+    "happened": 0.6607
    },
    {
     "cars": 84,
-    "said": 0.747,
-    "happened": 0.75
+    "said": 0.7473,
+    "happened": 0.7143
    },
    {
-    "cars": 232,
-    "said": 0.8662,
-    "happened": 0.8233
+    "cars": 236,
+    "said": 0.8659,
+    "happened": 0.8305
    },
    {
-    "cars": 571,
-    "said": 0.9407,
-    "happened": 0.9317
+    "cars": 566,
+    "said": 0.9406,
+    "happened": 0.9311
    }
   ],
   "stop": [
    {
-    "cars": 504,
-    "said": 0.0614,
-    "happened": 0.1071
+    "cars": 475,
+    "said": 0.0636,
+    "happened": 0.1011
    },
    {
-    "cars": 349,
-    "said": 0.1432,
-    "happened": 0.2063
+    "cars": 371,
+    "said": 0.1426,
+    "happened": 0.2075
    },
    {
     "cars": 312,
-    "said": 0.2518,
-    "happened": 0.2917
+    "said": 0.2519,
+    "happened": 0.2821
    },
    {
-    "cars": 315,
-    "said": 0.3454,
-    "happened": 0.3683
-   },
-   {
-    "cars": 192,
-    "said": 0.4536,
-    "happened": 0.4531
+    "cars": 322,
+    "said": 0.3459,
+    "happened": 0.3665
    },
    {
     "cars": 199,
-    "said": 0.5364,
-    "happened": 0.6131
+    "said": 0.453,
+    "happened": 0.4573
    },
    {
-    "cars": 25,
-    "said": 0.6355,
-    "happened": 0.6
+    "cars": 196,
+    "said": 0.5354,
+    "happened": 0.6122
+   },
+   {
+    "cars": 23,
+    "said": 0.6337,
+    "happened": 0.5652
    },
    {
     "cars": 3,
-    "said": 0.7784,
+    "said": 0.7788,
     "happened": 0.0
    },
    {
+    "cars": 2,
+    "said": 0.8791,
+    "happened": 1.0
+   },
+   {
     "cars": 5,
-    "said": 0.8688,
+    "said": 0.9473,
     "happened": 1.0
    }
   ]
@@ -581,41 +586,41 @@
   "pirelli_laps_out": 6.3497,
   "better_than_pirelli": {
    "mean": -1.1084,
-   "low": -2.5439,
-   "high": 0.1673
+   "low": -2.5329,
+   "high": 0.1497
   },
   "inside_window": 0.3392
  },
  "without": {
   "how hard passing is": {
-   "mean": 0.0159,
-   "low": -0.0075,
-   "high": 0.0386
+   "mean": 0.0154,
+   "low": -0.0081,
+   "high": 0.0385
   },
   "what the race so far shows of pace": {
-   "mean": 0.0903,
-   "low": 0.0381,
-   "high": 0.1422
+   "mean": 0.0954,
+   "low": 0.0523,
+   "high": 0.139
   },
   "teams' habits (stop when clear air says so)": {
-   "mean": 0.0419,
-   "low": 0.018,
-   "high": 0.0665
+   "mean": 0.0433,
+   "low": 0.0195,
+   "high": 0.0681
   },
   "tyre wear": {
-   "mean": 0.036,
-   "low": 0.0124,
-   "high": 0.0587
+   "mean": 0.0355,
+   "low": 0.0121,
+   "high": 0.0581
   },
   "breakdowns": {
-   "mean": 0.0906,
-   "low": 0.0293,
-   "high": 0.152
+   "mean": 0.0884,
+   "low": 0.027,
+   "high": 0.1507
   },
   "safety cars and red flags": {
-   "mean": 0.0029,
-   "low": -0.0012,
-   "high": 0.0073
+   "mean": 0.0022,
+   "low": -0.0021,
+   "high": 0.0069
   }
  }
 }

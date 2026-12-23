@@ -13,19 +13,19 @@ races put it: a range clear of zero is a real gain.
 
 | race run | cars | engine | past races | order holds | saved |
 |---|---|---|---|---|---|
-| 15% | 335 | 1.88 | 1.93 | 2.64 | +0.05 (-0.05 to +0.16) |
+| 15% | 336 | 1.88 | 1.93 | 2.63 | +0.05 (-0.05 to +0.16) |
 | 30% | 407 | 1.72 | 1.90 | 2.64 | +0.18 (+0.06 to +0.30) |
-| 45% | 399 | 1.52 | 1.68 | 2.25 | +0.16 (+0.09 to +0.23) |
-| 60% | 390 | 1.32 | 1.48 | 1.95 | +0.16 (+0.09 to +0.23) |
-| 75% | 373 | 1.07 | 1.17 | 1.46 | +0.10 (+0.02 to +0.18) |
-| all | 1904 | 1.50 | 1.63 | 2.18 | +0.13 (+0.07 to +0.20) |
+| 45% | 399 | 1.52 | 1.68 | 2.25 | +0.17 (+0.09 to +0.24) |
+| 60% | 392 | 1.32 | 1.48 | 1.95 | +0.17 (+0.10 to +0.23) |
+| 75% | 374 | 1.08 | 1.17 | 1.46 | +0.09 (-0.00 to +0.17) |
+| all | 1908 | 1.50 | 1.63 | 2.18 | +0.13 (+0.07 to +0.20) |
 
 Yes or no questions (Brier score, lower is better), against past races; for stops,
 against always giving the season's average odds.
 
 | the car | engine | simple guess |
 |---|---|---|
-| finishes in the points | 0.108 | 0.113 |
+| finishes in the points | 0.108 | 0.112 |
 | finishes on the podium | 0.052 | 0.064 |
 | stops within 8 laps | 0.182 | 0.208 |
 
@@ -34,7 +34,7 @@ against always giving the season's average odds.
 A car's first stop, over 286 first stops made after 15% of the race: the
 engine's middle guess was 7.5 laps out, the middle of
 Pirelli's window 6.3. Saved:
--1.1 (-2.5 to +0.2) laps. Teams stopped inside the window
+-1.1 (-2.5 to +0.1) laps. Teams stopped inside the window
 34% of the time.
 
 ## When it says 70%, does it happen 70% of the time?
@@ -43,30 +43,31 @@ In the points:
 
 | cars | said | happened |
 |---|---|---|
-| 615 | 1% | 4% |
-| 80 | 14% | 29% |
-| 72 | 25% | 26% |
-| 72 | 35% | 39% |
-| 59 | 45% | 34% |
-| 64 | 55% | 36% |
-| 55 | 66% | 62% |
-| 84 | 75% | 75% |
-| 232 | 87% | 82% |
-| 571 | 94% | 93% |
+| 621 | 1% | 4% |
+| 74 | 14% | 26% |
+| 80 | 25% | 31% |
+| 64 | 35% | 38% |
+| 62 | 45% | 34% |
+| 65 | 55% | 37% |
+| 56 | 66% | 66% |
+| 84 | 75% | 71% |
+| 236 | 87% | 83% |
+| 566 | 94% | 93% |
 
 Stops within 8 laps:
 
 | cars | said | happened |
 |---|---|---|
-| 504 | 6% | 11% |
-| 349 | 14% | 21% |
-| 312 | 25% | 29% |
-| 315 | 35% | 37% |
-| 192 | 45% | 45% |
-| 199 | 54% | 61% |
-| 25 | 64% | 60% |
+| 475 | 6% | 10% |
+| 371 | 14% | 21% |
+| 312 | 25% | 28% |
+| 322 | 35% | 37% |
+| 199 | 45% | 46% |
+| 196 | 54% | 61% |
+| 23 | 63% | 57% |
 | 3 | 78% | 0% |
-| 5 | 87% | 100% |
+| 2 | 88% | 100% |
+| 5 | 95% | 100% |
 
 ## What each factor earns
 
@@ -77,12 +78,12 @@ is worth (a third cheaper behind the safety car, or stuck in traffic after it).
 
 | without | worse by |
 |---|---|
-| how hard passing is | +0.016 (-0.007 to +0.039) |
-| what the race so far shows of pace | +0.090 (+0.038 to +0.142) |
-| teams' habits (stop when clear air says so) | +0.042 (+0.018 to +0.067) |
-| tyre wear | +0.036 (+0.012 to +0.059) |
-| breakdowns | +0.091 (+0.029 to +0.152) |
-| safety cars and red flags | +0.003 (-0.001 to +0.007) |
+| how hard passing is | +0.015 (-0.008 to +0.039) |
+| what the race so far shows of pace | +0.095 (+0.052 to +0.139) |
+| teams' habits (stop when clear air says so) | +0.043 (+0.019 to +0.068) |
+| tyre wear | +0.036 (+0.012 to +0.058) |
+| breakdowns | +0.088 (+0.027 to +0.151) |
+| safety cars and red flags | +0.002 (-0.002 to +0.007) |
 
 ## What is left over
 

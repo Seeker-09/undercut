@@ -19,15 +19,11 @@ const AHEAD: u32 = 15;
 /// Answers the command: one line of JSON for each race and moment. `--params-dir DIR` first reads
 /// other parameters than the committed ones, which is how the backtest takes a factor out.
 pub fn run(args: &[String]) -> Result<String, String> {
-    let (folder, paths) = match args {
-        [flag, folder, paths @ ..] if flag == "--params-dir" => (Some(folder), paths),
-        paths => (None, paths),
-    };
+    let (folder, paths) = files::params_dir(args);
     let mut lines = Vec::new();
     for path in paths {
         let race = files::race(path)?;
-        let own = folder.map(|folder| format!("{folder}/{}.toml", race.id));
-        let params = files::params(&race, own.as_deref())?;
+        let params = files::params_in(&race, folder)?;
         for moment in MOMENTS {
             lines.push(at(&race, &params, moment).to_string());
         }

@@ -24,10 +24,14 @@ Write a number down before you open [the report](../reports/data-quality.md).
 
 <details><summary>The answer</summary>
 
-31 of 93. The most common faults: 585 laps where a tyre change was filed one lap off its stop, 226
+26 of 93. The most common faults: 585 laps where a tyre change was filed one lap off its stop, 226
 stops missing from the pit table, and 75 tyre changes with no stop at all (mostly under red flags,
 when everyone may change tyres while parked). One race, Miami 2025, is left out: nobody's first lap
 has a start time.
+
+The sneakiest were 34 stops whose *time of day* was wrong, 18 of them in the race the page is about.
+Melbourne 2026's table has Antonelli drive into the pit lane 20 seconds after he crossed the line that
+comes after it.
 </details>
 
 ## How the code does it
@@ -40,6 +44,10 @@ has a start time.
   and names tables that were fetched but never recorded.
 - `race.py` rebuilds each car's race from the raw tables, and repairs only what two independent
   facts agree on. `quality.py` writes down every fault and what was done about it.
+- `lane.py` catches the wrong stop times with geometry. At any circuit one side of the pit lane always
+  takes the same time: from the entry to the line where the garages are after the line, from the line to
+  the exit where they are before it (Melbourne, Monaco, Montreal). It measures that once per circuit and
+  season (`data/circuits.toml`), and moves any stop that doesn't fit.
 
 ## Why it was built this way
 
@@ -51,7 +59,12 @@ Turned down:
 - **Committing the timing data.** It is not ours to publish. The hashes prove which data we used
   without handing it out.
 
-**What surprised us.** Two 2026 races, Suzuka and Singapore, were silently missing from everything:
+**What surprised us.** Our first version took the middle value of each race's own pit times, which is
+sturdy against a few bad rows. In Melbourne 2026 most rows were bad, so the middle value was bad too: it
+put the pit entry 9 seconds before the line where the truth is about 16. Nothing looked broken. A review
+found it by comparing the race with the same track two years earlier.
+
+And two 2026 races, Suzuka and Singapore, were silently missing from everything:
 the download had been interrupted after saving the files and before recording them, and every later
 step simply skipped them. Nothing failed. The fix was a check, not a rerun: `verify` now fails when
 it finds data nobody recorded.
@@ -62,13 +75,13 @@ it finds data nobody recorded.
 
 I don't trust it, I check it against something independent. The lap times should add up to the line
 crossings, tyre changes should sit on stops, and the running order I rebuild should match the
-official lap chart. It does for 99.7% of over 100,000 positions, and the rest are listed.
+official lap chart. It does for 99.8% of over 100,000 positions, and the rest are listed.
 </details>
 
 <details><summary>What do you do with a bad row?</summary>
 
 Repair it only when two other facts agree on the answer, such as the laps on both sides pinning the
-moment a car crossed the line. Otherwise leave it out, and count it either way. A silent fix is worse
+moment a car crossed the line, or the pit lane being as long this year as it was last year. Otherwise leave it out, and count it either way. A silent fix is worse
 than a gap, because nobody can question it later.
 </details>
 

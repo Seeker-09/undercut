@@ -226,11 +226,16 @@ def leftovers(forecasts: Sequence[Forecast], everything: Sequence[RaceFile]) -> 
 
 
 def against_pirelli(
-    forecasts: Sequence[Forecast], everything: Sequence[RaceFile]
-) -> dict[str, Any]:
-    """Compare first stops with Pirelli's plan and with the engine's, a sixth into the race."""
-    text = (REPO / "data" / "pirelli" / "2026.toml").read_text(encoding="utf-8")
-    plans = tomllib.loads(text)
+    season: int, forecasts: Sequence[Forecast], everything: Sequence[RaceFile]
+) -> dict[str, Any] | None:
+    """Compare first stops with Pirelli's plan and with the engine's, a sixth into the race.
+
+    None for a season whose plans nobody has written down.
+    """
+    path = REPO / "data" / "pirelli" / f"{season}.toml"
+    if not path.exists():
+        return None
+    plans = tomllib.loads(path.read_text(encoding="utf-8"))
     by_id = {r["id"]: r for r in everything}
     races, ours, theirs, inside = [], [], [], []
     for f in forecasts:
@@ -279,7 +284,7 @@ def _no_wear(p: params.Params) -> None:
 
 
 def _no_race_learning(p: params.Params) -> None:
-    p["pace"]["noise_s"] = 50.0
+    p["pace"]["learning"] = 0.0
 
 
 def _no_breakdowns(p: params.Params) -> None:
@@ -334,7 +339,7 @@ def run(season: int) -> dict[str, Any]:
             "stop": calibration([(c.soon, c.stopped_soon) for c in cars]),
         },
         "leftovers": leftovers(forecasts, everything),
-        "pirelli": against_pirelli(forecasts, everything),
+        "pirelli": against_pirelli(season, forecasts, everything),
         "without": ablations(held_out, everything, cars),
     }
 
@@ -371,11 +376,25 @@ def _table(head: Sequence[str], rows: Sequence[Sequence[object]]) -> list[str]:
     ]
 
 
+def _pirelli(found: dict[str, Any] | None) -> list[str]:
+    if found is None:
+        return []
+    return [
+        "## Against Pirelli's plan",
+        "",
+        f"A car's first stop, over {found['stops']} first stops made after 15% of the race: the",
+        f"engine's middle guess was {found['engine_laps_out']:.1f} laps out, the middle of",
+        f"Pirelli's window {found['pirelli_laps_out']:.1f}. Saved:",
+        f"{_range(found['better_than_pirelli'], 1)} laps. Teams stopped inside the window",
+        f"{found['inside_window']:.0%} of the time.",
+        "",
+    ]
+
+
 def report(found: dict[str, Any], everything: Sequence[RaceFile]) -> str:
     """Write the numbers up."""
     names = {r["id"]: r["name"] for r in everything}
     everywhere = found["scores"]["all"]
-    pirelli = found["pirelli"]
     refused: dict[str, list[str]] = defaultdict(list)
     for r in found["refused"]:
         refused[f"{names[r['race']]}: {r['why']}"].append(f"{r['moment']}%")
@@ -420,14 +439,7 @@ def report(found: dict[str, Any], everything: Sequence[RaceFile]) -> str:
         "against always giving the season's average odds.",
         "",
         *_table(("the car", "engine", "simple guess"), yes_no),
-        "## Against Pirelli's plan",
-        "",
-        f"A car's first stop, over {pirelli['stops']} first stops made after 15% of the race: the",
-        f"engine's middle guess was {pirelli['engine_laps_out']:.1f} laps out, the middle of",
-        f"Pirelli's window {pirelli['pirelli_laps_out']:.1f}. Saved:",
-        f"{_range(pirelli['better_than_pirelli'], 1)} laps. Teams stopped inside the window",
-        f"{pirelli['inside_window']:.0%} of the time.",
-        "",
+        *_pirelli(found["pirelli"]),
         "## When it says 70%, does it happen 70% of the time?",
         "",
     ]

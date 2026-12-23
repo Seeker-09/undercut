@@ -31,8 +31,8 @@ win is 25 points, second 18, third 15. Give a number and a range you would bet o
 
 <details><summary>What the engine says</summary>
 
-Stopping for hards comes out **0.6 points worse** than staying out, with a range from 1.6 worse to 0.4
-better. The range crosses zero, so the answer is: **can't tell**. Mediums were clearly worse (they would
+Stopping for hards comes out **0.7 points worse** than staying out, with a range from 1.8 worse to 0.4
+better. (The page says a little more, because it plays a quarter as many futures. The verdict is the same.) The range crosses zero, so the answer is: **can't tell**. Mediums were clearly worse (they would
 wear out again), softs probably so.
 
 So nobody can fairly say that Ferrari threw the race away on lap 12. One warning the engine prints with it:
@@ -71,10 +71,10 @@ seeds:
 
 | futures of each option | how far the answer moves between runs (one standard deviation) |
 |---|---|
-| 128 | 0.34 points |
-| 640 | 0.18 |
-| 2,560 | 0.14 |
-| 10,240 (what a call uses) | 0.09 |
+| 128 | 0.29 points |
+| 640 | 0.20 |
+| 2,560 (what the page uses) | 0.10 |
+| 10,240 (what a call uses) | 0.08 |
 | 40,960 | 0.08 |
 
 Past ten thousand there is little left to win. But look at the range the engine gives for that call: it is

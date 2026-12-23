@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from undercut_fit import backtest, export, order, params, pull, quality, replay, sources
+from undercut_fit import backtest, export, lane, order, params, pull, quality, replay, sources
 from undercut_fit.cache import REPO, Store
 
 if TYPE_CHECKING:
@@ -26,6 +26,7 @@ def main(argv: list[str]) -> int:
     puller.add_argument("--accept", action="store_true", help="take data that changed at source")
     commands.add_parser("verify", help="check the cache against the committed hashes")
     commands.add_parser("quality", help="write docs/reports/data-quality.md")
+    commands.add_parser("circuits", help="measure each circuit's pit lane: data/circuits.toml")
     commands.add_parser("races", help="write each cached race as the file the engine reads")
     orders = commands.add_parser("order", help="write docs/reports/race-order.md")
     orders.add_argument("--engine", type=Path, default=REPO / "target" / "release" / "undercut")
@@ -39,7 +40,8 @@ def main(argv: list[str]) -> int:
     actions: dict[str, Callable[[], int]] = {
         "pull": lambda: _pull(args),
         "verify": _verify,
-        "quality": lambda: _write("data-quality.md", quality.report(Store())),
+        "quality": lambda: _write("data-quality.md", quality.report(Store(), lane.load())),
+        "circuits": _circuits,
         "races": _races,
         "order": lambda: _write("race-order.md", order.report(Store(), args.engine)),
         "params": lambda: _params(set(args.race)),
@@ -52,6 +54,13 @@ def main(argv: list[str]) -> int:
 def _done(message: str) -> int:
     _say(message)
     return 0
+
+
+def _circuits() -> int:
+    store = Store()
+    lanes = export.measure_lanes(store, list(quality.grands_prix(store)))
+    lane.PATH.write_text(lane.to_toml(lanes), encoding="utf-8", newline="\n")
+    return _done(f"measured {len(lanes)} pit lanes")
 
 
 def _races() -> int:

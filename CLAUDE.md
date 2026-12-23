@@ -78,8 +78,8 @@ step needs them present for steps 2 and 4.
 
 - `crates/engine`: race state, the Monte Carlo, the gap finder (Rust, no I/O)
 - `crates/cli`: the command line
-- `fit/`: Python: `python -m undercut_fit pull|verify|quality|races|order|params|backtest|replay`
-- `data/`: snapshot hashes, rules, Pirelli's windows and the fitted parameters, never the raw downloads
+- `fit/`: Python: `python -m undercut_fit pull|verify|quality|circuits|races|order|params|backtest|replay`
+- `data/`: snapshot hashes, rules, each circuit's pit lane (`circuits.toml`), Pirelli's windows and the fitted parameters, never the raw downloads
   (cached outside git)
 - `site/`: the public page (plain HTML, CSS, JavaScript). `site/data/` is the command line's output byte
   for byte; its prose is pinned to it by `fit/tests/test_site.py`. `.github/workflows/pages.yml` publishes it
@@ -90,7 +90,8 @@ step needs them present for steps 2 and 4.
 ## When the engine or the parameters change
 
 The numbers downstream are stale until these run, in this order (about six minutes on four cores):
-`undercut_fit params <seasons>` (only if the fitting changed), `undercut_fit backtest`, then from the repo
+`undercut_fit circuits`, `races` and `quality` (only if a pull or `race.py`, `lane.py`, `export.py`
+changed), `undercut_fit params <seasons>` (only if the fitting changed), `undercut_fit backtest`, then from the repo
 root `undercut gaps --json` and `undercut explore` on `data/cache/races/2026-01.json` into
 `site/data/2026-01.{gaps,calls}.json`, and `docs/reports/backtest.json` copied to `site/data/`.
 `test_site.py` then names every sentence on the page that no longer holds.

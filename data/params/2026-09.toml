@@ -23,12 +23,12 @@ life = { SOFT = 0.516855, MEDIUM = 0.634615, HARD = 0.810345 }
 cliff_s = 0.05
 
 [stop]
-loss_s = { mean = 21.966, sd = 0.737203 }
+loss_s = { mean = 21.9659, sd = 0.736999 }
 spread_s = 1.58712
-slow_share = 0.0945652
-slow_extra_s = 11.5134
+slow_share = 0.0946166
+slow_extra_s = 11.53
 under_sc = 0.672861
-under_vsc = 0.70725
+under_vsc = 0.721384
 
 [cautions]
 sc = { per_lap = 0.0119255, laps = 5.82329, laps_sd = 2.30349, lap_factor = 1.57586 }
@@ -50,10 +50,10 @@ sets_needed = 1
 max_laps_on_a_set = 999
 
 [policy]
-base = -2.54944
-gain = 0.196816
-caution = 1.75512
-cover = 0.664158
-traffic = -0.208936
-age = 2.39232
-run = -1.8057
+base = -2.57332
+gain = 0.195283
+caution = 1.81702
+cover = 0.692945
+traffic = -0.220556
+age = 2.26427
+run = -1.6469

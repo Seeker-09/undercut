@@ -5,7 +5,7 @@ from typing import Any
 
 from test_race import START, one_stopper
 
-from undercut_fit import cache, quality
+from undercut_fit import cache, lane, quality
 
 
 def official(**changes: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
@@ -26,6 +26,12 @@ RESULT = [{"driver_number": 63, "position": 1}]
 
 def test_sources_that_agree_give_nothing_to_report() -> None:
     assert quality.compare(one_stopper(session_result=RESULT), official()) == {}
+
+
+def test_a_pit_clock_off_its_line_is_counted() -> None:
+    lane_ = lane.Lane("out", in_ms=20_000, out_ms=9_000, pass_ms=4_000)
+    found = quality.compare(one_stopper(session_result=RESULT), official(), lane_)
+    assert found == {"pit clock off the line": 1}
 
 
 def test_an_official_stop_openf1_never_saw_is_counted() -> None:
@@ -75,6 +81,6 @@ def test_the_report_names_each_race_and_what_was_wrong(tmp_path: Path) -> None:
     store.write_manifest(
         "jolpica", 2026, {"1": {"date": "2026-03-08", "tables": {t: {} for t in official()}}}
     )
-    report = quality.report(store)
+    report = quality.report(store, {})
     assert "| 2026 | Melbourne | 1 | 1 stop missing from the pit table |" in report
     assert "1 races" in report

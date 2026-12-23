@@ -32,11 +32,15 @@ the code never compares lap numbers to decide what is known.
 - `crates/engine/src/state.rs`: `deadline(race, car, lap)` finds the moment. It is when the car
   reached the pit entry, less three seconds for the radio. `at(race, moment)` rebuilds the timing
   screen then: order, gaps, tyres and their age, who has stopped, new sets left, the flags.
+- A car that stays out has no pit entry in the data, so its moment is worked out: the lane from the entry
+  to the line, driven at racing speed, or 1.3 times slower while the race is slowed. (A car that stops takes about three times as
+  long over the same stretch, at the speed limit. Mixing the two up moves the moment by up to 17 seconds at Monaco.)
 - **The leakage test** (`a_state_never_reads_what_happened_later`): take a race, scramble everything
   after the moment, and rebuild. If one character of the answer changes, the code peeked. It does
   this on hundreds of made-up races on every run. `decide.rs` holds whole decisions to the same test.
 - A car that breaks down is not "retired" the instant it stops. The wall only learns it when the car
-  fails to come round, so the state waits 1.8 laps' time before calling it stopped.
+  fails to come round, so the state waits 1.8 laps' time before calling it stopped (2.7 if the race was
+  slowed or the lap began in the pits, and a red flag's wait doesn't count).
 
 ## Why it was built this way
 

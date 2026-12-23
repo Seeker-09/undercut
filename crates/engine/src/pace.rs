@@ -175,7 +175,7 @@ pub fn learn(race: &Race, seen: &Seen, params: &Params) -> Option<Pace> {
             target[i] += precision[i][j] * mean;
         }
     }
-    let weight = 1.0 / (params.pace.noise_s * params.pace.noise_s);
+    let weight = params.pace.learning / (params.pace.noise_s * params.pace.noise_s);
     for (row, y) in &rows {
         for &(i, xi) in row {
             target[i] += weight * xi * y;
@@ -365,6 +365,18 @@ mod tests {
         assert!((hard_wear(0.0, 0.02) - believed).abs() < 1e-9);
         assert!(hard_wear(0.8, 0.02) > believed + 0.01);
         assert!(hard_wear(0.8, 0.14) < believed - 0.01);
+    }
+
+    #[test]
+    fn with_no_learning_the_race_changes_no_belief() {
+        let race = sample::race(1);
+        let t = state::deadline(&race, 1, 50).unwrap();
+        let mut params = sample::params();
+        params.pace.learning = 0.0;
+        let pace = learn(&race, &seen::at(&race, t), &params).unwrap();
+        for (now, before) in pace.effects().iter().zip(params.pace.effects()) {
+            assert!((now - before.mean).abs() < 1e-9, "{now} {}", before.mean);
+        }
     }
 
     #[test]

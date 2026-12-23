@@ -4,7 +4,7 @@ Written by `uv --directory fit run python -m undercut_fit quality` from the cach
 not edited by hand. OpenF1 is the main source, Jolpica's official lists the second
 opinion.
 
-93 races, 31 with nothing wrong.
+93 races, 26 with nothing wrong.
 
 ## By fault
 
@@ -15,6 +15,7 @@ opinion.
 | tyre change with no stop | 75 | 18 | new tyres with no out-lap (a red flag, mostly); taken as filed |
 | stint moved a lap | 585 | 13 | tyre change filed a lap off; moved to the out-lap |
 | stop with no tyre change | 46 | 13 | a drive-through, or a change nobody filed; tyres carried on |
+| pit clock off the line | 34 | 10 | pit row timed late or early; moved to where that lane always is |
 | stop missing from the pit table | 226 | 8 | stop kept from the out-lap flag, its pit lane time unknown |
 | line crossing misfiled | 26 | 7 | the laps on both sides agree on another moment; put there |
 | lap time against the clock | 35 | 6 | lap time does not fit the line crossings; the crossings win |
@@ -73,15 +74,15 @@ opinion.
 | 2024 | Mexico City | 20 | 1 lap with no start, 1 lap with no time |
 | 2024 | Interlagos | 21 | 1 lap with no start, 1 lap with no time, 1 official stop OpenF1 lacks, 1 pit row with no stop, 1 tyre change with no stop |
 | 2024 | Las Vegas | 22 | 1 lap with no start, 1 lap with no time |
-| 2024 | Lusail | 23 | none |
+| 2024 | Lusail | 23 | 4 pit clock off the line |
 | 2024 | Yas Marina Circuit | 24 | none |
 | 2024 | Shanghai | 5 | 1 lap with no start, 1 lap with no time |
 | 2025 | Melbourne | 1 | 80 stint moved a lap, 2 stop with no tyre change, 6 tyre change with no stop |
 | 2025 | Yas Marina Circuit | 24 | none |
 | 2025 | Lusail | 23 | none |
 | 2025 | Las Vegas | 22 | 1 tyre change with no stop |
-| 2025 | Interlagos | 21 | none |
-| 2025 | Mexico City | 20 | none |
+| 2025 | Interlagos | 21 | 1 pit clock off the line |
+| 2025 | Mexico City | 20 | 1 pit clock off the line |
 | 2025 | Austin | 19 | none |
 | 2025 | Singapore | 18 | none |
 | 2025 | Baku | 17 | none |
@@ -89,18 +90,18 @@ opinion.
 | 2025 | Zandvoort | 15 | 5 line crossing misfiled, 1 official stop OpenF1 lacks, 1 pit row with no stop, 1 tyre change with no stop |
 | 2025 | Hungaroring | 14 | none |
 | 2025 | Spa-Francorchamps | 13 | 6 stop with no tyre change, 20 tyre change with no stop |
-| 2025 | Silverstone | 12 | 7 line crossing misfiled |
+| 2025 | Silverstone | 12 | 7 line crossing misfiled, 1 pit clock off the line |
 | 2025 | Spielberg | 11 | none |
 | 2025 | Montreal | 10 | 82 stint moved a lap |
-| 2025 | Catalunya | 9 | 1 pit row with no stop, 1 stop missing from the pit table |
+| 2025 | Catalunya | 9 | 2 pit clock off the line, 1 pit row with no stop, 1 stop missing from the pit table |
 | 2025 | Monte Carlo | 8 | 39 stint moved a lap, 1 stop with no tyre change |
 | 2025 | Imola | 7 | none |
 | 2025 | Shanghai | 2 | none |
-| 2025 | Suzuka | 3 | none |
+| 2025 | Suzuka | 3 | 1 pit clock off the line |
 | 2025 | Sakhir | 4 | 1 lap time against the clock, 1 lap time the sources disagree on, 3 line crossing misfiled |
 | 2025 | Jeddah | 5 | none |
 | 2025 | Miami | 6 | 1 lap 1 of no car has a start |
-| 2026 | Melbourne | 1 | 2 lap with no start, 32 stint moved a lap, 6 stop missing from the pit table, 10 stop on the wrong lap |
+| 2026 | Melbourne | 1 | 2 lap with no start, 18 pit clock off the line, 32 stint moved a lap, 6 stop missing from the pit table, 10 stop on the wrong lap |
 | 2026 | Shanghai | 2 | 2 lap with no start |
 | 2026 | Suzuka | 3 | 4 line crossing misfiled |
 | 2026 | Miami | 4 | none |
@@ -108,7 +109,7 @@ opinion.
 | 2026 | Monte Carlo | 6 | 86 stint moved a lap |
 | 2026 | Catalunya | 7 | 1 stop with no tyre change, 1 tyre change with no stop |
 | 2026 | Spielberg | 8 | none |
-| 2026 | Silverstone | 9 | none |
+| 2026 | Silverstone | 9 | 1 pit clock off the line |
 | 2026 | Spa-Francorchamps | 10 | 1 tyre change with no stop |
 | 2026 | Hungaroring | 11 | 1 stop with no tyre change, 1 tyre change with no stop |
 | 2026 | Zandvoort | 12 | 1 lap time against the clock, 3 lap time the sources disagree on, 1 lap with no time, 1 official stop OpenF1 lacks, 1 pit row with no stop, 1 tyre change with no stop |
@@ -117,8 +118,8 @@ opinion.
 | 2026 | Baku | 15 | none |
 | 2026 | Singapore | 17 | 3 stop with no tyre change, 3 tyre change with no stop |
 | 2026 | Austin | 18 | 1 stop with no tyre change, 1 tyre change with no stop |
-| 2026 | Mexico City | 19 | 1 compound unknown, 9 pit row with no stop, 2 stop with no tyre change, 2 tyre change with no stop |
-| 2026 | Interlagos | 20 | 3 line crossing misfiled, 1 stop with no tyre change, 1 tyre change with no stop |
+| 2026 | Mexico City | 19 | 1 compound unknown, 4 pit clock off the line, 9 pit row with no stop, 2 stop with no tyre change, 2 tyre change with no stop |
+| 2026 | Interlagos | 20 | 3 line crossing misfiled, 1 pit clock off the line, 1 stop with no tyre change, 1 tyre change with no stop |
 | 2026 | Las Vegas | 21 | 1 lap with no start, 1 lap with no time, 1 official stop OpenF1 lacks, 1 pit row with no stop, 1 stop with no tyre change, 2 tyre change with no stop |
 | 2026 | Lusail | 22 | 14 lap time the sources disagree on, 8 missing lap |
 | 2026 | Yas Marina Circuit | 23 | 1 stop with no tyre change, 1 tyre change with no stop |

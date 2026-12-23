@@ -8,8 +8,14 @@ use crate::race::{Car, Lap, Race, Status, Tyre, Weather};
 /// How long before the pit entry a call must be made: the radio message and the driver's answer.
 pub const CALL_MS: i64 = 3_000;
 
+/// How much longer than at racing speed a car takes from the pit entry to the line while the race is
+/// slowed, in tenths: about a virtual safety car's pace.
+const SLOWED_TENTHS: i64 = 13;
+
 /// A car that has not crossed the line for this many times its usual lap has stopped.
 const STOPPED_AFTER_LAPS: f64 = 1.8;
+/// The same where the lap began in the pits or the race was slowed during it.
+const STOPPED_AFTER_SLOW_LAPS: f64 = 2.7;
 
 /// One car, as the timing screen showed it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -73,13 +79,19 @@ impl RaceState {
 /// The last moment a team could call this car in at the end of `lap`; `None` where the car never
 /// finished that lap.
 ///
-/// It is when the car reached the pit entry, less the time the call takes. When a car got
+/// It is when the car reached the pit entry, less the time the call takes. A car that stayed out
+/// drove from there to the line at racing speed, or slower where the race was slowed. When a car got
 /// somewhere is where to stand to look, not something the state then shows.
 #[must_use]
 pub fn deadline(race: &Race, number: u32, lap: u32) -> Option<i64> {
     let car = race.cars.iter().find(|c| c.number == number)?;
     let lap = car.laps.iter().find(|l| l.n == lap)?;
-    let entry = lap.entry_ms.unwrap_or(lap.end_ms - race.entry_to_line_ms);
+    let entry = lap.entry_ms.unwrap_or_else(|| {
+        let racing = lap.end_ms - race.entry_to_line_ms;
+        // Judged by what was known at the call: a signal after it must not move the question.
+        let slowed = status_at(race, racing - CALL_MS).0 != Status::Green;
+        lap.end_ms - race.entry_to_line_ms * if slowed { SLOWED_TENTHS } else { 10 } / 10
+    });
     Some(entry.min(lap.end_ms) - CALL_MS)
 }
 
@@ -92,15 +104,20 @@ pub fn notice_ms(race: &Race, number: u32, lap: u32) -> Option<i64> {
     (then.status != Status::Green).then_some(entry - then.status_since_ms)
 }
 
+/// The track's state at a moment, and when it took it.
+pub(crate) fn status_at(race: &Race, t_ms: i64) -> (Status, i64) {
+    let change = race.track.iter().take_while(|c| c.t_ms <= t_ms).last();
+    change.map_or((Status::Green, 0), |c| (c.status, c.t_ms))
+}
+
 /// The race as it stood at `t_ms`. Reads nothing that happened later.
 #[must_use]
 pub fn at(race: &Race, t_ms: i64) -> RaceState {
-    let change = race.track.iter().take_while(|c| c.t_ms <= t_ms).last();
-    let status = change.map_or(Status::Green, |c| c.status);
+    let (status, status_since_ms) = status_at(race, t_ms);
     let mut cars: Vec<CarNow> = race
         .cars
         .iter()
-        .map(|car| car_at(car, t_ms, status))
+        .map(|car| car_at(race, car, t_ms, status))
         .collect();
     let grid: BTreeMap<u32, u32> = race.cars.iter().map(|c| (c.number, c.grid)).collect();
     // Most laps first, then whoever crossed the line first; on lap 1, the grid.
@@ -132,7 +149,7 @@ pub fn at(race: &Race, t_ms: i64) -> RaceState {
         lap: leader.map_or(1, |(_, done)| (done + 1).min(race.laps)),
         cars,
         status,
-        status_since_ms: change.map_or(0, |c| c.t_ms),
+        status_since_ms,
         pit_closed: race
             .pit_closed
             .iter()
@@ -146,7 +163,7 @@ pub fn at(race: &Race, t_ms: i64) -> RaceState {
     }
 }
 
-fn car_at(car: &Car, t_ms: i64, status: Status) -> CarNow {
+fn car_at(race: &Race, car: &Car, t_ms: i64, status: Status) -> CarNow {
     let done: Vec<&Lap> = car.laps.iter().take_while(|l| l.end_ms <= t_ms).collect();
     let last = done.last().copied();
     let entered = |l: &&Lap| l.pit_in && l.entry_ms.unwrap_or(l.end_ms) <= t_ms;
@@ -175,7 +192,7 @@ fn car_at(car: &Car, t_ms: i64, status: Status) -> CarNow {
         used,
         new_sets: sets_left(car, &done, tyre, tyre_age),
         in_pit,
-        stopped: status != Status::Red && !in_pit && has_stopped(&done, t_ms),
+        stopped: status != Status::Red && !in_pit && has_stopped(race, &done, t_ms),
     }
 }
 
@@ -195,9 +212,20 @@ fn sets_left(car: &Car, done: &[&Lap], tyre: Tyre, tyre_age: u32) -> BTreeMap<Ty
     left
 }
 
+/// How much of a spell was spent under a red flag.
+fn red_ms(race: &Race, from_ms: i64, to_ms: i64) -> i64 {
+    let ends = race.track.iter().skip(1).map(|c| c.t_ms).chain([to_ms]);
+    race.track
+        .iter()
+        .zip(ends)
+        .filter(|(change, _)| change.status == Status::Red)
+        .map(|(change, end)| (end.min(to_ms) - change.t_ms.max(from_ms)).max(0))
+        .sum()
+}
+
 /// Whether a car has gone too long without crossing the line to be still running.
 #[allow(clippy::cast_precision_loss)] // lap times in ms are far under 2^53
-fn has_stopped(done: &[&Lap], t_ms: i64) -> bool {
+fn has_stopped(race: &Race, done: &[&Lap], t_ms: i64) -> bool {
     let Some(last) = done.last() else {
         return false;
     };
@@ -208,9 +236,20 @@ fn has_stopped(done: &[&Lap], t_ms: i64) -> bool {
         .filter_map(|l| l.time_ms)
         .collect();
     recent.sort_unstable();
+    let running_ms = t_ms - last.end_ms - red_ms(race, last.end_ms, t_ms);
+    let slowed = race
+        .track
+        .iter()
+        .any(|c| c.status != Status::Green && (last.end_ms..=t_ms).contains(&c.t_ms))
+        || status_at(race, last.end_ms).0 != Status::Green;
+    let patience = if slowed || last.pit_in {
+        STOPPED_AFTER_SLOW_LAPS
+    } else {
+        STOPPED_AFTER_LAPS
+    };
     recent
         .get(recent.len() / 2)
-        .is_some_and(|&usual| (t_ms - last.end_ms) as f64 > STOPPED_AFTER_LAPS * usual as f64)
+        .is_some_and(|&usual| running_ms as f64 > patience * usual as f64)
 }
 
 #[cfg(test)]
@@ -376,6 +415,28 @@ mod tests {
     }
 
     #[test]
+    fn a_red_flags_wait_does_not_count_against_a_car_once_it_is_over() {
+        let mut race = race(9, vec![car(1, 1, 90_000, 3, &[])]);
+        for (t_ms, status) in [(280_000, Status::Red), (2_080_000, Status::Green)] {
+            race.track.push(TrackChange { t_ms, status });
+        }
+        // Ten seconds of the lap were run before the flag; the rest is under way again.
+        assert!(!at(&race, 2_130_000).cars[0].stopped);
+        assert!(at(&race, 2_330_000).cars[0].stopped);
+    }
+
+    #[test]
+    fn a_lap_out_of_the_pits_behind_the_safety_car_is_given_longer() {
+        let mut race = race(9, vec![car(1, 1, 90_000, 3, &[(3, Tyre::Hard)])]);
+        race.track.push(TrackChange {
+            t_ms: 260_000,
+            status: Status::Sc,
+        });
+        assert!(!at(&race, 270_200 + 200_000).cars[0].stopped);
+        assert!(at(&race, 270_200 + 250_000).cars[0].stopped);
+    }
+
+    #[test]
     fn notice_is_from_the_signal_to_the_pit_entry() {
         let mut race = race(6, vec![car(1, 1, 90_000, 6, &[])]);
         race.track.push(TrackChange {
@@ -384,7 +445,7 @@ mod tests {
         });
         assert_eq!(notice_ms(&race, 1, 2), None, "green");
         let line = race.cars[0].laps[2].end_ms;
-        assert_eq!(notice_ms(&race, 1, 3), Some(line - 4_000 - 260_000));
+        assert_eq!(notice_ms(&race, 1, 3), Some(line - 5_200 - 260_000));
         assert_eq!(notice_ms(&race, 1, 9), None, "it never ran lap 9");
     }
 

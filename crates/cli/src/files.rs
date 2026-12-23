@@ -26,6 +26,20 @@ pub fn params(race: &Race, path: Option<&str>) -> Result<Params, String> {
     toml::from_str(&read(path, &hint)?).map_err(|e| format!("{path}: {e}"))
 }
 
+/// Splits `--params-dir DIR` off the front of a command's arguments.
+pub fn params_dir(args: &[String]) -> (Option<&str>, &[String]) {
+    match args {
+        [flag, folder, rest @ ..] if flag == "--params-dir" => (Some(folder), rest),
+        rest => (None, rest),
+    }
+}
+
+/// Reads a race's parameters from a folder, or the committed ones.
+pub fn params_in(race: &Race, folder: Option<&str>) -> Result<Params, String> {
+    let own = folder.map(|folder| format!("{folder}/{}.toml", race.id));
+    params(race, own.as_deref())
+}
+
 fn read(path: &str, written_by: &str) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| {
         let hint = if Path::new(path).exists() {

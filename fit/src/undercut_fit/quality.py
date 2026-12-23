@@ -5,7 +5,7 @@ from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from undercut_fit import race
+from undercut_fit import lane, race
 from undercut_fit.cache import Row, Store
 
 RACE_TABLES = (
@@ -27,6 +27,7 @@ REPAIRS = {
     "stop on the wrong lap": "stop filed under a lap run at another time; placed by its clock",
     "stop missing from the pit table": "stop kept from the out-lap flag, its pit lane time unknown",
     "pit row with no stop": "pit lane time with no out-lap near it; ignored",
+    "pit clock off the line": "pit row timed late or early; moved to where that lane always is",
     "stop with no tyre change": "a drive-through, or a change nobody filed; tyres carried on",
     "tyre change with no stop": "new tyres with no out-lap (a red flag, mostly); taken as filed",
     "lap with no time": "timed from the next lap's start",
@@ -82,12 +83,16 @@ def read_official(store: Store, key: RaceKey) -> race.Tables | None:
     return {t: store.read("jolpica", key.year, key.round, t) for t in OFFICIAL_TABLES}
 
 
-def compare(tables: race.Tables, official: race.Tables | None) -> dict[str, int]:
+def compare(
+    tables: race.Tables, official: race.Tables | None, pit_lane: lane.Lane | None = None
+) -> dict[str, int]:
     """Count a race's faults: what had to be repaired, and where the two sources disagree."""
     try:
         built, issues = race.assemble(tables)
     except race.UnusableError:
         return {"lap 1 of no car has a start": 1}
+    if pit_lane is not None:
+        issues += lane.settle(built, pit_lane)
     faults = Counter(issue.kind for issue in issues)
     if official is not None:
         number = {r["driverId"]: r["number"] for r in official["results"]}
@@ -129,13 +134,14 @@ def lap_ms(text: str) -> int:
     return seconds * 1000 + int(thousandths.ljust(3, "0"))
 
 
-def report(store: Store) -> str:
+def report(store: Store, lanes: lane.Lanes) -> str:
     """Write the report over every cached grand prix."""
     totals: Counter[str] = Counter()
     races: Counter[str] = Counter()
     lines = []
     for key in grands_prix(store):
-        faults = compare(read_race(store, key), read_official(store, key))
+        pit_lane = lane.nearest(lanes, key.circuit, key.year)
+        faults = compare(read_race(store, key), read_official(store, key), pit_lane)
         totals.update(faults)
         races.update(faults.keys())
         named = ", ".join(f"{n} {kind}" for kind, n in sorted(faults.items())) or "none"

@@ -41,6 +41,16 @@ def test_a_table_corrected_at_the_source_is_named(tmp_path: Path) -> None:
     assert replay.fetch(clean, key, moved, no_official) == ["openf1 2024 20 stints"]
 
 
+def test_the_engine_is_built_from_the_source_unless_one_is_named(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A binary left over from an older checkout would prove the wrong code.
+    monkeypatch.delenv("UNDERCUT_ENGINE", raising=False)
+    assert replay.engine_command()[:2] == ["cargo", "run"]
+    monkeypatch.setenv("UNDERCUT_ENGINE", "/undercut/undercut")
+    assert replay.engine_command() == ["/undercut/undercut"]
+
+
 def test_an_answer_that_differs_by_a_byte_is_named(tmp_path: Path) -> None:
     (tmp_path / "2026-01.calls.json").write_bytes(b"calls\n")
     (tmp_path / "2026-01.gaps.json").write_bytes(b"gaps\n")

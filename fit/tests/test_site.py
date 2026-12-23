@@ -113,9 +113,23 @@ def test_the_story_ran_as_told() -> None:
     assert [lap(code, 58)["place"] for code in ("RUS", "ANT", "LEC", "HAM")] == [1, 2, 3, 4]
 
 
-def test_every_other_gap_named_is_the_one_moment() -> None:
+def test_the_other_gaps_come_down_to_one_moment() -> None:
     others = [q for q in GAPS["questions"] if q["gap"] and q["code"] != "LEC"]
-    assert {(q["lap"], q["better"]["call"]) for q in others} == {(33, "pit for medium")}
+    assert {q["better"]["call"] for q in others} == {"pit for medium"}
+    assert sorted((q["lap"], q["code"], q["did"]["call"]) for q in others) == [
+        (31, "BOR", "stay out"),
+        (33, "BEA", "stay out"),
+        (33, "BOR", "pit for hard"),
+        (33, "GAS", "stay out"),
+        (33, "LIN", "stay out"),
+    ]
+
+
+def test_the_seconds_written_as_words_are_the_datas() -> None:
+    video = (REPO / "video" / "cut.mjs").read_text(encoding="utf-8")
+    assert f"{lap('LEC', 18)['notice_s']:.0f}" == "8"
+    assert "lasted eight seconds" in PAGE
+    assert "eight seconds before Leclerc" in video
 
 
 def test_nothing_on_the_page_comes_from_another_site() -> None:

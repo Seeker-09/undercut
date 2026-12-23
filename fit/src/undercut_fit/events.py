@@ -57,7 +57,7 @@ def stops(race: RaceFile) -> list[Stop]:
         mine = {lap["n"]: lap for lap in car["laps"]}
         for number, into in mine.items():
             out = mine.get(number + 1)
-            if not into.get("in") or out is None or into.get("entry_ms") is None:
+            if not into.get("in") or out is None or into.get("exit_ms") is None:
                 continue
             if not {number, number + 1} <= usual.keys() or not into["time_ms"]:
                 continue
