@@ -5,7 +5,7 @@ import datetime as dt
 import sys
 from pathlib import Path
 
-from undercut_fit import export, order, pull, quality, sources
+from undercut_fit import export, order, params, pull, quality, sources
 from undercut_fit.cache import REPO, Store
 
 FIRST_YEAR = 2023
@@ -25,6 +25,8 @@ def main(argv: list[str]) -> int:
     commands.add_parser("races", help="write each cached race as the file the engine reads")
     orders = commands.add_parser("order", help="write docs/reports/race-order.md")
     orders.add_argument("--engine", type=Path, default=REPO / "target" / "release" / "undercut")
+    fitter = commands.add_parser("params", help="fit each race's parameters on the races before it")
+    fitter.add_argument("race", nargs="+", help="a race id such as 2026-09, or a season")
     args = parser.parse_args(argv)
     if args.command == "pull":
         return _pull(args)
@@ -35,6 +37,11 @@ def main(argv: list[str]) -> int:
     if args.command == "races":
         store = Store()
         _say(f"wrote {len(export.write_races(store, list(quality.grands_prix(store))))} races")
+        return 0
+    if args.command == "params":
+        store = Store()
+        ids = [r["id"] for r in params.races(store) if {r["id"], r["id"][:4]} & set(args.race)]
+        _say(f"wrote {len(params.write(store, ids))} parameter files")
         return 0
     return _verify()
 
