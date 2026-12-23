@@ -22,7 +22,7 @@ const LINES = [
   ["title", "Melbourne, March 2026. Ferrari leads, loses, and gets the blame. I wanted to know if it was wrong."],
   ["race 1 12", "Leclerc is in front. On lap twelve the race is slowed, and that makes a pit stop about a third cheaper. Mercedes brings in both cars. Ferrari stays out."],
   ["race 12 12", "Everything after this line is hindsight. So my engine, Undercut, never looks at it."],
-  ["answer LEC 12", "It rebuilds the race as Ferrari saw it, then plays the rest over a thousand times for every option. Rivals react. Safety cars come out."],
+  ["answer LEC 12", "It rebuilds the race as Ferrari saw it, then plays the rest more than two thousand times for every option. Rivals react. Safety cars come out."],
   ["answer LEC 12", "Stopping for hard tyres comes out nearly a point worse. But the range crosses zero. Too close to call."],
   ["race 12 18", "Six laps later, a second chance. People remember this one."],
   ["answer LEC 18", "But the signal came eight seconds before Leclerc reached the pit entry."],
