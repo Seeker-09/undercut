@@ -1,7 +1,12 @@
 //! Undercut's command line. Every question the engine answers is a command here first.
 
+mod call;
+mod features;
 mod files;
+mod forecast;
+mod gaps;
 mod show;
+mod speed;
 
 use std::process::ExitCode;
 
@@ -12,7 +17,19 @@ const USAGE: &str = "usage: undercut <command>
 commands:
   state <race.json> --car N --lap N    the race as the pit wall saw it at the last moment it could
                                        call that car in on that lap
+  call <race.json> --car N --lap N     what each option at the end of that lap is worth, judged only on
+       [--params FILE] [--futures N]   what was known then
+       [--seed N]
+  gaps <race.json> [--json]            the calls in a race that were worse than another the team had,
+                                       by more than chance, in points
+  features <race.json>...              every call every team had, as its pit wall saw it, and what it
+                                       did: what `fit/` learns teams' habits from
+  forecast [--params-dir DIR]
+       <race.json>...                  the whole field's race foretold at five moments of each race, as
+                                       JSON lines: what the backtest scores
   positions <race.json>                every car's position each time it crossed the line
+  speed [--within MS] [--futures N]    how long one live call takes on this machine; fails if longer
+                                       than MS milliseconds
   determinism [--seed N] [--draws N]   print the determinism probe's SHA-256 (CI compares it on
                                        Linux, Windows and macOS ARM with data/determinism/probe.sha256)";
 
@@ -34,6 +51,11 @@ fn run(args: &[String]) -> Result<String, String> {
     match args.split_first() {
         Some((cmd, rest)) if cmd == "determinism" => determinism(rest),
         Some((cmd, rest)) if cmd == "state" => state(rest),
+        Some((cmd, rest)) if cmd == "call" => call::run(rest),
+        Some((cmd, rest)) if cmd == "gaps" => gaps::run(rest),
+        Some((cmd, rest)) if cmd == "features" => features::run(rest),
+        Some((cmd, rest)) if cmd == "forecast" => forecast::run(rest),
+        Some((cmd, rest)) if cmd == "speed" => speed::run(rest),
         Some((cmd, rest)) if cmd == "positions" => {
             let [path] = rest else {
                 return Err("`positions` takes one race file".into());

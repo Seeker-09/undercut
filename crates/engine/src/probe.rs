@@ -1,4 +1,5 @@
-//! The determinism probe: a fixed run of the arithmetic the engine is built from (the seeded
+//! The determinism probe: one pit wall call on a made-up race, judged on thousands of futures by
+//! the whole engine, after a fixed run of the arithmetic the engine is built from (the seeded
 //! random stream, uniform and normal draws, `libm`'s exp, log, pow, sqrt and cos, and a running
 //! sum in a fixed order), written out as bytes and hashed. CI runs it on Linux, Windows and macOS
 //! ARM and compares the hashes with `data/determinism/probe.sha256`: one hash everywhere means a
@@ -16,6 +17,9 @@ use rand_chacha::ChaCha8Rng;
 use rand_chacha::rand_core::{Rng, SeedableRng};
 
 use sha2::{Digest, Sha256};
+
+use crate::decide::Decision;
+use crate::sample;
 
 /// The probe's output: for each draw, its normal draw, wear factor and running sum, as
 /// little-endian `f64` bytes.
@@ -39,10 +43,34 @@ pub fn bytes(seed: u64, draws: usize) -> Vec<u8> {
     out
 }
 
-/// The SHA-256 of [`bytes`], as lowercase hex.
+/// What the engine says one car of [`sample::race`] should do on lap 20, as the bytes of every
+/// number in the answer.
+///
+/// # Panics
+///
+/// If the made-up race stops being one the engine can judge.
+#[must_use]
+pub fn call(seed: u64) -> Vec<u8> {
+    let params = sample::params();
+    let race = sample::race(seed);
+    let decision = Decision::new(&race, &params, 8, 20, seed).expect("the made-up race is dry");
+    let calls = decision.options();
+    let blocks: Vec<_> = (0..16).map(|k| decision.block(k, 40, &calls)).collect();
+    decision
+        .verdicts(&calls, &blocks)
+        .iter()
+        .flat_map(|v| [v.place, v.points, v.gained.mean, v.gained.sd])
+        .flat_map(f64::to_le_bytes)
+        .collect()
+}
+
+/// The SHA-256 of [`bytes`] and then [`call`], as lowercase hex.
 #[must_use]
 pub fn hash(seed: u64, draws: usize) -> String {
-    Sha256::digest(bytes(seed, draws))
+    let mut all = Sha256::new();
+    all.update(bytes(seed, draws));
+    all.update(call(seed));
+    all.finalize()
         .iter()
         .fold(String::with_capacity(64), |mut hex, b| {
             let _ = write!(hex, "{b:02x}");
@@ -71,6 +99,16 @@ mod tests {
     #[test]
     fn another_seed_gives_other_bytes() {
         assert_ne!(bytes(7, 1_000), bytes(8, 1_000));
+    }
+
+    #[test]
+    fn the_call_has_a_number_for_every_part_of_every_option() {
+        let out = call(SEED);
+        assert_eq!(out.len(), 4 * 4 * 8);
+        assert_ne!(out, call(SEED + 1));
+        let (numbers, _) = out.as_chunks::<8>();
+        let gained: Vec<f64> = numbers.iter().map(|b| f64::from_le_bytes(*b)).collect();
+        assert!(gained[4 * 3 + 2].abs() > 1e-3, "{gained:?}");
     }
 
     #[test]

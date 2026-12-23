@@ -100,3 +100,75 @@ fn a_race_file_of_another_layout_is_refused() {
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("layout 9"), "{err}");
 }
+
+#[test]
+fn both_halves_pick_the_same_clean_laps() {
+    // `fit/tests/test_laps.py` reads the same two files.
+    let fixture = |name: &str| {
+        let path = format!("{}/../../data/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+        std::fs::read_to_string(path).expect("the fixture is there")
+    };
+    let race: undercut_engine::race::Race =
+        serde_json::from_str(&fixture("clean-laps.race.json")).expect("a race");
+    let expected: Vec<(u32, u32, undercut_engine::race::Tyre, u32, i64)> =
+        serde_json::from_str(&fixture("clean-laps.json")).expect("laps");
+    let whole = undercut_engine::seen::at(&race, i64::MAX);
+    #[allow(clippy::cast_possible_truncation)] // a lap is under 2^31 ms
+    let picked: Vec<_> = whole
+        .clean
+        .iter()
+        .map(|l| {
+            let ms = (l.time_s * 1000.0).round() as i64;
+            (race.cars[l.car].number, l.lap, l.tyre, l.age, ms)
+        })
+        .collect();
+    assert_eq!(picked, expected);
+}
+
+/// A race of eight cars, 24 laps, and what is believed before it.
+fn fixture_call(more: &[&str]) -> std::process::Output {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let race = format!("{root}/../../data/fixtures/dry.race.json");
+    let params = format!("{root}/../../data/fixtures/dry.params.toml");
+    let mut args = vec!["call", &race, "--params", &params, "--futures", "640"];
+    args.extend(more);
+    undercut(&args)
+}
+
+#[test]
+fn call_weighs_four_options_and_says_the_same_every_time() {
+    let ask = || fixture_call(&["--car", "9", "--lap", "10"]);
+    let (first, second) = (ask(), ask());
+    assert!(first.status.success(), "{first:?}");
+    assert_eq!(first.stdout, second.stdout);
+    let text = String::from_utf8_lossy(&first.stdout);
+    for option in ["stay out", "pit for soft", "pit for medium", "pit for hard"] {
+        assert!(text.contains(option), "{text}");
+    }
+    let other = fixture_call(&["--car", "9", "--lap", "10", "--seed", "1"]);
+    assert_ne!(first.stdout, other.stdout);
+}
+
+#[test]
+fn call_says_when_it_cannot_tell() {
+    let out = fixture_call(&["--car", "9", "--lap", "24"]);
+    assert!(out.status.success(), "{out:?}");
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.starts_with("can't tell: "), "{text}");
+}
+
+#[test]
+fn a_race_without_parameters_says_how_to_make_them() {
+    let out = undercut(&["gaps", &race_file("gaps.json", RACE)]);
+    assert!(!out.status.success());
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("params 2026-01"), "{err}");
+}
+
+#[test]
+fn speed_fails_when_it_is_too_slow() {
+    let out = undercut(&["speed", "--within", "0", "--futures", "640"]);
+    assert!(!out.status.success());
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("ms allowed"), "{err}");
+}

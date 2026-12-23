@@ -32,6 +32,11 @@ jobs:
           cache-dependency-glob: fit/uv.lock
       - uses: Swatinem/rust-cache@v2
       - run: cargo xtask check
+      # A pit wall has under a minute and a half, one lap, to ask, read and decide: ten thousand
+      # futures of every option must be back in a few seconds, on a small shared machine too.
+      - name: A live call fits its time budget
+        shell: bash  # with pipefail: a slow call fails the step
+        run: cargo run -q --release --locked -p undercut-cli -- speed --within 5000 | tee -a "$GITHUB_STEP_SUMMARY"
 
   determinism:
     strategy:

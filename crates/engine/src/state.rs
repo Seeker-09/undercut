@@ -105,7 +105,9 @@ pub fn at(race: &Race, t_ms: i64) -> RaceState {
     let leader = cars.first().map(|c| (c.number, c.laps_done));
     let crossed = |number: u32, lap: u32| {
         let car = race.cars.iter().find(|c| c.number == number)?;
-        car.laps.iter().find(|l| l.n == lap).map(|l| l.end_ms)
+        let lap = car.laps.iter().find(|l| l.n == lap)?;
+        // A car that stopped a lap up on the leader ran laps the leader has yet to.
+        (lap.end_ms <= t_ms).then_some(lap.end_ms)
     };
     for (i, car) in cars.iter_mut().enumerate() {
         car.position = i + 1;
