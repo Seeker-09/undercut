@@ -1,5 +1,8 @@
 //! Undercut's command line. Every question the engine answers is a command here first.
 
+mod files;
+mod show;
+
 use std::process::ExitCode;
 
 use undercut_engine::probe;
@@ -7,6 +10,9 @@ use undercut_engine::probe;
 const USAGE: &str = "usage: undercut <command>
 
 commands:
+  state <race.json> --car N --lap N    the race as the pit wall saw it at the last moment it could
+                                       call that car in on that lap
+  positions <race.json>                every car's position each time it crossed the line
   determinism [--seed N] [--draws N]   print the determinism probe's SHA-256 (CI compares it on
                                        Linux, Windows and macOS ARM with data/determinism/probe.sha256)";
 
@@ -27,26 +33,53 @@ fn main() -> ExitCode {
 fn run(args: &[String]) -> Result<String, String> {
     match args.split_first() {
         Some((cmd, rest)) if cmd == "determinism" => determinism(rest),
+        Some((cmd, rest)) if cmd == "state" => state(rest),
+        Some((cmd, rest)) if cmd == "positions" => {
+            let [path] = rest else {
+                return Err("`positions` takes one race file".into());
+            };
+            Ok(show::positions(&files::race(path)?))
+        }
         Some((cmd, _)) => Err(format!("unknown command `{cmd}`")),
         None => Err("no command given".into()),
     }
 }
 
+fn state(args: &[String]) -> Result<String, String> {
+    let (path, flags) = args.split_first().ok_or("`state` needs a race file")?;
+    let (mut car, mut lap) = (None, None);
+    for (flag, value) in pairs(flags)? {
+        match flag {
+            "--car" => car = Some(number(flag, value)?),
+            "--lap" => lap = Some(number(flag, value)?),
+            _ => return Err(format!("unknown option `{flag}`")),
+        }
+    }
+    let (car, lap) = car.zip(lap).ok_or("`state` needs --car and --lap")?;
+    show::state(&files::race(path)?, car, lap)
+}
+
 fn determinism(args: &[String]) -> Result<String, String> {
     let mut seed = probe::SEED;
     let mut draws = probe::DRAWS;
-    let mut rest = args.iter();
-    while let Some(flag) = rest.next() {
-        let value = rest
-            .next()
-            .ok_or_else(|| format!("`{flag}` needs a value"))?;
-        match flag.as_str() {
+    for (flag, value) in pairs(args)? {
+        match flag {
             "--seed" => seed = number(flag, value)?,
             "--draws" => draws = number(flag, value)?,
             _ => return Err(format!("unknown option `{flag}`")),
         }
     }
     Ok(probe::hash(seed, draws))
+}
+
+/// The options as `--name value` pairs.
+fn pairs(args: &[String]) -> Result<Vec<(&str, &str)>, String> {
+    args.chunks(2)
+        .map(|pair| match pair {
+            [flag, value] => Ok((flag.as_str(), value.as_str())),
+            _ => Err(format!("`{}` needs a value", pair[0])),
+        })
+        .collect()
 }
 
 fn number<T: std::str::FromStr>(flag: &str, value: &str) -> Result<T, String> {

@@ -32,7 +32,8 @@ REPAIRS = {
     "lap with no time": "timed from the next lap's start",
     "lap with no start": "started at the end of the lap before",
     "lap time against the clock": "lap time does not fit the line crossings; the crossings win",
-    "missing lap": "left out",
+    "line crossing misfiled": "the laps on both sides agree on another moment; put there",
+    "missing lap": "filled from the lines either side; two in a row are left out",
     "no tyres recorded": "car kept, its tyres unknown",
     "compound unknown": "car kept, those laps are not fitted",
     "official stop OpenF1 lacks": "not used: the race is built from OpenF1",
@@ -85,7 +86,7 @@ def compare(tables: race.Tables, official: race.Tables | None) -> dict[str, int]
     """Count a race's faults: what had to be repaired, and where the two sources disagree."""
     try:
         built, issues = race.assemble(tables)
-    except ValueError:
+    except race.UnusableError:
         return {"lap 1 of no car has a start": 1}
     faults = Counter(issue.kind for issue in issues)
     if official is not None:

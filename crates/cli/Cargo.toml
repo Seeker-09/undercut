@@ -12,6 +12,7 @@ name = "undercut"
 path = "src/main.rs"
 
 [dependencies]
+serde_json.workspace = true
 undercut-engine.workspace = true
 
 [lints]

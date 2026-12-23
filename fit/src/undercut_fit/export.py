@@ -1,0 +1,163 @@
+"""Write each race as one file the engine reads: what the timing screens showed, times in ms.
+
+What only the end of the race told (the finishing order) sits in its own `result` block, which the
+engine's race state never sees. The files are built from the raw pull, so they stay in the cache.
+"""
+
+import json
+import tomllib
+from pathlib import Path
+from statistics import median
+from typing import Any
+
+from undercut_fit import race
+from undercut_fit.cache import REPO, Manifest, Row, Store
+from undercut_fit.quality import RACE_TABLES, RaceKey, read_official, read_race
+
+SCHEMA = 1
+FREE_STOP_MS = 120_000
+"""A longer time in the lane than this is a wait under a red flag, not a stop."""
+
+
+def rules(year: int) -> dict[str, Any]:
+    """Read a season's rules."""
+    path = REPO / "data" / "rules" / f"{year}.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def race_path(store: Store, race_id: str) -> Path:
+    """Name a race's file."""
+    return store.cache / "races" / f"{race_id}.json"
+
+
+def race_file(store: Store, key: RaceKey, season: dict[str, Any]) -> dict[str, Any] | None:
+    """Build a race's file; None when it has no official result or no clock."""
+    official = read_official(store, key)
+    if official is None or key.round is None:
+        return None
+    try:
+        built, _ = race.assemble(read_race(store, key))
+    except race.UnusableError:
+        return None
+    manifest = store.manifest("openf1", key.year)
+    facts = manifest[key.session]
+    entry = store.manifest("jolpica", key.year)[key.round]
+    results = {r["number"]: r for r in official["results"]}
+    event = season.get("events", {}).get(entry["race"], {})
+    sets = _new_sets(store, key.year, manifest, facts, season["sets"], event)
+    leads = [
+        lap.end_ms - entry_ms
+        for car in built.cars
+        for lap, (entry_ms, _) in _stops(car)
+        if (lap.lane_ms or 0) < FREE_STOP_MS
+    ]
+    inputs = {f"openf1 {key.session} {t}": facts["tables"][t]["sha256"] for t in RACE_TABLES}
+    inputs |= {f"jolpica {key.round} {t}": e["sha256"] for t, e in entry["tables"].items()}
+    return {
+        "schema": SCHEMA,
+        "id": f"{key.year}-{int(key.round):02d}",
+        "season": key.year,
+        "round": int(key.round),
+        "name": entry["race"],
+        "circuit": key.circuit,
+        "date": entry["date"],
+        "laps": max(r["laps"] for r in official["results"]),
+        "entry_to_line_ms": round(median(leads)) if leads else 0,
+        "inputs": inputs,
+        "cars": [
+            {
+                "number": car.number,
+                "code": car.code,
+                "team": car.team,
+                # A pit lane start is grid 0 in the official list: behind everyone.
+                "grid": results.get(car.number, {}).get("grid") or len(built.cars),
+                "new_sets": sets.get(car.number, {}),
+                "laps": _laps(car),
+            }
+            for car in built.cars
+        ],
+        "track": [{"t_ms": s.t_ms, "status": s.status} for s in built.track],
+        "weather": [
+            {"t_ms": w.t_ms, "track_c": w.track_c, "air_c": w.air_c, "rain": w.rain}
+            for w in built.weather
+        ],
+        "result": [
+            {k: r[k] for k in ("number", "position", "points", "laps", "status")}
+            for r in official["results"]
+        ],
+    }
+
+
+def _stops(car: race.Car) -> list[tuple[race.Lap, tuple[int, int]]]:
+    """Pair a car's in-laps with when it entered and left the pit lane, where both are known."""
+    return [
+        (lap, (lap.exit_ms - lap.lane_ms, lap.exit_ms))
+        for lap in car.laps
+        if lap.exit_ms is not None and lap.lane_ms is not None
+    ]
+
+
+def _laps(car: race.Car) -> list[Row]:
+    stops = {lap.number: times for lap, times in _stops(car)}
+    rows = []
+    for lap in car.laps:
+        row: Row = {
+            "n": lap.number,
+            "end_ms": lap.end_ms,
+            "time_ms": lap.time_ms,
+            "tyre": lap.compound,
+            "age": lap.age,
+        }
+        if lap.pit_in:
+            row["in"] = True
+        if lap.number in stops:
+            row["entry_ms"], row["exit_ms"] = stops[lap.number]
+        if lap.pit_out:
+            row["out"] = True
+        if lap.new_tyres:
+            row["new_tyres"] = True
+        rows.append(row)
+    return rows
+
+
+def _new_sets(  # noqa: PLR0913, PLR0917 (one lookup, six places it reads from)
+    store: Store,
+    year: int,
+    manifest: Manifest,
+    race_day: Row,
+    allocation: dict[str, dict[str, int]],
+    event: dict[str, Any],
+) -> dict[int, dict[str, int]]:
+    """Count each car's unused sets on the grid: the allocation less the sets it opened."""
+    before = [
+        (session, facts)
+        for session, facts in manifest.items()
+        if facts["meeting_key"] == race_day["meeting_key"]
+        and facts["date_start"] < race_day["date_start"]
+        and "stints" in facts["tables"]
+    ]
+    sprint = any(facts["session_name"] == "Sprint" for _, facts in before)
+    given = event.get("sets") or allocation["sprint" if sprint else "normal"]
+    left: dict[int, dict[str, int]] = {}
+    for session, _ in before:
+        for stint in store.read("openf1", year, session, "stints"):
+            mine = left.setdefault(stint["driver_number"], dict(given))
+            if stint["tyre_age_at_start"] == 0 and stint["compound"] in mine:
+                mine[stint["compound"]] = max(0, mine[stint["compound"]] - 1)
+    return left
+
+
+def write_races(store: Store, keys: list[RaceKey]) -> list[str]:
+    """Write every race's file; return their ids."""
+    seasons = {year: rules(year) for year in {key.year for key in keys}}
+    written = []
+    for key in keys:
+        built = race_file(store, key, seasons[key.year])
+        if built is None:
+            continue
+        path = race_path(store, built["id"])
+        path.parent.mkdir(parents=True, exist_ok=True)
+        text = json.dumps(built, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        written.append(built["id"])
+    return written

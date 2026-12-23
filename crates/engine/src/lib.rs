@@ -3,3 +3,5 @@
 //! platform (`CLAUDE.md` *Deterministic*), which the determinism probe ([`probe`]) proves.
 
 pub mod probe;
+pub mod race;
+pub mod state;

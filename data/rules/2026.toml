@@ -1,0 +1,12 @@
+# Season rules the engine and the fits read. Data, never code paths (CLAUDE.md *Rules*).
+season = 2026
+points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+fastest_lap_point = false  # to a top-ten finisher; dropped from 2025
+start_fuel_kg = 70  # the most a car may start with, near enough what it burns
+slick_compounds_needed = 2  # in a dry race
+
+[sets]  # new sets of slicks per car for the weekend
+normal = { HARD = 2, MEDIUM = 3, SOFT = 8 }
+sprint = { HARD = 2, MEDIUM = 4, SOFT = 6 }  # https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2026-qatar-grand-prix.7JllCRweDY5sW1N9LzdkLm
+[events."Qatar Grand Prix"]
+max_laps_on_a_set = 27  # counted across the weekend, laps behind the safety car included

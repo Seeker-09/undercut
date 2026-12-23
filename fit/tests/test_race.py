@@ -119,11 +119,35 @@ def test_a_lap_with_no_start_takes_it_from_the_lap_before() -> None:
     assert kinds(issues) == {"lap with no start"}
 
 
-def test_a_missing_lap_is_named_and_the_laps_after_it_kept() -> None:
+def test_a_missing_lap_is_filled_from_the_lines_either_side() -> None:
+    # Lusail 2026: eight cars have no lap 22 row, yet their lap 23 starts where it ended.
     rows = [r for r in one_stopper()["laps"] if r["lap_number"] != 5]
     built, issues = race.assemble(one_stopper(laps=rows))
-    assert [lap.number for lap in built.cars[0].laps] == [1, 2, 3, 4, 6]
-    assert "missing lap" in kinds(issues)
+    laps = built.cars[0].laps
+    assert [lap.number for lap in laps] == [1, 2, 3, 4, 5, 6]
+    assert (laps[4].end_ms, laps[4].time_ms, laps[4].compound) == (470000, 90000, "HARD")
+    assert kinds(issues) == {"missing lap"}
+
+
+def test_two_missing_laps_in_a_row_cannot_be_filled() -> None:
+    rows = [r for r in one_stopper()["laps"] if r["lap_number"] not in {5, 6}]
+    rows.append(laps_of(63, [90, 90, 95, 105, 90, 90, 90])[6])
+    built, _ = race.assemble(one_stopper(laps=rows))
+    assert [lap.number for lap in built.cars[0].laps] == [1, 2, 3, 4, 7]
+
+
+def test_one_wrong_line_crossing_is_put_back_where_the_lap_times_say() -> None:
+    # Sakhir 2025: Russell's transponder failed and some of his laps start a minute late.
+    rows = laps_of(63, [90, 90, 95, 105, 90, 90], out_laps=(4,))
+    rows[5]["date_start"] = at(470 + 71)
+    built, issues = race.assemble(one_stopper(laps=rows))
+    assert built.cars[0].laps[4].end_ms == 470000 + 71000, "the last crossing has no lap after it"
+    rows = laps_of(63, [90, 90, 95, 105, 90, 90], out_laps=(4,))
+    rows[4]["date_start"] = at(380 + 71)
+    built, issues = race.assemble(one_stopper(laps=rows))
+    assert [lap.end_ms for lap in built.cars[0].laps][3:] == [380000, 470000, 560000]
+    assert built.cars[0].laps[4].time_ms == 90000
+    assert kinds(issues) == {"line crossing misfiled"}
 
 
 def test_an_impossible_lap_time_is_dropped_for_the_clock() -> None:
@@ -211,3 +235,11 @@ def test_a_wait_in_the_pit_lane_under_a_red_flag_matches_its_lap() -> None:
     built, issues = race.assemble(one_stopper(laps=rows, pit=pit))
     assert built.cars[0].laps[2].lane_ms == 1580000
     assert issues == []
+
+
+def test_a_race_with_no_lap_1_starts_is_refused() -> None:
+    # Miami 2025: half the laps are missing and nothing says when lap 1 began.
+    rows = laps_of(63, [90, 90, 95, 105, 90, 90])
+    rows[0]["date_start"] = None
+    with pytest.raises(race.UnusableError, match="lap 1"):
+        race.assemble(one_stopper(laps=rows))

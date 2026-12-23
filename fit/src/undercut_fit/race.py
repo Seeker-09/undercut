@@ -29,6 +29,10 @@ VSC_TAIL_MS = 10_000
 """A virtual safety car ends 10 to 15 seconds after "VSC ENDING"; the early end of that."""
 
 
+class UnusableError(Exception):
+    """A race whose tables cannot be put on one clock."""
+
+
 @dataclass(frozen=True)
 class Issue:
     """One thing a source got wrong, or left out."""
@@ -51,6 +55,7 @@ class Lap:
     pit_out: bool = False
     new_tyres: bool = False
     lane_ms: int | None = None
+    exit_ms: int | None = None
 
 
 @dataclass
@@ -114,7 +119,7 @@ def assemble(tables: Tables) -> tuple[Race, list[Issue]]:
     starts = [r["date_start"] for r in tables["laps"] if r["lap_number"] == 1 and r["date_start"]]
     if not starts:
         msg = "no car has a lap 1 start, so the race has no clock"
-        raise ValueError(msg)
+        raise UnusableError(msg)
     build = _Build(_Clock(min(map(dt.datetime.fromisoformat, starts))))
     cars = []
     for driver in sorted(tables["drivers"], key=lambda r: int(r["driver_number"])):
@@ -150,11 +155,16 @@ def _laps(build: _Build, driver: int, rows: list[Row]) -> list[Lap]:
     """Put a driver's laps on the race clock, taking a missing time or start from its neighbours."""
     rows = sorted(rows, key=lambda r: int(r["lap_number"]))
     start = {r["lap_number"]: build.clock.ms(r["date_start"]) for r in rows if r["date_start"]}
+    _straighten(build, driver, start, rows)
     laps: list[Lap] = []
     for row in rows:
         number = row["lap_number"]
         if laps and number > laps[-1].number + 1:
-            build.note("missing lap", driver, laps[-1].number + 1)
+            before = laps[-1]
+            build.note("missing lap", driver, before.number + 1)
+            if number == before.number + 2 and number in start:
+                end = start[number]
+                laps.append(Lap(before.number + 1, end, end - before.end_ms))
         begun = start.get(number)
         if begun is None:
             build.note("lap with no start", driver, number)
@@ -168,6 +178,23 @@ def _laps(build: _Build, driver: int, rows: list[Row]) -> list[Lap]:
     for lap, following in pairwise(laps):
         lap.pit_in = following.pit_out and following.number == lap.number + 1
     return laps
+
+
+def _straighten(build: _Build, driver: int, start: dict[int, int], rows: list[Row]) -> None:
+    """Put back a line crossing that the laps on both sides of it say was elsewhere."""
+    time = {
+        r["lap_number"]: round(r["lap_duration"] * 1000)
+        for r in rows
+        if r["lap_duration"] is not None
+    }
+    for n in sorted(start):
+        if not {n, n + 1} <= time.keys() or not {n + 1, n + 2} <= start.keys():
+            continue
+        due = start[n] + time[n]
+        after = due + time[n + 1]
+        if abs(start[n + 1] - due) > CLOCK_SLACK_MS >= abs(start[n + 2] - after):
+            build.note("line crossing misfiled", driver, n)
+            start[n + 1] = due
 
 
 def _timed(
@@ -242,6 +269,7 @@ def _lanes(build: _Build, driver: int, laps: list[Lap], rows: list[Row]) -> None
         # Where the timing line sits before the pit boxes, the source names the out-lap: both count.
         if row["lap_number"] not in {into.number, into.number + 1}:
             build.note("stop on the wrong lap", driver, into.number)
+        into.exit_ms = build.clock.ms(row["date"])
         if row["lane_duration"] is not None:
             into.lane_ms = round(row["lane_duration"] * 1000)
     for row in unused:

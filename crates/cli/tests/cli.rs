@@ -46,3 +46,57 @@ fn a_bad_number_fails_and_says_which() {
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("--seed"), "{err}");
 }
+
+/// Two cars, three laps: 4 pits at the end of lap 1.
+const RACE: &str = r#"{"schema":1,"id":"2026-01","season":2026,"round":1,"name":"Test Grand Prix",
+"circuit":"Test","date":"2026-03-08","laps":3,"entry_to_line_ms":4000,"inputs":{},
+"cars":[{"number":4,"code":"NOR","team":"M","grid":1,"new_sets":{"HARD":1,"MEDIUM":2,"SOFT":3},
+"laps":[{"n":1,"end_ms":90000,"time_ms":90000,"tyre":"MEDIUM","age":0,"in":true,"entry_ms":86000,"exit_ms":106000},
+{"n":2,"end_ms":200000,"time_ms":110000,"tyre":"HARD","age":0,"out":true,"new_tyres":true},
+{"n":3,"end_ms":290000,"time_ms":90000,"tyre":"HARD","age":1}]},
+{"number":63,"code":"RUS","team":"M","grid":2,"new_sets":{"HARD":1},
+"laps":[{"n":1,"end_ms":91000,"time_ms":91000,"tyre":"MEDIUM","age":0},
+{"n":2,"end_ms":182000,"time_ms":91000,"tyre":"MEDIUM","age":1},
+{"n":3,"end_ms":273000,"time_ms":91000,"tyre":"MEDIUM","age":2}]}],
+"track":[{"t_ms":0,"status":"green"}],"weather":[],"result":[]}"#;
+
+fn race_file(name: &str, text: &str) -> String {
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    std::fs::write(&path, text).expect("the race is written");
+    path.to_string_lossy().into_owned()
+}
+
+#[test]
+fn positions_lists_each_car_at_each_line() {
+    let out = undercut(&["positions", &race_file("positions.json", RACE)]);
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "1 4 1\n2 4 2\n3 4 2\n1 63 2\n2 63 1\n3 63 1\n"
+    );
+}
+
+#[test]
+fn state_shows_the_race_at_the_last_moment_to_call() {
+    let race = race_file("state.json", RACE);
+    let out = undercut(&["state", &race, "--car", "63", "--lap", "2"]);
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("lap 2 of 3"), "{text}");
+    assert!(
+        text.contains("0:02:55"),
+        "182 s, less 4 to the entry and 3 for the call: {text}"
+    );
+    assert!(
+        text.lines().any(|l| l.contains("63") && l.ends_with('<')),
+        "{text}"
+    );
+}
+
+#[test]
+fn a_race_file_of_another_layout_is_refused() {
+    let race = race_file("layout.json", &RACE.replace("\"schema\":1", "\"schema\":9"));
+    let out = undercut(&["positions", &race]);
+    assert!(!out.status.success());
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("layout 9"), "{err}");
+}

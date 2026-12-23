@@ -3,8 +3,9 @@
 import argparse
 import datetime as dt
 import sys
+from pathlib import Path
 
-from undercut_fit import pull, quality, sources
+from undercut_fit import export, order, pull, quality, sources
 from undercut_fit.cache import REPO, Store
 
 FIRST_YEAR = 2023
@@ -21,11 +22,20 @@ def main(argv: list[str]) -> int:
     puller.add_argument("--accept", action="store_true", help="take data that changed at source")
     commands.add_parser("verify", help="check the cache against the committed hashes")
     commands.add_parser("quality", help="write docs/reports/data-quality.md")
+    commands.add_parser("races", help="write each cached race as the file the engine reads")
+    orders = commands.add_parser("order", help="write docs/reports/race-order.md")
+    orders.add_argument("--engine", type=Path, default=REPO / "target" / "release" / "undercut")
     args = parser.parse_args(argv)
     if args.command == "pull":
         return _pull(args)
     if args.command == "quality":
-        return _quality()
+        return _write("data-quality.md", quality.report(Store()))
+    if args.command == "order":
+        return _write("race-order.md", order.report(Store(), args.engine))
+    if args.command == "races":
+        store = Store()
+        _say(f"wrote {len(export.write_races(store, list(quality.grands_prix(store))))} races")
+        return 0
     return _verify()
 
 
@@ -64,10 +74,10 @@ def _verify() -> int:
     return 1 if problems else 0
 
 
-def _quality() -> int:
-    path = REPO / "docs" / "reports" / "data-quality.md"
+def _write(name: str, text: str) -> int:
+    path = REPO / "docs" / "reports" / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(quality.report(Store()), encoding="utf-8", newline="\n")
+    path.write_text(text, encoding="utf-8", newline="\n")
     _say(f"wrote {path.relative_to(REPO)}")
     return 0
 

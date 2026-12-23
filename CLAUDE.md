@@ -33,6 +33,15 @@ running end to end, runs this loop:
 5. **The decision log** (`docs/decision-log.md`) gets what was chosen, what was turned down, what
    surprised us, and how the prediction compared with the result.
 
+**Stage 1 is built ahead of its lessons** (the owner, 2026-12-23: "just build right now, and then save
+that stuff for the end", and "I need to know the ins and outs of this app, and it needs to be a
+learning material for me"): steps 1 to 7 run without stopping at 1, 2 and 4, and each leaves a lesson
+in `docs/learn/<step>.md` as it lands: the strategy idea with a real race, how the code does it, why
+it was built so and what was turned down, then the questions an interviewer would ask with the
+answers folded. A prediction is asked above the result it would spoil. The owner goes through them
+after the build, and `docs/notes/` is still theirs to write. _The tell:_ a step on `main` with no
+lesson. Stage 2 goes back to the loop unless the owner says otherwise.
+
 **Threads here start only on the owner's word**, never automatically from a ready todo: each
 step needs them present for steps 2 and 4.
 
