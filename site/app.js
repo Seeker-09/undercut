@@ -18,6 +18,11 @@ const SHOWN = [0, 3, 2, 1];
 const GUESS = 0.1; // the share of futures on tyres run longer than teams have that is worth saying
 const SMALLEST = 0.5; // points: the gap finder names nothing smaller
 
+// Safari refuses the address's 100th change in ten seconds with an error, and a dragged slider passes
+// that: so it is written once, when the reader has stopped, and never on the way to an answer.
+const SETTLED = 250; // ms
+const PATIENCE = 8_000; // ms without the race, after which the page says it is still coming
+
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -40,6 +45,7 @@ const points = (x) => `${x} point${x === "1.0" ? "" : "s"}`;
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 let race;
+let address; // the timer that will write it
 let named = new Map();
 const chosen = { car: "LEC", lap: 12 };
 const carOf = (code) => race.cars.find((c) => c.code === code);
@@ -49,13 +55,21 @@ function ask(code, lap) {
   if (!car) return;
   chosen.car = code;
   chosen.lap = Math.min(Math.max(Math.round(lap), 1), car.laps.length, race.laps - 1);
-  history.replaceState(null, "", `#${chosen.car}-${chosen.lap}`);
+  clearTimeout(address);
+  address = setTimeout(() => history.replaceState(null, "", `#${chosen.car}-${chosen.lap}`), SETTLED);
   $("car").value = code;
   $("lap").max = Math.min(car.laps.length, race.laps - 1);
   $("lap").value = chosen.lap;
   $("lapno").textContent = chosen.lap;
   drawRace();
   answer();
+}
+
+// An address names a call to ask about, or a section, which the last call must not write over.
+function follow() {
+  const linked = /^#([A-Z]{3})-(\d+)$/.exec(location.hash);
+  if (linked && carOf(linked[1])) ask(linked[1], Number(linked[2]));
+  else if (location.hash) clearTimeout(address);
 }
 
 /* The answer to one call */
@@ -295,7 +309,11 @@ async function read(file) {
 }
 
 async function start() {
-  const [calls, found, tested] = await Promise.all([read(`${RACE}.calls`), read(`${RACE}.gaps`), read("backtest")]);
+  const slow = setTimeout(() => {
+    $("verdict").textContent = "The race is still loading. If nothing changes, reload the page.";
+  }, PATIENCE);
+  const files = Promise.all([read(`${RACE}.calls`), read(`${RACE}.gaps`), read("backtest")]);
+  const [calls, found, tested] = await files.finally(() => clearTimeout(slow));
   race = calls;
   named = new Map(found.questions.filter((q) => q.gap).map((q) => [`${q.code}-${q.lap}`, q.better.call]));
   const cars = [...race.cars].sort((a, b) => name(a.code).localeCompare(name(b.code)));
@@ -306,9 +324,9 @@ async function start() {
     const [code, lap] = link.dataset.ask.split("-");
     link.addEventListener("click", () => show(code, Number(lap)));
   }
-  const linked = /^#([A-Z]{3})-(\d+)$/.exec(location.hash);
-  const known = linked && carOf(linked[1]);
-  ask(known ? linked[1] : chosen.car, known ? Number(linked[2]) : chosen.lap);
+  ask(chosen.car, chosen.lap);
+  follow();
+  addEventListener("hashchange", follow);
   raceTable();
   gaps(found);
   calibration(tested.calibration.points);

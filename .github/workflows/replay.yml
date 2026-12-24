@@ -1,0 +1,27 @@
+# Runs the page's promise as a stranger would: its one command, word for word, on a clean machine.
+# It breaks without anybody changing this repository: OpenF1 and Jolpica correct old races, and the
+# images it is built on move. Red names which: a table corrected at the source, an answer that
+# differs from the page, a build that fails, or a source that gave nothing usable (exit 3).
+# GitHub stops a schedule after 60 days without a commit; dev-setup's weekly dependency run looks.
+name: replay
+
+on:
+  schedule:
+    - cron: "17 5 * * 2" # Tuesdays: no session is live, and Wednesday's dependency run reads the result
+  push:
+    branches: [main]
+    paths: [Dockerfile, .dockerignore, .github/workflows/replay.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: replay
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - run: docker run --rm $(docker build -q https://github.com/Seeker-09/undercut.git)

@@ -239,6 +239,71 @@ def test_a_late_font_never_moves_the_page() -> None:
     assert re.findall(r"font-display: (\w+)", style) == ["optional"]
 
 
+def test_a_dragged_slider_never_writes_the_address() -> None:
+    # Safari throws at the 100th replaceState in ten seconds, and the answer stopped following.
+    script = (SITE / "app.js").read_text(encoding="utf-8")
+    asks = re.search(r"^function ask\(.*?^}", script, re.DOTALL | re.MULTILINE)
+    assert asks
+    writes = [line for line in script.splitlines() if "replaceState(" in line]
+    assert len(writes) == 1
+    assert "address = setTimeout(" in writes[0]
+    assert writes[0] in asks[0]
+    assert "clearTimeout(address)" in asks[0]
+
+
+def test_an_address_is_followed_when_the_page_is_already_open() -> None:
+    script = (SITE / "app.js").read_text(encoding="utf-8")
+    assert 'addEventListener("hashchange", follow)' in script
+    follows = re.search(r"^function follow\(.*?^}", script, re.DOTALL | re.MULTILINE)
+    assert follows
+    assert "location.hash" in follows[0]
+    assert "clearTimeout(address)" in follows[0]
+
+
+def test_a_race_that_is_slow_to_come_is_said_in_words() -> None:
+    script = (SITE / "app.js").read_text(encoding="utf-8")
+    start = re.search(r"^async function start\(.*?^}", script, re.DOTALL | re.MULTILINE)
+    assert start
+    waits, reads, stops = (start[0].index(x) for x in ("setTimeout(", "read(", "clearTimeout("))
+    assert waits < reads < stops
+    assert "still loading" in start[0]
+
+
+def test_the_readme_says_what_the_page_says() -> None:
+    readme = " ".join((REPO / "README.md").read_text(encoding="utf-8").split())
+    n = numbers()
+    for said in (
+        f"it judged {n['judged']} calls and named one",
+        f"foretells {n['races']} races of 2026: {n['saved']} places a car better",
+        f"(90% range {n['saved-low']} to {n['saved-high']})",
+        f"in {n['tyre-races']} races",
+        f"held {n['tyre-held']} of the time",
+        "Lindblad staying out on lap 33",
+        "**too close to call**",
+        f"{futures_of_a_call():,} race futures for one call",
+        "Pirelli's published window is as good at foretelling the first stop",
+    ):
+        assert said in readme, said
+    assert n["named"] == "1"
+    pirelli = BACKTEST["pirelli"]["better_than_pirelli"]
+    assert pirelli["low"] < 0 < pirelli["high"], "neither is clearly better"
+
+
+def futures_of_a_call() -> int:
+    """Four options, each played this many times."""
+    rust = (REPO / "crates/engine/src/decide.rs").read_text(encoding="utf-8")
+    sizes = [re.search(rf"const {name}: \w+ = (\d+);", rust) for name in ("BLOCKS", "FUTURES")]
+    blocks, each = (int(size[1]) for size in sizes if size)
+    return 4 * blocks * each
+
+
+def test_the_command_that_proves_the_page_is_the_one_run_every_week() -> None:
+    command = "docker run --rm $(docker build -q https://github.com/Seeker-09/undercut.git)"
+    assert command in PAGE
+    for place in ("README.md", ".github/workflows/replay.yml"):
+        assert command in (REPO / place).read_text(encoding="utf-8"), place
+
+
 def test_nothing_on_the_page_comes_from_another_site() -> None:
     script = (SITE / "app.js").read_text(encoding="utf-8")
     style = (SITE / "style.css").read_text(encoding="utf-8")

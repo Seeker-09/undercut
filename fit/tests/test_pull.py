@@ -1,6 +1,9 @@
 """The puller: what it asks for, what it keeps, and what it refuses."""
 
 import json
+import ssl
+from http.client import IncompleteRead
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -51,8 +54,11 @@ def store(tmp_path: Path) -> cache.Store:
     return cache.Store(cache=tmp_path / "cache", manifests=tmp_path / "snapshots")
 
 
-def pull_2024(source: FakeSource, store: cache.Store, **kw: bool) -> pull.Report:
-    return pull.pull_openf1([2024], source, store, before="2026-12-23T00:00:00+00:00", **kw)
+def pull_2024(
+    source: sources.Fetch, store: cache.Store, *, refresh: bool = False, accept: bool = False
+) -> pull.Report:
+    before = "2026-12-23T00:00:00+00:00"
+    return pull.pull_openf1([2024], source, store, before=before, refresh=refresh, accept=accept)
 
 
 def test_a_pull_splits_a_meeting_into_its_sessions_and_hashes_each(store: cache.Store) -> None:
@@ -193,6 +199,74 @@ def test_jolpica_pages_are_joined(store: cache.Store) -> None:
     pull.pull_jolpica([2026], source, store, before="2026-12-23T00:00:00+00:00")
     laps = store.read("jolpica", 2026, "1", "laps")
     assert [(r["lap"], r["driverId"]) for r in laps] == [(1, "a"), (2, "a"), (2, "b")]
+
+
+class Source:
+    """Answers like OpenF1, but falls silent when asked for `silent`."""
+
+    def __init__(self, tables: dict[str, list[dict[str, object]]], silent: str) -> None:
+        self.source, self.silent = FakeSource(tables), silent
+
+    def __call__(self, url: str) -> object:
+        if f"/{self.silent}?" in url:
+            raise sources.FetchError(url)
+        return self.source(url)
+
+
+def test_a_table_that_comes_back_empty_is_an_outage_not_a_correction(store: cache.Store) -> None:
+    pull_2024(FakeSource({"sessions": [RACE], "stints": [STINT]}), store)
+    for accept in (False, True):
+        with pytest.raises(sources.FetchError, match="openf1 2024 20 stints"):
+            pull_2024(FakeSource({"sessions": [RACE]}), store, refresh=True, accept=accept)
+    assert store.verify() == []
+
+
+def test_a_pull_that_stops_part_way_leaves_the_cache_and_its_hashes_agreeing(
+    store: cache.Store,
+) -> None:
+    pull_2024(FakeSource({"sessions": [RACE], "stints": [STINT]}), store)
+    moved = Source({"sessions": [RACE], "stints": [STINT | {"lap_end": 11}]}, silent="weather")
+    with pytest.raises(sources.FetchError):
+        pull_2024(moved, store, refresh=True, accept=True)
+    assert store.verify() == []
+
+
+def test_a_new_field_is_noted_before_a_source_falls_silent(store: cache.Store) -> None:
+    stint = STINT | {"rim_colour": "red"}
+    report = pull.Report()
+    before = "2026-12-23T00:00:00+00:00"
+    source = Source({"sessions": [RACE], "stints": [stint]}, silent="weather")
+    with pytest.raises(sources.FetchError):
+        pull.pull_openf1([2024], source, store, before=before, report=report)
+    assert report.new_fields == ["stints.rim_colour"]
+
+
+class CutOff(BytesIO):
+    """A body whose connection ends while it is read."""
+
+    def read(self, *_: object) -> bytes:
+        raise ssl.SSLError
+
+
+@pytest.mark.parametrize(
+    "broken", [CutOff(), BytesIO(b'["P\xc3'), BytesIO(b"[1"), IncompleteRead(b"[1")]
+)
+def test_an_answer_cut_off_part_way_is_asked_for_again(
+    broken: BytesIO | IncompleteRead, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked = []
+
+    def urlopen(*_: object, **__: object) -> BytesIO:
+        asked.append(1)
+        if len(asked) > 1:
+            return BytesIO(b"[1]")
+        if isinstance(broken, IncompleteRead):
+            raise broken
+        return broken
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    assert sources.Http(limiters=())("https://api.openf1.org/v1/laps") == [1]
 
 
 def test_the_limiter_keeps_a_source_inside_its_rate() -> None:

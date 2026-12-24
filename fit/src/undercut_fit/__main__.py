@@ -13,10 +13,12 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 FIRST_YEAR = 2023
+NO_ANSWER = 3
+"""The exit code where a source gave nothing usable: no finding either way."""
 
 
 def main(argv: list[str]) -> int:
-    """Run one command; 0 is done, 1 is a finding, 2 is a bad command line."""
+    """Run one command; 0 is done, 1 a finding, 2 a bad command line, 3 nothing usable came."""
     parser = argparse.ArgumentParser(prog="undercut_fit", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     puller = commands.add_parser("pull", help="fill the cache from OpenF1 and Jolpica")
@@ -51,7 +53,17 @@ def main(argv: list[str]) -> int:
         "page": lambda: replay.publish(args.race, Store(), _say),
         "backtest": lambda: _done(f"wrote {backtest.write(args.season)}"),
     }
-    return actions[args.command]()
+    try:
+        return actions[args.command]()
+    except sources.SourceError as e:
+        return _no_answer(e)
+
+
+def _no_answer(why: sources.SourceError) -> int:
+    _say(f"A public data source gave nothing usable: {why}")
+    if isinstance(why, sources.FetchError):
+        _say("Try again later.")
+    return NO_ANSWER
 
 
 def _done(message: str) -> int:
@@ -87,24 +99,32 @@ def _pull(args: argparse.Namespace) -> int:
     years = args.year or list(range(FIRST_YEAR, settled.year + 1))
     flags = {"before": before, "refresh": args.refresh, "accept": args.accept}
     changed = []
+    silent: sources.SourceError | None = None
     for name, puller, client in (
         ("openf1", pull.pull_openf1, sources.openf1),
         ("jolpica", pull.pull_jolpica, sources.jolpica),
     ):
-        if args.source in {None, name}:
+        if args.source in {None, name} and silent is None:
             fetch = client()
             for year in years:
-                report = puller([year], fetch, Store(), **flags)
+                report = pull.Report()
+                try:
+                    puller([year], fetch, Store(), report=report, **flags)
+                except sources.SourceError as e:
+                    silent = e
                 changed += report.changed
                 _say(f"{name} {year}: {report.fetched} tables fetched")
                 for new in report.new_fields:
                     _say(f"  a field nobody reads yet: {new}")
+                if silent is not None:
+                    break
     for table in changed:
         _say(f"changed at source since it was hashed: {table}")
+    stopped = _no_answer(silent) if silent is not None else 0
     if changed and not args.accept:
         _say("kept the hashed data; --accept takes the new")
         return 1
-    return 0
+    return stopped
 
 
 def _verify() -> int:

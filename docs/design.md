@@ -26,6 +26,14 @@ after three review rounds, all four questions answered 2026-12-19.
   of any call, the public ledger, the hidden-factor toggle that shows when a verdict rests on a
   guess, and adapting to the 2027 rule reset in public.
 - **Teaches the owner strategy**: each step opens with its strategy idea from the driver's seat.
+- **Quick, evenly so, thrifty and hard to stop.** The moments someone waits on, each at its largest
+  size and on its slowest machine; the numbers come in Stage 2, with a command that prints each:
+  - the page's first visit, and a tap on it: every race it will hold, on a mid-range phone on slow 4G;
+  - a live call: a whole race still to run and a full grid, on four small shared cores;
+  - a lap's data arriving to its forecast on the page, through a whole race, the slowest lap included.
+- **Loses no forecast on race day**: the feed stops, sends a lap twice or late, the service restarts in
+  mid race, the ledger's timestamp server does not answer. Each is broken on purpose before the opener,
+  and what was not forecast in time is shown as missed, never filled in afterwards.
 
 ## Architecture
 

@@ -51,12 +51,42 @@ def find(store: Store, race_id: str) -> RaceKey:
 
 
 def fetch(store: Store, key: RaceKey, openf1: sources.Fetch, jolpica: sources.Fetch) -> list[str]:
-    """Pull one race's weekend, and name every table that is not what was hashed."""
+    """Pull one race's weekend, and name every table that is not what was hashed.
+
+    A source that stops answering, or answers without the race, is an error only where nothing was
+    found to have changed: a correction already seen is the better news.
+    """
     now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     meeting = store.manifest("openf1", key.year)[key.session]["meeting_key"]
-    first = pull.pull_openf1([key.year], openf1, store, before=now, only=meeting)
-    second = pull.pull_jolpica([key.year], jolpica, store, before=now, only=key.round)
-    return first.changed + second.changed
+    report = pull.Report()
+    try:
+        pull.pull_openf1([key.year], openf1, store, before=now, only=meeting, report=report)
+        pull.pull_jolpica([key.year], jolpica, store, before=now, only=key.round, report=report)
+    except sources.SourceError:
+        if not report.changed:
+            raise
+    if not report.changed and (missing := _missing(store, key, meeting)):
+        msg = f"{len(missing)} of the race's tables did not come, the first {missing[0]}"
+        raise sources.FetchError(msg)
+    return report.changed
+
+
+def _missing(store: Store, key: RaceKey, meeting: int) -> list[str]:
+    """Name the hashed tables of one race's weekend that this machine does not hold."""
+    weekend = {
+        ("openf1", session): facts["tables"]
+        for session, facts in store.manifest("openf1", key.year).items()
+        if facts["meeting_key"] == meeting
+    }
+    official = store.manifest("jolpica", key.year).get(str(key.round), {"tables": {}})
+    return [
+        f"{source} {key.year} {number} {table}"
+        for (source, number), tables in (
+            weekend | {("jolpica", str(key.round)): official["tables"]}
+        ).items()
+        for table in tables
+        if not store.has(source, key.year, number, table)
+    ]
 
 
 def compare(race_id: str, race: Path, engine: Engine, site: Path) -> list[str]:

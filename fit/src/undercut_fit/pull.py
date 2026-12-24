@@ -44,14 +44,15 @@ def pull_openf1(  # noqa: PLR0913 (the last two are the command's own flags)
     refresh: bool = False,
     accept: bool = False,
     only: int | None = None,
+    report: Report | None = None,
 ) -> Report:
     """Pull every OpenF1 session of `years` that ended before `before`, a meeting at a time.
 
-    `only` keeps to the one meeting with that key.
+    `only` keeps to the one meeting with that key. What is found goes in `report` as it is found, so
+    a caller that gave one still has it when a source stops answering part way.
     """
-    report = Report()
+    report = report or Report()
     keeper = _Keeper(store, report, accept)
-    new_fields: set[str] = set()
     for year in years:
         manifest = store.manifest("openf1", year)
         sessions = _rows(fetch(f"{sources.OPENF1}/sessions?year={year}"))
@@ -68,7 +69,9 @@ def pull_openf1(  # noqa: PLR0913 (the last two are the command's own flags)
                 if not keys or (not refresh and all(held)):
                     continue
                 rows = _rows(fetch(f"{sources.OPENF1}/{table.name}?meeting_key={meeting}"))
-                new_fields |= sources.check_shape(table, rows)
+                report.new_fields = sorted(
+                    sources.check_shape(table, rows).union(report.new_fields)
+                )
                 for key in keys:
                     mine = [r for r in rows if r["session_key"] == int(key)]
                     entry = manifest.setdefault(key, {"tables": {}})
@@ -77,8 +80,7 @@ def pull_openf1(  # noqa: PLR0913 (the last two are the command's own flags)
                 entry = manifest.setdefault(str(session["session_key"]), {"tables": {}})
                 facts = {name: session[name] for name in _SESSION_FACTS}
                 manifest[str(session["session_key"])] = facts | {"tables": entry["tables"]}
-            store.write_manifest("openf1", year, manifest)
-    report.new_fields = sorted(new_fields)
+            keeper.save("openf1", year, manifest)
     return report
 
 
@@ -91,12 +93,13 @@ def pull_jolpica(  # noqa: PLR0913
     refresh: bool = False,
     accept: bool = False,
     only: str | None = None,
+    report: Report | None = None,
 ) -> Report:
     """Pull the official results, lap positions and stops of every race run before `before`.
 
-    `only` keeps to the one round with that number.
+    `only` keeps to the one round with that number; `report` is as for OpenF1.
     """
-    report = Report()
+    report = report or Report()
     keeper = _Keeper(store, report, accept)
     for year in years:
         manifest = store.manifest("jolpica", year)
@@ -113,17 +116,22 @@ def pull_jolpica(  # noqa: PLR0913
                     rows = flatten(_pages(fetch, url))
                     keeper.keep(("jolpica", year, number, table), rows, entry)
             manifest[number] = facts | {"tables": entry["tables"]}
-            store.write_manifest("jolpica", year, manifest)
+            keeper.save("jolpica", year, manifest)
     return report
 
 
 @dataclass(frozen=True)
 class _Keeper:
-    """Caches rows and hashes them, unless a committed hash already names other rows."""
+    """Caches rows and hashes them, unless a committed hash already names other rows.
+
+    Rows wait until their weekend is whole and are then saved with their hashes: a source that falls
+    silent part way leaves the cache and the hashes as they were, still agreeing.
+    """
 
     store: Store
     report: Report
     accept: bool
+    waiting: list[tuple[tuple[str, int, str, str], list[Row]]] = field(default_factory=list)
 
     def holds(self, where: tuple[str, int, str, str], manifest: Manifest) -> bool:
         """Say whether a table is both cached and hashed; a killed pull leaves the first alone."""
@@ -135,12 +143,23 @@ class _Keeper:
         found = {"rows": len(rows), "sha256": snapshot_hash(rows)}
         self.report.fetched += 1
         named = entry["tables"].get(where[3])
+        if named is not None and named["rows"] and not rows:
+            # A race run is never unrun: an outage, which `accept` would write over good data.
+            msg = f"no rows for {' '.join(map(str, where))}, which had {named['rows']}"
+            raise sources.FetchError(msg)
         if named is not None and named != found:
             self.report.changed.append(" ".join(map(str, where)))
             if not self.accept:
                 return
-        self.store.write(*where, rows)
+        self.waiting.append((where, rows))
         entry["tables"][where[3]] = found
+
+    def save(self, source: str, year: int, manifest: Manifest) -> None:
+        """Write what waits, then the hashes that name it."""
+        for where, rows in self.waiting:
+            self.store.write(*where, rows)
+        self.waiting.clear()
+        self.store.write_manifest(source, year, manifest)
 
 
 def _rows(answer: object) -> list[Row]:

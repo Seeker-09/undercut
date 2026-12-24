@@ -92,7 +92,10 @@ step needs them present for steps 2 and 4.
 - `site/`: the public page (plain HTML, CSS, JavaScript). `site/data/` is the command line's output byte
   for byte, written by `undercut_fit page` and stamped with what it was made from (`stamp.py`); its prose is pinned to it by `fit/tests/test_site.py`. `.github/workflows/pages.yml` publishes it
 - `video/cut.mjs`: cuts the two-minute video from the page
-- `Dockerfile`: the one command that reproduces the page (`replay`)
+- `Dockerfile`: the one command that reproduces the page (`replay`). `.github/workflows/replay.yml` runs it
+  every Tuesday, and its log says which: a source corrected its data (`pull --year <season> --refresh --accept`,
+  then *When the engine or the parameters change*), the same data gave another answer (something the build
+  stands on moved: find what before touching the page), the build broke, or a source gave nothing usable (run it again; if its shape changed, fix the reader)
 - `docs/`: the design, the stage notes, the lessons (`learn/`), the reports (`reports/`, written by commands), the decision log and the owner's notes
 
 ## When the engine or the parameters change
@@ -102,7 +105,7 @@ The numbers downstream are stale until these run, in this order (about eight min
 changed), `undercut_fit params <seasons>` (only if the fitting changed), `undercut_fit backtest`, then
 `undercut_fit page`, which writes and stamps everything in `site/data/`. Change nothing in the engine or `fit/` while
 they run: they refuse to stamp a moving target. Both rebuild the race files first. `test_site.py` then names every sentence on the page that no longer
-holds; the lessons (3 to 6), `README.md` and the decision log quote the same numbers and no test reads them.
+holds, and the README's numbers; the README's speed claim, the lessons (3 to 6) and the decision log quote the same numbers and no test reads them.
 
 ## The gate
 

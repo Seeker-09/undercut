@@ -6,6 +6,7 @@ positions and stop times. F1's own archive (which FastF1 reads) has asked for an
 October 2026, so nothing here depends on it and anyone can rerun the pull.
 """
 
+import http.client
 import json
 import time
 import urllib.error
@@ -27,11 +28,15 @@ MAYBE_INT = (int, type(None))
 MAYBE_TEXT = (str, type(None))
 
 
-class SchemaError(Exception):
+class SourceError(Exception):
+    """Nothing usable came from a source."""
+
+
+class SchemaError(SourceError):
     """A source's rows no longer have the shape the code reads."""
 
 
-class FetchError(Exception):
+class FetchError(SourceError):
     """A source would not answer."""
 
 
@@ -243,8 +248,8 @@ class Http:
                 if e.code not in {429, 500, 502, 503, 504}:
                     msg = f"{url}: HTTP {e.code}"
                     raise FetchError(msg) from e
-            except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError):
-                pass
+            except (OSError, http.client.HTTPException, ValueError):
+                pass  # no connection, one cut off part way, or half a JSON body
             time.sleep(min(60, 5 * 2**attempt))
         msg = f"{url}: no answer after {self.tries} tries"
         raise FetchError(msg)

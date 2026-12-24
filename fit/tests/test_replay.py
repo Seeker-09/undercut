@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from test_pull import RACE, STINT, FakeSource
 
-from undercut_fit import cache, export, pull, replay, stamp
+from undercut_fit import __main__, cache, export, pull, replay, sources, stamp
 from undercut_fit.quality import RaceKey
 
 OTHER = RACE | {"session_key": 30, "meeting_key": 3}
@@ -28,19 +28,83 @@ def test_a_race_is_found_among_the_committed_hashes() -> None:
 
 
 def test_a_table_corrected_at_the_source_is_named(tmp_path: Path) -> None:
+    moved = FakeSource({"sessions": [RACE], "stints": [STINT | {"lap_end": 11}]})
+    assert replay.fetch(hashed(tmp_path), SPA, moved, no_official) == ["openf1 2024 20 stints"]
+
+
+def test_a_source_that_answers_with_something_else_is_said_in_words(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sources, "openf1", lambda: lambda _: {"detail": "closed"})
+    assert __main__.main(["replay"]) == __main__.NO_ANSWER
+    assert "closed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", ["replay", "pull"])
+def test_a_source_that_does_not_answer_is_said_in_words(
+    command: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def refuse(url: str) -> object:
+        msg = f"{url}: HTTP 401"
+        raise sources.FetchError(msg)
+
+    monkeypatch.setattr(sources, "openf1", lambda: refuse)
+    assert __main__.main([command]) == __main__.NO_ANSWER
+    said = capsys.readouterr().out
+    assert "HTTP 401" in said
+    assert "again later" in said
+
+
+def no_official(_url: str) -> object:
+    return {"MRData": {"RaceTable": {"Races": []}, "total": "0"}}
+
+
+def hashed(tmp_path: Path) -> cache.Store:
+    """A race already hashed, on a machine that holds none of it."""
     store = cache.Store(cache=tmp_path / "cache", manifests=tmp_path / "snapshots")
-    before = "2026-12-23T00:00:00+00:00"
-    pull.pull_openf1(
-        [2024], FakeSource({"sessions": [RACE], "stints": [STINT]}), store, before=before
-    )
-    clean = cache.Store(cache=tmp_path / "elsewhere", manifests=store.manifests)
+    source = FakeSource({"sessions": [RACE], "stints": [STINT]})
+    pull.pull_openf1([2024], source, store, before="2026-12-23T00:00:00+00:00")
+    return cache.Store(cache=tmp_path / "elsewhere", manifests=store.manifests)
+
+
+SPA = RaceKey(2024, "20", "14", "Spa-Francorchamps")
+
+
+def test_a_correction_found_before_a_source_fell_silent_is_still_said(tmp_path: Path) -> None:
     moved = FakeSource({"sessions": [RACE], "stints": [STINT | {"lap_end": 11}]})
 
-    def no_official(_url: str) -> object:
-        return {"MRData": {"RaceTable": {"Races": []}, "total": "0"}}
+    def silent(url: str) -> object:
+        raise sources.FetchError(url)
 
-    key = RaceKey(2024, "20", "14", "Spa-Francorchamps")
-    assert replay.fetch(clean, key, moved, no_official) == ["openf1 2024 20 stints"]
+    assert replay.fetch(hashed(tmp_path), SPA, moved, silent) == ["openf1 2024 20 stints"]
+
+
+def test_a_correction_found_before_a_source_changed_shape_is_still_said(tmp_path: Path) -> None:
+    moved = FakeSource({"sessions": [RACE], "stints": [STINT | {"lap_end": 11}]})
+    assert replay.fetch(hashed(tmp_path), SPA, moved, lambda _: {"detail": "no"}) == [
+        "openf1 2024 20 stints"
+    ]
+
+
+def test_a_source_that_answers_with_no_race_proves_nothing(tmp_path: Path) -> None:
+    nothing = FakeSource({"sessions": []})
+    with pytest.raises(sources.FetchError, match="of the race's tables did not come"):
+        replay.fetch(hashed(tmp_path), SPA, nothing, no_official)
+
+
+def test_a_pull_that_stops_part_way_says_what_it_had_found(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def part_way(*_: object, report: pull.Report, **__: object) -> pull.Report:
+        report.changed.append("openf1 2024 20 stints")
+        msg = "no answer after 6 tries"
+        raise sources.FetchError(msg)
+
+    monkeypatch.setattr(pull, "pull_openf1", part_way)
+    assert __main__.main(["pull", "--year", "2024"]) == 1
+    said = capsys.readouterr().out
+    assert "changed at source since it was hashed: openf1 2024 20 stints" in said
+    assert "no answer after 6 tries" in said
 
 
 def test_the_engine_is_built_from_the_source_unless_one_is_named(
