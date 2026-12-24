@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 
-from undercut_fit import events, pace, policy
+from undercut_fit import doubt, events, pace, policy
 from undercut_fit.cache import REPO, Store
 from undercut_fit.export import rules
 from undercut_fit.laps import SLICKS, RaceFile
@@ -69,6 +69,7 @@ def fit(race: RaceFile, past: Sequence[RaceFile], season: Params) -> Params:
             "noise_s": _middle([f.noise_s for f in fits.values()], 0.4),
             "stint_s": _middle([f.stint_s for f in fits.values()], 0.1),
             "wear_alike": pace.wears_alike(list(fits.values())),
+            "learning": doubt.WARY,
         },
         "tyres": {"life": lives(past), "cliff_s": CLIFF_S},
         "stop": {
@@ -175,25 +176,29 @@ def _value(value: Any) -> str:  # noqa: ANN401 (whatever TOML can hold)
 def write(store: Store, race_ids: Sequence[str]) -> list[str]:
     """Fit and write the parameter file of each race asked for.
 
-    It takes two passes: teams' habits are learnt from what the engine makes of earlier races'
-    calls, and for that the engine needs those races' own parameters. The first pass is a draft, so
-    it goes to a folder of its own: nobody's finished file is overwritten with half of one.
+    It takes two passes: how far a race's own laps are to be believed and teams' habits are both
+    learnt from what the engine makes of earlier races, and for that it needs those races' own
+    parameters. The drafts go to a folder of their own: nobody's finished file is overwritten with
+    half of one.
     """
     everything = races(store)
-    fitted = {}
     last = max((r["date"] for r in everything if r["id"] in race_ids), default="")
+    needed = [r for r in everything if r["date"] <= last]
+    earlier = [r["id"] for r in needed if r["date"] < last]
+    past = {r["id"]: {p["id"] for p in before(everything, r)} for r in needed}
+    fitted = {r["id"]: fit(r, before(everything, r), rules(r["season"])) for r in needed}
     with tempfile.TemporaryDirectory() as folder:
-        for race in everything:
-            if race["date"] <= last:
-                fitted[race["id"]] = fit(race, before(everything, race), rules(race["season"]))
-                _write(Path(folder) / f"{race['id']}.toml", fitted[race["id"]])
-        earlier = [r["id"] for r in everything if r["date"] < last]
+        for race, draft in fitted.items():
+            _write(Path(folder) / f"{race}.toml", draft)
+        looks = doubt.ask_engine(store, earlier, Path(folder))
+        for race, draft in fitted.items():
+            draft["pace"]["learning"] = doubt.choose(looks, past[race])
+            _write(Path(folder) / f"{race}.toml", draft)
         calls = policy.ask_engine(store, earlier, Path(folder))
-    for race in everything:
-        if race["id"] in race_ids:
-            past = {r["id"] for r in before(everything, race)}
-            _write(path_for(race["id"]), fitted[race["id"]] | {"policy": policy.fit(calls, past)})
-    return [r["id"] for r in everything if r["id"] in race_ids]
+    asked = [r["id"] for r in needed if r["id"] in race_ids]
+    for race in asked:
+        _write(path_for(race), fitted[race] | {"policy": policy.fit(calls, past[race])})
+    return asked
 
 
 def _write(path: Path, params: Params) -> None:

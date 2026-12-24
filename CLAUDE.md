@@ -53,7 +53,15 @@ step needs them present for steps 2 and 4.
   CI compares output hashes. Never use a hash map's iteration order, the wall clock or thread
   scheduling in a result.
 - **Every factor earns its place in the backtest.** A lap-time factor is added only when the
-  backtest's error falls with it; the report says by how much.
+  backtest's error falls with it; the report says by how much. The one exception is a factor that makes
+  the engine's ranges true (`learning`): it is judged on how often they hold, printed in the same report.
+- **A claim is published only with a check of what it rests on.** The page names a missed chance on the
+  strength of a range, so the backtest prints how often such ranges hold on laps the engine had not seen, and
+  `test_site.py` refuses the page if they fall short. A new kind of claim (the season page, the live ledger) ships
+  with its own check of the number behind it, on data that number never used. _The tell:_ a finding whose only test is
+  that it reproduces.
+- **Every sentence that names, counts, ranks or clears something is pinned** by `test_site.py` to the data, the
+  video's script included. _The tell:_ a sentence on the page or in `video/cut.mjs` no test would fail for.
 - **Say "can't tell".** A gap inside the noise is reported as such, never as a finding.
 - **Every number the AI race engineer says comes from an engine call**; the checker refuses
   anything else.
@@ -78,23 +86,23 @@ step needs them present for steps 2 and 4.
 
 - `crates/engine`: race state, the Monte Carlo, the gap finder (Rust, no I/O)
 - `crates/cli`: the command line
-- `fit/`: Python: `python -m undercut_fit pull|verify|quality|circuits|races|order|params|backtest|replay`
+- `fit/`: Python: `python -m undercut_fit pull|verify|quality|circuits|races|order|params|backtest|page|replay`
 - `data/`: snapshot hashes, rules, each circuit's pit lane (`circuits.toml`), Pirelli's windows and the fitted parameters, never the raw downloads
   (cached outside git)
 - `site/`: the public page (plain HTML, CSS, JavaScript). `site/data/` is the command line's output byte
-  for byte; its prose is pinned to it by `fit/tests/test_site.py`. `.github/workflows/pages.yml` publishes it
+  for byte, written by `undercut_fit page` and stamped with what it was made from (`stamp.py`); its prose is pinned to it by `fit/tests/test_site.py`. `.github/workflows/pages.yml` publishes it
 - `video/cut.mjs`: cuts the two-minute video from the page
 - `Dockerfile`: the one command that reproduces the page (`replay`)
 - `docs/`: the design, the stage notes, the lessons (`learn/`), the reports (`reports/`, written by commands), the decision log and the owner's notes
 
 ## When the engine or the parameters change
 
-The numbers downstream are stale until these run, in this order (about six minutes on four cores):
+The numbers downstream are stale until these run, in this order (about eight minutes on four cores):
 `undercut_fit circuits`, `races` and `quality` (only if a pull or `race.py`, `lane.py`, `export.py`
-changed), `undercut_fit params <seasons>` (only if the fitting changed), `undercut_fit backtest`, then from the repo
-root `undercut gaps --json` and `undercut explore` on `data/cache/races/2026-01.json` into
-`site/data/2026-01.{gaps,calls}.json`, and `docs/reports/backtest.json` copied to `site/data/`.
-`test_site.py` then names every sentence on the page that no longer holds.
+changed), `undercut_fit params <seasons>` (only if the fitting changed), `undercut_fit backtest`, then
+`undercut_fit page`, which writes and stamps everything in `site/data/`. Change nothing in the engine or `fit/` while
+they run: they refuse to stamp a moving target. Both rebuild the race files first. `test_site.py` then names every sentence on the page that no longer
+holds; the lessons (3 to 6), `README.md` and the decision log quote the same numbers and no test reads them.
 
 ## The gate
 

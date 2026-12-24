@@ -19,7 +19,7 @@ who guessed the first stop better, Pirelli before the race, or Undercut after wa
 
 **34%.** Two stops in three fall outside. Safety cars, undercuts and traffic move them.
 
-And Undercut does **not** beat Pirelli: its middle guess is 7.5 laps out, the middle of Pirelli's window
+And Undercut does **not** beat Pirelli: its middle guess is 7.4 laps out, the middle of Pirelli's window
 6.3. The gap between them could be chance (−2.5 to +0.1 laps), so the fair words are "no better". That is
 in the report because leaving it out would be lying by silence.
 </details>
@@ -41,31 +41,36 @@ in the report because leaving it out would be lying by silence.
 
 | | places out (lower is better) |
 |---|---|
-| Undercut | 1.50 |
+| Undercut | 1.52 |
 | moves as in past races | 1.63 |
 | the order holds | 2.18 |
 
-The gain over past races is 0.13 places, somewhere from 0.07 to 0.20. Small, and real.
+The gain over past races is 0.11 places, somewhere from 0.05 to 0.17. Small, and real.
 
 **What each part earns.** Take one part out, run it all again, and see how much worse it gets:
 
 | without | worse by, in places | does its range clear zero? |
 |---|---|---|
-| what the race so far shows of pace | 0.095 | yes |
-| breakdowns | 0.088 | yes |
-| teams' habits | 0.043 | yes |
-| tyre wear | 0.036 | yes |
-| how hard passing is | 0.015 | no |
-| safety cars | 0.002 | no |
+| what the race so far shows of pace | 0.074 | yes |
+| breakdowns | 0.045 | no |
+| tyre wear | 0.038 | yes |
+| how hard passing is | 0.024 | yes |
+| teams' habits | 0.013 | no |
+| safety cars | −0.002 | no |
 
-*(An ablation study.)* The last two stay for a stated reason: they hardly move where cars are expected to
-finish, but they decide what a stop costs, which this test hardly sees.
+*(An ablation study.)* The three that don't clear zero stay for a stated reason: they hardly move where cars are expected to
+finish, but they decide what a stop costs, or whether a car is there at the end, and twenty races are few.
+
+**One part makes this table worse, and stays.** Counting each lap for a share of itself (step 3) costs 0.020 places, a
+range that just reaches zero. If finishing order were the only test we would throw it out, and we once did. But it is what makes the
+engine's *ranges* true: they hold 92% of the time with it and 58% without. **Score the thing you claim.** This table scores where
+cars finish; a missed chance rests on a range.
 
 ## Why it was built this way
 
-- **When it says 70%, does it happen 70% of the time?** *(Calibration.)* Mostly. But long shots come in
-  too often: cars given a 14% chance of points got them 26% of the time. The engine is too sure about cars
-  at the back, probably because it knows nothing of the chaos it has not modelled.
+- **When it says 70%, does it happen 70% of the time?** *(Calibration.)* Mostly. Cars given a 15% chance of
+  points got them 15% of the time. The hopeless ones still come in too often, 5% of the time when it said 2%, probably because it
+  knows nothing of the chaos it has not modelled. And it is a little kind to the middle: told 54%, 45% scored.
 - **Turned down: scoring the finishing order it thinks most likely.** That throws away how sure it was, and a
   forecast that is never unsure is no use to a pit wall.
 
@@ -90,7 +95,7 @@ the same mistake. The clean test is live calls in 2027, published before they pl
 <details><summary>Why is beating "the order holds" not impressive?</summary>
 
 Because anyone can. By half distance most cars finish near where they are. The baseline worth beating knows how
-much cars usually move from each position at each stage. The engine beats that by 0.13 of a place.
+much cars usually move from each position at each stage. The engine beats that by 0.11 of a place.
 </details>
 
 <details><summary>What is a proper scoring rule?</summary>
@@ -101,7 +106,7 @@ top pick right" is not proper, for it rewards pretending to be certain.
 
 <details><summary>Where is it weakest?</summary>
 
-First stops (no better than Pirelli), long shots, and tyres past 40 laps, where hardly any data exists. The
-leftover table also shows whole races where every car ran quicker than expected, such as Catalunya by half a
+First stops (no better than Pirelli), the longest shots, and tyres past 40 laps, where hardly any data exists. The
+leftover table also shows whole races where every car ran quicker than expected, such as Madrid by 0.4 of a
 second a lap. That points at something the model does not have, track temperature being the first suspect.
 </details>

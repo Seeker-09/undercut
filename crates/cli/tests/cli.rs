@@ -172,3 +172,59 @@ fn speed_fails_when_it_is_too_slow() {
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("ms allowed"), "{err}");
 }
+
+/// What `beliefs` says at 45% of the made-up race, once its lap times are changed by `change`.
+fn beliefs_of(
+    name: &str,
+    change: impl Fn(u64, i64) -> i64,
+) -> (serde_json::Value, serde_json::Value) {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let read = |name: &str| {
+        std::fs::read_to_string(format!("{root}/../../data/fixtures/{name}")).expect("it is there")
+    };
+    let mut race: serde_json::Value = serde_json::from_str(&read("dry.race.json")).expect("JSON");
+    for car in race["cars"].as_array_mut().expect("cars") {
+        for lap in car["laps"].as_array_mut().expect("laps") {
+            let n = lap["n"].as_u64().expect("a number");
+            if let Some(ms) = lap["time_ms"].as_i64() {
+                lap["time_ms"] = change(n, ms).into();
+            }
+        }
+    }
+    let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    std::fs::create_dir_all(&folder).expect("a folder");
+    let params = folder.join("2026-97.toml");
+    std::fs::write(params, read("dry.params.toml")).expect("the parameters are written");
+    let race = race_file(&format!("{name}.json"), &race.to_string());
+    let folder = folder.to_string_lossy();
+    let out = undercut(&[
+        "beliefs",
+        "--params-dir",
+        &folder,
+        "--learning",
+        "0.1",
+        &race,
+    ]);
+    assert!(out.status.success(), "{out:?}");
+    let text = String::from_utf8_lossy(&out.stdout);
+    let half = text
+        .lines()
+        .map(|line| serde_json::from_str::<serde_json::Value>(line).expect("JSON"))
+        .find(|line| line["moment"] == 45)
+        .expect("45% of the race");
+    let fact = &half["old mediums for hards"];
+    let two = |i: usize| serde_json::json!([fact[i], fact[i + 1]]);
+    (two(0), two(2))
+}
+
+#[test]
+fn what_was_believed_and_what_came_after_share_no_lap() {
+    // 45% of 24 laps is lap 11: slow laps up to it are news to the belief alone, later ones to the rest.
+    let as_run = beliefs_of("as-run", |_, ms| ms);
+    let early = beliefs_of("early", |n, ms| ms + 40 * i64::from(n == 9 || n == 11));
+    let late = beliefs_of("late", |n, ms| ms + 40 * i64::from(n == 12 || n == 15));
+    assert_ne!(early.0, as_run.0);
+    assert_eq!(early.1, as_run.1);
+    assert_eq!(late.0, as_run.0);
+    assert_ne!(late.1, as_run.1);
+}

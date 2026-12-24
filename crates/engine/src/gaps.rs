@@ -6,8 +6,12 @@
 //! The best of many options looks better than it is, so the option found on one set of futures is
 //! measured again on fresh ones. And with many questions asked, some look like gaps by chance
 //! alone: Benjamini and Hochberg's rule holds the share of those among the gaps reported.
+//!
+//! What clears all that still rests on this model being right about how much a race's own laps
+//! tell. So it is asked again on other futures, with those laps believed half as much and twice as
+//! much, and is a gap only if it holds every time.
 
-use crate::decide::{BLOCKS, Decision, Estimate, FUTURES, GUESS, Verdict};
+use crate::decide::{BLOCKS, Decision, Estimate, GUESS, Verdict};
 use crate::params::Params;
 use crate::race::{Car, Race, Status};
 use crate::sim::Call;
@@ -17,7 +21,9 @@ use crate::state;
 pub const FALSE_SHARE: f64 = 0.10;
 /// The least a gap is worth in points: half of the point the smallest gain on track brings. Inside the
 /// model a smaller one can be certain; the model is not that good.
-const SMALLEST: f64 = 0.5;
+pub const SMALLEST: f64 = 0.5;
+/// How much more or less a race's own laps are believed when a gap is asked again.
+pub const AGAIN: [f64; 3] = [0.5, 1.0, 2.0];
 /// The first lap looked at: before it, too little has been seen.
 const FIRST_LAP: u32 = 5;
 /// Futures a block plays while looking for the best option; the measurement plays all of them.
@@ -91,6 +97,13 @@ impl Measured {
     #[must_use]
     pub fn is_a_guess(&self) -> bool {
         self.verdicts[1].unseen >= GUESS
+    }
+
+    /// Whether the better call is better on its own evidence: worth having, no guess, and with its
+    /// whole nine in ten range on the right side of nothing.
+    #[must_use]
+    pub fn holds(&self) -> bool {
+        !self.is_a_guess() && self.gained().mean >= SMALLEST && self.gained().range().0 > 0.0
     }
 }
 
@@ -175,7 +188,7 @@ fn options(did: Call) -> Vec<Call> {
     calls
 }
 
-/// Measures a candidate on futures the search never saw.
+/// Measures a candidate on futures the search never saw, `futures` of them a block.
 #[must_use]
 pub fn measure(
     race: &Race,
@@ -183,11 +196,12 @@ pub fn measure(
     question: &Question,
     better: Candidate,
     seed: u64,
+    futures: u32,
 ) -> Option<Measured> {
     let decision = Decision::new(race, params, question.car, better.lap, seed).ok()?;
     let calls = [question.did.call(), better.call];
     let blocks: Vec<_> = (0..BLOCKS)
-        .map(|k| decision.block(k, FUTURES, &calls))
+        .map(|k| decision.block(k, futures, &calls))
         .collect();
     let verdicts: [Verdict; 2] = decision.verdicts(&calls, &blocks).try_into().ok()?;
     let gained = verdicts[1].gained;
@@ -201,6 +215,25 @@ pub fn measure(
         },
         verdicts,
     })
+}
+
+/// Asks after one gap again, once for each of [`AGAIN`], each time on futures of its own. One that
+/// does not hold every time was leaning on how this model is set, and is no gap.
+#[must_use]
+pub fn again(
+    race: &Race,
+    params: &Params,
+    question: &Question,
+    better: Candidate,
+    seed: u64,
+    futures: u32,
+) -> Vec<Measured> {
+    let once = |(seed, times): (u64, f64)| {
+        let mut params = params.clone();
+        params.pace.learning = (params.pace.learning * times).min(1.0);
+        measure(race, &params, question, better, seed, futures)
+    };
+    (seed..).zip(AGAIN).filter_map(once).collect()
 }
 
 /// Which of these are gaps: worth having, not a guess, and not chance.
@@ -238,6 +271,7 @@ pub fn beyond_chance(chances: &[f64]) -> Vec<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sample;
 
     fn measured(gained: f64, chance: f64, unseen: f64) -> Measured {
         let verdict = |call, mean, unseen| Verdict {
@@ -275,6 +309,41 @@ mod tests {
             named(&[&measured(0.2, 1e-9, 0.0), &measured(0.5, 1e-9, 0.0)]),
             [false, true]
         );
+    }
+
+    #[test]
+    fn a_gap_that_only_just_clears_nothing_does_not_hold() {
+        let sure = |sd| {
+            let mut m = measured(0.6, 0.01, 0.0);
+            m.verdicts[1].gained.sd = sd;
+            m.holds()
+        };
+        assert!(sure(0.3) && !sure(0.4)); // 0.6 less 1.645 of these: 0.11, and -0.06
+        assert!(!measured(0.4, 1e-9, 0.0).holds());
+        assert!(!measured(1.9, 1e-9, 0.5).holds());
+    }
+
+    #[test]
+    fn asking_again_believes_the_laps_less_and_more_on_other_futures() {
+        let race = sample::race(1);
+        let mut params = sample::params();
+        params.pace.learning = 0.2;
+        let question = Question {
+            car: 1,
+            laps: vec![17],
+            did: Did::Waited,
+        };
+        let better = Candidate {
+            lap: 17,
+            call: Call::Pit(2),
+        };
+        let found = again(&race, &params, &question, better, 9, 4);
+        let by_hand = [(9, 0.1), (10, 0.2), (11, 0.4)].map(|(seed, learning)| {
+            params.pace.learning = learning;
+            measure(&race, &params, &question, better, seed, 4).unwrap()
+        });
+        assert_eq!(found, by_hand);
+        assert_ne!(found[0].gained(), found[2].gained());
     }
 
     #[test]

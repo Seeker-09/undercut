@@ -48,7 +48,7 @@ def ask_engine(store: Store, race_ids: Sequence[str], folder: Path) -> Calls:
         return read("")
     command = ["cargo", "run", "-q", "--release", "-p", "undercut-cli", "--", "features"]
     command += ["--params-dir", str(folder), *paths]
-    done = subprocess.run(command, cwd=REPO, check=True, capture_output=True, text=True)  # noqa: S603
+    done = subprocess.run(command, cwd=REPO, check=True, stdout=subprocess.PIPE, text=True)  # noqa: S603
     return read(done.stdout)
 
 

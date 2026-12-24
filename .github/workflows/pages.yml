@@ -1,5 +1,6 @@
-# Publishes site/ as it stands on main. Nothing is built: the page is the files, and its numbers
-# are pinned to its data by fit/tests/test_site.py in the gate.
+# Publishes site/ as it stands on main. Nothing is built: the page is the files. Its numbers are
+# pinned to its data, and its data to the engine and to how often its ranges hold, by
+# fit/tests/test_site.py, which runs here too: a push that went round the gate publishes nothing.
 name: page
 
 on:
@@ -24,6 +25,8 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # no major tag: setup-uv pins exact versions
+      - run: uv --directory fit run --locked pytest tests/test_site.py
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

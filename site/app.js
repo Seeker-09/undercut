@@ -13,6 +13,7 @@ const STORY = {
   LEC: ["--red-team", ""], HAM: ["--red-team", "5 4"],
 };
 const CHOICES = ["Stay out", "Stop for softs", "Stop for mediums", "Stop for hards"];
+const CALLS = ["stay out", "pit for soft", "pit for medium", "pit for hard"]; // the engine's words
 const SHOWN = [0, 3, 2, 1];
 const GUESS = 0.1; // the share of futures on tyres run longer than teams have that is worth saying
 const SMALLEST = 0.5; // points: the gap finder names nothing smaller
@@ -39,6 +40,7 @@ const points = (x) => `${x} point${x === "1.0" ? "" : "s"}`;
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 let race;
+let named = new Map();
 const chosen = { car: "LEC", lap: 12 };
 const carOf = (code) => race.cars.find((c) => c.code === code);
 
@@ -83,7 +85,7 @@ function answer() {
   zero.style.left = `${Math.min(Math.max(at(0), 22), 78)}%`;
   scale.append(zero);
   options.append(scale);
-  $("verdict").textContent = verdict(rows);
+  $("verdict").textContent = verdict(rows, made());
   const worst = Math.max(...rows.map((r) => r.unseen));
   if (worst >= GUESS) {
     const which = CHOICES[rows.findIndex((r) => r.unseen === worst)].toLowerCase();
@@ -109,9 +111,16 @@ function option(i, row, at) {
   return node;
 }
 
+// What the team did, in the engine's words: the tyre is the one on the car a lap later.
+function made() {
+  const laps = carOf(chosen.car).laps;
+  return laps[chosen.lap - 1].in ? `pit for ${laps[chosen.lap]?.tyre.toLowerCase()}` : CALLS[0];
+}
+
 // The gap finder's own rules: a call that rests on tyres nobody has run that long is a guess, and a
-// difference under half a point is not worth naming.
-function verdict(rows) {
+// difference under half a point is not worth naming. And only what the gap finder named is said to
+// have been better: it asks each call again three ways, where this is one asking.
+function verdict(rows, did) {
   const stops = rows.slice(1);
   const best = stops.reduce((a, b) => (b.mean > a.mean ? b : a));
   let winner;
@@ -122,7 +131,9 @@ function verdict(rows) {
   const by = `by about ${points(Math.abs(best.mean).toFixed(1))}`;
   if (row.unseen >= GUESS) return `It can't tell. ${what} comes out ahead ${by}, on a guess.`;
   if (Math.abs(best.mean) < SMALLEST) return `It hardly matters. ${what} comes out ahead ${by}.`;
-  return `${what} was better, ${by}.`;
+  const call = CALLS[rows.indexOf(row)];
+  if (named.get(`${chosen.car}-${chosen.lap}`) === call) return `${what} was better, ${by}.`;
+  return `${what} looks better, ${by}.${did === call ? "" : " That is not sure enough to call a missed chance."}`;
 }
 
 /* The race, lap by lap */
@@ -286,6 +297,7 @@ async function read(file) {
 async function start() {
   const [calls, found, tested] = await Promise.all([read(`${RACE}.calls`), read(`${RACE}.gaps`), read("backtest")]);
   race = calls;
+  named = new Map(found.questions.filter((q) => q.gap).map((q) => [`${q.code}-${q.lap}`, q.better.call]));
   const cars = [...race.cars].sort((a, b) => name(a.code).localeCompare(name(b.code)));
   $("car").replaceChildren(...cars.map((c) => Object.assign(el("option", name(c.code)), { value: c.code })));
   $("car").addEventListener("change", (event) => ask(event.target.value, chosen.lap));

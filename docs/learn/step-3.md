@@ -60,6 +60,17 @@ checked: real values should land about one bar away on average. With old races t
 wear on the hards landed **4.5** bars away. The model was certain, and wrong. With one shared step it lands
 1.2 away.
 
+**How we missed it being too sure a second time.** That check was about what the engine believes *before* a race. Nobody
+checked what it believes *during* one. The engine learnt from every lap in full, as if each were a fresh look at the tyres.
+It isn't. A driver saving his tyres saves them for ten laps running; a car in a dirty stretch stays in it. So thirty laps are
+closer to two looks than to thirty. *(The laps are correlated: the effective sample size is far smaller than the count.)*
+
+The test: stop the race at 30%, 45% and 60%, write down what the engine says old mediums cost against new hards, with its nine in
+ten range, then see what the laps **after** that moment say. (They are few
+and rough as well, so the test allows for their doubt too.) With every lap counted in full the range held **58%** of the time. Now
+each lap counts for a small share of itself, about one part in sixteen, and it holds **92%**. The share is fitted on earlier races only,
+like everything else, and the backtest prints this check. *(Coverage of a prediction interval.)*
+
 Turned down:
 - **A neural network.** With under a hundred races it would memorise them, and nobody could say why it
   wanted a stop on lap 19. Here every number means something you can argue with.
@@ -67,6 +78,9 @@ Turned down:
   them apart. We call the sum "trend" rather than pretend.
 - **A car getting relatively faster or slower through the race.** It looked real. In the backtest it
   improved the score by a thousandth of a place, so it is out.
+- **Checking a belief against the whole race.** Our first version of that test did, and looked fine at 90% with a larger share.
+  But the whole race contains the early laps too, so the belief was partly marked against itself. Against later laps
+  only, the same engine held 86%.
 
 **The weak spot, said plainly.** Teams take tyres off *before* they fail, so we mostly see tyres that
 were still good. Wear learnt from survivors looks kinder than it is.
@@ -83,8 +97,8 @@ of cars at once. Leave fuel out and the wear comes out near zero.
 <details><summary>What do you do at a track you have never seen?</summary>
 
 Start from the average of all tracks, with error bars as wide as tracks truly differ. The engine draws
-from that range, so its answers are less sure there. Then the race itself takes over: every clean lap
-updates the belief (Bayesian updating), so by mid-race it mostly rests on what is happening that day.
+from that range, so its answers are less sure there. Then the race itself teaches it: every clean lap
+updates the belief (Bayesian updating), each for a small share of itself, because neighbouring laps repeat each other.
 </details>
 
 <details><summary>Why trust data from before the 2026 rules?</summary>
@@ -97,5 +111,12 @@ races arrive, they settle that step.
 <details><summary>How do you know a factor belongs in the model?</summary>
 
 I take it out and rerun the backtest. If the predictions do not get worse, it has not earned its place.
-The table is in the backtest report, including two factors that have not shown it by finishing order.
+The table is in the backtest report, including the factors that have not shown it by finishing order.
+</details>
+
+<details><summary>How do you know your error bars are right?</summary>
+
+I check them on laps they have not seen. Part way through each of 73 dry races the engine gives a nine in ten range for what old
+tyres cost. Then I look at what the later laps say, allowing for how rough that is. It held 92% of the time, and 88% in the 2026 races. Before I
+corrected it, it held 58%, and I had already published findings on it.
 </details>

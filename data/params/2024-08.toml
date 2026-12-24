@@ -17,6 +17,7 @@ wear_hard = { mean = 0.0591462, sd = 0.0292403 }
 noise_s = 0.339801
 stint_s = 0.108805
 wear_alike = 0.8308
+learning = 0.045
 
 [tyres]
 life = { SOFT = 0.521154, MEDIUM = 0.634615, HARD = 0.810345 }
@@ -50,10 +51,10 @@ sets_needed = 1
 max_laps_on_a_set = 999
 
 [policy]
-base = -2.31574
-gain = 0.232962
-caution = 1.01073
-cover = 0.479902
-traffic = -0.317104
-age = 2.67635
-run = -1.89516
+base = -2.00958
+gain = 0.23546
+caution = 1.10605
+cover = 0.482967
+traffic = -0.28835
+age = 2.5929
+run = -2.27933

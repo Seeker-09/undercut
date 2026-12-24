@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from undercut_fit import backtest
+from undercut_fit import backtest, export, redraw, stamp
 from undercut_fit.laps import Floats, RaceFile
 
 
@@ -36,7 +36,7 @@ def test_the_simple_guess_moves_a_car_as_cars_near_it_moved() -> None:
 def test_a_range_comes_from_drawing_races_not_cars() -> None:
     # A hundred cars in two races that disagree are two opinions, not a hundred.
     races = ["a"] * 50 + ["b"] * 50
-    found = backtest.spread(races, [0.0] * 50 + [1.0] * 50)
+    found = redraw.spread(races, [0.0] * 50 + [1.0] * 50)
     assert (found["mean"], found["low"], found["high"]) == (0.5, 0.0, 1.0)
 
 
@@ -61,3 +61,21 @@ def test_first_stops_are_set_against_pirellis_window() -> None:
 
 def test_a_season_with_no_pirelli_plans_is_not_set_against_them() -> None:
     assert backtest.against_pirelli(2025, [a_forecast(2025)], [a_race(2025)]) is None
+
+
+def test_a_factor_that_shows_nothing_says_why_it_stays() -> None:
+    unshown, shown = {"mean": 0.0, "low": 0.0, "high": 0.1}, {"mean": 0.1, "low": 0.01, "high": 0.2}
+    found = {"breakdowns": unshown, "tyre wear": shown, "the moon": unshown}
+    lines = backtest._kept(found)  # noqa: SLF001
+    assert [line.split(":")[0] for line in lines] == ["- breakdowns", "- the moon"]
+    assert backtest.NO_REASON in lines[1]
+
+
+def test_a_backtest_of_a_moving_target_is_not_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    stamps = iter(["before", "after", "same", "same"])
+    monkeypatch.setattr(stamp, "backtest", lambda _: next(stamps))
+    monkeypatch.setattr(export, "write_races", lambda *_: None)
+    monkeypatch.setattr(backtest, "_run", lambda season: {"season": season})
+    with pytest.raises(SystemExit, match="changed while it ran"):
+        backtest.run(2026)
+    assert backtest.run(2026) == {"made_from": "same", "season": 2026}

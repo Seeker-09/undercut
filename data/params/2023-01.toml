@@ -17,6 +17,7 @@ wear_hard = { mean = 0.0, sd = 0.5 }
 noise_s = 0.4
 stint_s = 0.1
 wear_alike = 0.0
+learning = 0.1
 
 [tyres]
 life = { SOFT = 0.7, MEDIUM = 0.7, HARD = 0.7 }

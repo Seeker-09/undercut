@@ -36,6 +36,8 @@ def main(argv: list[str]) -> int:
     scorer.add_argument("--season", type=int, default=2026)
     replayer = commands.add_parser("replay", help="pull one race and reproduce the page's numbers")
     replayer.add_argument("race", nargs="?", default="2026-01", help="a race the page shows")
+    pager = commands.add_parser("page", help="write what the page shows of a race, stamped")
+    pager.add_argument("race", nargs="?", default="2026-01", help="a race with cached data")
     args = parser.parse_args(argv)
     actions: dict[str, Callable[[], int]] = {
         "pull": lambda: _pull(args),
@@ -46,6 +48,7 @@ def main(argv: list[str]) -> int:
         "order": lambda: _write("race-order.md", order.report(Store(), args.engine)),
         "params": lambda: _params(set(args.race)),
         "replay": lambda: replay.run(args.race, Store(), _say),
+        "page": lambda: replay.publish(args.race, Store(), _say),
         "backtest": lambda: _done(f"wrote {backtest.write(args.season)}"),
     }
     return actions[args.command]()

@@ -75,7 +75,8 @@ breakdowns, passing and teams' stopping habits measured apart. All races before 
 step, and the three tyres share part of their doubt about wear.
 
 **Turned down.** A neural network (too few races, no reasons given). A car drifting faster or slower through a
-race (0.001 places better, so out). Counting laps in the race itself for less (no clear gain).
+race (0.001 places better, so out). Counting laps in the race itself for less (no clear gain): **wrong, and
+corrected on 2026-12-24, below**.
 
 **What surprised us.** With old races treated as independent, real wear on the hards landed 4.5 error bars away.
 
@@ -106,8 +107,9 @@ worth under half a point (a tenth at first; raised when the engine was certain o
 
 **Turned down.** Naming Verstappen's lap 41 stop, the largest number in the race: it needs 40-lap mediums.
 
-**What surprised us.** The race we picked for Ferrari's blunder shows eight seconds of one, on
-lap 18, and only just. The clear missed chances are in the midfield, on lap 33. And a check against news reports showed the pit lane had been closed on lap 19, which the
+**What surprised us.** The race we picked for Ferrari's blunder seemed to show eight seconds of one, on
+lap 18, and only just, with clearer missed chances in the midfield on lap 33. (**Corrected on 2026-12-24,
+below**: only Lindblad's stands.) And a check against news reports showed the pit lane had been closed on lap 19, which the
 engine had not known.
 
 ## Step 7: showing it (2026-12-23)
@@ -117,3 +119,39 @@ against its data; one Docker command that reproduces it byte for byte; a video c
 
 **Turned down.** A web framework and a chart library: three files need neither. Lap times on the chart: positions
 tell the story without republishing timing data.
+
+## Correction: five of the six missed chances were not findings (2026-12-24)
+
+The page named six missed chances in Melbourne, Leclerc's lap 18 among them. An audit asked whether they held, and
+five did not. One stands: Lindblad staying out on lap 33.
+
+**What was wrong.**
+- *A plan that outlived its reason.* In futures where a red flag gave everyone new tyres, a car told to stop on lap 25
+  "as it did" stopped again anyway. That made the real call look worse, by less than a tenth of a point, which was
+  enough to carry lap 18 over the line. A planned stop is now dropped once the tyres have changed.
+- *Error bars too small.* Every lap in a race counted as independent evidence about its tyres. Neighbouring laps share a
+  driver, traffic and a track. The nine in ten ranges behind every finding held 58% of the time.
+
+**Chosen.**
+- Each of a race's own laps counts for a share of itself (`learning`, 0.06 for 2025 and 2026), chosen by log score on
+  earlier races only. The ranges now hold 92% of the time over 73 races, 88% in 2026.
+- They are checked against the laps run *after* the belief, never against the whole race: the first version of the check
+  did that, marked the belief partly against itself, and looked 4 points better than it was.
+- A gap is named only if it also holds when asked three more times, on other futures, with the race's laps believed half as
+  much, as much and twice as much.
+
+**What stops it happening again.** The backtest prints how often the ranges hold, and the gate refuses the page if they
+clearly fall short of nine in ten. The page and the backtest are stamped with the engine, parameters and data code they came
+from, and the gate refuses either once those change. Every sentence that names, counts or clears a call is tested
+against the data, the video's script included.
+
+**The exception to "every factor earns its place in the backtest".** The share makes the forecast of finishing places 0.020
+places *worse* (−0.003 to 0.042). It stays, because what it earns is true ranges, and a missed chance rests on a range.
+Dropping it in step 3 for "no clear gain" was scoring the wrong thing.
+
+**Turned down.** Raising the half point bar instead: that hides the fault in one race and leaves it in the next. Giving
+laps a correlation in time (an AR(1) error): closer to the truth, but one more thing to fit for each car, and one share
+already makes the ranges true.
+
+**What surprised us.** Everything was reproducible to the byte and every test passed. Nothing in the project asked "how often are you
+wrong when you say you are sure?" about the one number the headline rested on.

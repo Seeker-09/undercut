@@ -43,14 +43,9 @@ pub struct Pace {
     pub stint_s: f64,
     /// How far a track that is hard on one compound is hard on the others: 0 not at all, 1 wholly.
     pub wear_alike: f64,
-    /// How much of what this race's own laps say is taken in: 1 all of it, 0 none. Only the backtest
-    /// asks for less, to see what listening earns.
-    #[serde(default = "all_of_it")]
+    /// How much of a look each of this race's own laps counts for: 1 a whole one, 0 nothing. Laps of
+    /// one race share too much to count in full; `fit/` finds the share whose error bars held.
     pub learning: f64,
-}
-
-fn all_of_it() -> f64 {
-    1.0
 }
 
 impl Pace {

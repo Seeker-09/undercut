@@ -3,7 +3,8 @@
 use core::fmt::Write as _;
 
 use serde_json::{Value, json};
-use undercut_engine::gaps::{self, Did, FALSE_SHARE, Measured, Question};
+use undercut_engine::decide::FUTURES;
+use undercut_engine::gaps::{self, AGAIN, Did, FALSE_SHARE, Measured, Question, SMALLEST};
 use undercut_engine::race::Race;
 use undercut_engine::sim::Call;
 use undercut_engine::state;
@@ -26,7 +27,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
     let answers = in_order(count, |k| {
         let question = &questions[usize::try_from(k).ok()?];
         let better = gaps::look(&race, &params, question, SEED)?;
-        gaps::measure(&race, &params, question, better, SEED + 1)
+        gaps::measure(&race, &params, question, better, SEED + 1, FUTURES)
     });
     let asked: Vec<(&Question, Measured)> = questions
         .iter()
@@ -34,18 +35,30 @@ pub fn run(args: &[String]) -> Result<String, String> {
         .filter_map(|(q, a)| Some((q, a?)))
         .collect();
     let measured: Vec<&Measured> = asked.iter().map(|(_, m)| m).collect();
-    let named = gaps::named(&measured);
+    let cleared = gaps::named(&measured);
+    let again: Vec<Vec<Measured>> = in_order(u64::try_from(asked.len()).unwrap_or(0), |k| {
+        let k = usize::try_from(k).unwrap_or(0);
+        let (question, first) = &asked[k];
+        if !cleared[k] {
+            return Vec::new();
+        }
+        gaps::again(&race, &params, question, first.better, SEED + 2, FUTURES)
+    });
+    let named: Vec<bool> = again
+        .iter()
+        .map(|tries| tries.len() == AGAIN.len() && tries.iter().all(Measured::holds))
+        .collect();
     let judged = measured.iter().filter(|m| !m.is_a_guess()).count();
     let unknown = questions.len() - judged;
     if as_json {
         let all: Vec<Value> = asked
             .iter()
-            .zip(&named)
-            .map(|((q, m), &gap)| as_value(&race, q, m, gap))
+            .zip(named.iter().zip(&again))
+            .map(|((q, m), (&gap, again))| as_value(&race, q, m, gap, again))
             .collect();
         return Ok(json!({
             "race": race.id, "name": race.name, "season": race.season, "laps": race.laps,
-            "false_share": FALSE_SHARE, "judged": judged, "cannot_tell": unknown,
+            "false_share": FALSE_SHARE, "smallest": SMALLEST, "judged": judged, "cannot_tell": unknown,
             "questions": all,
         })
         .to_string());
@@ -66,6 +79,13 @@ pub fn run(args: &[String]) -> Result<String, String> {
     #[allow(clippy::cast_precision_loss)] // a race has under two hundred
     let by_chance = found.len() as f64 * FALSE_SHARE;
     let _ = writeln!(out, "of those, up to {by_chance:.1} may be chance\n");
+    let dropped = cleared.iter().filter(|&&c| c).count() - found.len();
+    if dropped > 0 {
+        let _ = writeln!(
+            out,
+            "{dropped} more cleared the bar once and not when asked again: not named\n"
+        );
+    }
     for (question, measured) in found {
         let _ = writeln!(out, "{}", in_words(&race, question, measured));
     }
@@ -108,14 +128,30 @@ pub fn notice_s(race: &Race, car: u32, lap: u32) -> Option<f64> {
     state::notice_ms(race, car, lap).map(|ms| ms as f64 / 1000.0)
 }
 
-fn as_value(race: &Race, question: &Question, m: &Measured, gap: bool) -> Value {
+fn as_value(
+    race: &Race,
+    question: &Question,
+    m: &Measured,
+    gap: bool,
+    again: &[Measured],
+) -> Value {
     let gained = m.gained();
     let (low, high) = gained.range();
     let side = |i: usize| {
         let v = &m.verdicts[i];
         json!({"call": name(v.call), "unseen": v.unseen, "place": v.place, "places": [v.places.0, v.places.1], "points": v.points})
     };
+    // Empty where the first asking named nothing: there was nothing to ask again.
+    let again: Vec<Value> = AGAIN
+        .iter()
+        .zip(again)
+        .map(|(times, m)| {
+            let (low, high) = m.gained().range();
+            json!({"laps_believed": times, "points": m.gained().mean, "range": [low, high], "holds": m.holds()})
+        })
+        .collect();
     json!({
+        "again": again,
         "car": question.car, "code": code(race, question.car), "lap": m.better.lap, "gap": gap,
         "guess": m.is_a_guess(), "notice_s": notice_s(race, question.car, m.better.lap),
         "points": gained.mean, "range": [low, high], "chance": m.chance,

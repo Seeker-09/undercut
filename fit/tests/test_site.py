@@ -2,10 +2,12 @@
 
 import json
 import re
+from collections import Counter
 from typing import Any
 
 import pytest
 
+from undercut_fit import stamp
 from undercut_fit.cache import REPO
 
 SITE = REPO / "site"
@@ -20,6 +22,8 @@ def read(name: str) -> dict[str, Any]:
 CALLS, GAPS, BACKTEST = read("2026-01.calls"), read("2026-01.gaps"), read("backtest")
 STAY, SOFT, MEDIUM, HARD = range(4)
 MEAN, LOW, HIGH = 4, 5, 6
+NINE_IN_TEN = 0.9
+MOMENTS = len(BACKTEST["scores"]["moments"])
 
 
 def lap(code: str, number: int) -> dict[str, Any]:
@@ -49,6 +53,8 @@ def numbers() -> dict[str, str]:
     """What each `data-from` in the page must say."""
     hard = lap("LEC", 12)["options"][HARD]
     late = asked("LEC", 18)
+    missed = asked("LIN", 33)
+    tyres = BACKTEST["tyres"]
     saved = BACKTEST["scores"]["all"]["better_than_past"]
     long_shot = BACKTEST["calibration"]["points"][0]
     return {
@@ -59,8 +65,12 @@ def numbers() -> dict[str, str]:
         "notice-lec": f"{lap('LEC', 18)['notice_s']:.0f}",
         "notice-ham": f"{lap('HAM', 18)['notice_s']:.0f}",
         "late": f"{late['points']:.1f}",
-        "late-low": f"{late['range'][0]:.1f}",
-        "late-high": f"{late['range'][1]:.1f}",
+        "late-low": signed(late["range"][0]),
+        "late-high": signed(late["range"][1]),
+        "lindblad": f"{missed['points']:.1f}",
+        "lindblad-low": f"{missed['range'][0]:.1f}",
+        "lindblad-high": f"{missed['range'][1]:.1f}",
+        "notice-lin": f"{lap('LIN', 33)['notice_s']:.0f}",
         "judged": str(GAPS["judged"]),
         "named": str(sum(q["gap"] for q in GAPS["questions"])),
         "cannot": str(GAPS["cannot_tell"]),
@@ -72,6 +82,9 @@ def numbers() -> dict[str, str]:
         "stop-pirelli": f"{BACKTEST['pirelli']['pirelli_laps_out']:.1f}",
         "long-said": percent(long_shot["said"]),
         "long-happened": percent(long_shot["happened"]),
+        "tyre-races": str(tyres["races"]),
+        "tyre-held": percent(tyres["held"]["mean"]),
+        "tyre-held-2026": percent(tyres["seasons"]["2026"]["held"]),
     }
 
 
@@ -97,13 +110,41 @@ def test_there_was_no_stop_to_make_on_lap_19() -> None:
     assert "no stop to make" in lap("HAM", 19)["options"]
 
 
-def test_lap_18_only_just_clears_the_bar() -> None:
+def test_no_ferrari_call_is_named() -> None:
     late = asked("LEC", 18)
     assert "pitted on lap 25" in late["words"]
-    assert late["gap"]
-    named = [q["chance"] for q in GAPS["questions"] if q["gap"]]
-    assert late["chance"] == max(named)
-    assert late["chance"] > 0.5 * GAPS["false_share"] * len(named) / GAPS["judged"]
+    assert late["range"][0] < 0 < late["range"][1]
+    assert not [q for q in GAPS["questions"] if q["gap"] and q["code"] in {"LEC", "HAM"}]
+    assert "names no missed chance for Ferrari" in PAGE
+
+
+def test_what_the_page_shows_came_from_this_engine_and_these_parameters() -> None:
+    again = "what it was made from has changed: run `undercut_fit backtest`, then `page`"
+    assert BACKTEST["made_from"] == stamp.backtest(BACKTEST["season"]), again
+    assert read("2026-01.stamp")["made_from"] == stamp.page("2026-01"), again
+
+
+def test_the_ranges_behind_beyond_chance_hold_as_often_as_they_say() -> None:
+    # Named calls rest on these ranges. They once held 58% of the time and nothing noticed.
+    held = BACKTEST["tyres"]["held"]
+    assert held["high"] >= NINE_IN_TEN, "clearly too sure: nothing may be named on such ranges"
+    assert held["mean"] >= NINE_IN_TEN - 0.05
+
+
+def test_every_named_call_held_each_time_it_was_asked_again() -> None:
+    named = [q for q in GAPS["questions"] if q["gap"]]
+    assert named
+    for q in named:
+        assert [a["laps_believed"] for a in q["again"]] == [0.5, 1.0, 2.0], q["words"]
+        for a in q["again"]:
+            assert a["range"][0] > 0, q["words"]
+            assert a["points"] >= GAPS["smallest"], q["words"]
+
+
+def test_the_ranges_missed_where_the_page_says() -> None:
+    worst = {race for race in BACKTEST["tyres"]["worst"] if race.startswith("2026")}
+    assert worst == {"2026-04", "2026-06"}
+    assert "missing mostly in Miami and Monaco" in PAGE
 
 
 def test_the_story_ran_as_told() -> None:
@@ -113,16 +154,65 @@ def test_the_story_ran_as_told() -> None:
     assert [lap(code, 58)["place"] for code in ("RUS", "ANT", "LEC", "HAM")] == [1, 2, 3, 4]
 
 
-def test_the_other_gaps_come_down_to_one_moment() -> None:
-    others = [q for q in GAPS["questions"] if q["gap"] and q["code"] != "LEC"]
-    assert {q["better"]["call"] for q in others} == {"pit for medium"}
-    assert sorted((q["lap"], q["code"], q["did"]["call"]) for q in others) == [
-        (31, "BOR", "stay out"),
-        (33, "BEA", "stay out"),
-        (33, "BOR", "pit for hard"),
-        (33, "GAS", "stay out"),
-        (33, "LIN", "stay out"),
+def test_the_one_named_and_those_like_it() -> None:
+    named = [q for q in GAPS["questions"] if q["gap"]]
+    assert [(q["code"], q["lap"], q["did"]["call"], q["better"]["call"]) for q in named] == [
+        ("LIN", 33, "stay out", "pit for medium")
     ]
+    assert (lap("LIN", 33)["place"], lap("LIN", 57)["place"]) == (7, 8)
+    for code in ("GAS", "OCO", "BEA", "BOR"):
+        alike = asked(code, 33)
+        assert alike["better"]["call"] == "pit for medium"
+        assert 0.6 < alike["points"] < 1.4
+    assert "Gasly, Ocon, Bearman and Bortoleto look alike" in PAGE
+
+
+def test_the_video_counts_what_the_data_counts() -> None:
+    video = (REPO / "video" / "cut.mjs").read_text(encoding="utf-8")
+    words = {1: "One call", 30: "On thirty others"}
+    for count in (sum(q["gap"] for q in GAPS["questions"]), GAPS["cannot_tell"]):
+        assert words[count] in video
+
+
+def test_what_the_video_says_of_ferrari_is_what_the_data_says() -> None:
+    video = (REPO / "video" / "cut.mjs").read_text(encoding="utf-8")
+    first, second = (lap("LEC", number)["options"][HARD] for number in (12, 18))
+    assert "Stopping for hard tyres comes out level with staying out" in video
+    assert -0.25 < first[MEAN] < 0.25
+    assert "from points lost to points gained" in video
+    assert first[LOW] < -1 < 1 < first[HIGH]
+    assert "Stopping looks a little better, and again it is too close to call" in video
+    assert 0 < second[MEAN] < 0.75
+    assert second[LOW] < 0 < second[HIGH]
+    assert "worth nearly a point" in video
+    assert 0.75 < asked("LIN", 33)["points"] < 1
+    assert "on twenty races" in video
+    assert BACKTEST["races"] == 20
+
+
+def test_what_is_said_of_the_simpler_guesses_is_what_the_backtest_found() -> None:
+    video = (REPO / "video" / "cut.mjs").read_text(encoding="utf-8")
+    assert "It beats a simple guess at where cars finish" in video
+    assert "It beat a simple guess" in PAGE
+    assert BACKTEST["scores"]["all"]["better_than_past"]["low"] > 0
+    assert "It does not beat Pirelli on when they stop" in video
+    assert "No better than the window Pirelli publishes" in PAGE
+    assert BACKTEST["pirelli"]["better_than_pirelli"]["mean"] < 0
+
+
+def test_the_races_it_refuses_are_counted() -> None:
+    moments = Counter(r["race"] for r in BACKTEST["refused"])
+    assert sum(refused == MOMENTS for refused in moments.values()) == 3
+    assert "in three of the season's races it refuses to answer" in PAGE
+
+
+def test_the_verdict_speaks_the_engines_words() -> None:
+    script = (SITE / "app.js").read_text(encoding="utf-8")
+    calls = re.search(r"const CALLS = (\[.*?\]);", script)
+    assert calls
+    assert json.loads(calls[1]) == ["stay out", "pit for soft", "pit for medium", "pit for hard"]
+    said = {q["better"]["call"] for q in GAPS["questions"]}
+    assert {call for call in said if not call.startswith("lap ")} <= set(json.loads(calls[1]))
 
 
 def test_the_seconds_written_as_words_are_the_datas() -> None:

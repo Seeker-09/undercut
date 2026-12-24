@@ -7,8 +7,9 @@ On lap 12 in Melbourne, Leclerc led, a virtual safety car made pit stops cheap, 
 Ferrari did not. Undercut rebuilds the race as it stood three seconds before the pit entry, plays the
 rest of it out thousands of times for every option, and answers: **too close to call**.
 
-It says "can't tell" when it can't tell. In that race it judged 44 calls, declined 38, and named six
-that did cost points: Leclerc six laps later, by a whisker, and five in the midfield around lap 33.
+It says "can't tell" when it can't tell. In that race it judged 52 calls and named one that did cost
+points: Lindblad staying out on lap 33. (Its first version named six. Its error bars were too small; the
+[decision log](docs/decision-log.md) says how that was found and what now stops it.)
 
 ```bash
 docker run --rm $(docker build -q https://github.com/Seeker-09/undercut.git)
@@ -22,9 +23,12 @@ and compares the result with the page, byte for byte. (Without Docker: *Run it*,
 - **No hindsight.** A call is judged only on what was known before it. Property tests rewrite the
   future of made-up races and check that no answer moves.
 - **It is scored.** Parameters for each race are fitted only on races before it, and the
-  [backtest](docs/reports/backtest.md) foretells 20 races of 2026: 0.13 places a car better than a
-  simple guess from past races (90% range 0.07 to 0.20). It also prints where the engine is no better:
+  [backtest](docs/reports/backtest.md) foretells 20 races of 2026: 0.11 places a car better than a
+  simple guess from past races (90% range 0.05 to 0.17). It also prints where the engine is no better:
   Pirelli's published window is as good at foretelling the first stop.
+- **Its error bars are tested too.** Its nine in ten ranges on tyres, checked against what later
+  laps said in 73 races (and allowing for their own doubt), held 92% of the time. The page is not
+  published if that falls short.
 - **Rivals answer.** Every car in a simulated future makes its own pit calls, safety cars come out at
   each track's own rate, and all options meet the same luck, so their difference is the call's.
 - **Fast enough for a pit wall.** 40,960 race futures for one call, in under two seconds on four cores.
@@ -36,7 +40,7 @@ and compares the result with the page, byte for byte. (Without Docker: *Run it*,
 | part | what it does |
 |---|---|
 | [`crates/engine`](crates/engine) | the race state, what a race so far says of pace, the simulator, the decision and the gap finder. Rust, no I/O, no dependency on the platform's maths |
-| [`crates/cli`](crates/cli) | the command line: `call`, `gaps`, `explore`, `forecast`, `speed` |
+| [`crates/cli`](crates/cli) | the command line: `call`, `gaps`, `explore`, `forecast`, `beliefs`, `speed` |
 | [`fit/`](fit) | Python: pulls and checks the data, fits the parameters, runs the backtest |
 | [`data/`](data) | hashes of every table used, season rules and fitted parameters; never the raw data |
 | [`site/`](site) | the page, plain HTML, CSS and JavaScript, reading what the engine printed |

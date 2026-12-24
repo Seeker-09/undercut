@@ -18,9 +18,10 @@ from typing import Any
 
 import numpy as np
 
-from undercut_fit import params
+from undercut_fit import doubt, export, params, quality, stamp
 from undercut_fit.cache import REPO, Store
 from undercut_fit.laps import Floats, RaceFile
+from undercut_fit.redraw import spread
 
 REPORTS = REPO / "docs" / "reports"
 SOON = 8
@@ -60,7 +61,8 @@ def ask_engine(races: Sequence[RaceFile], folder: Path | None = None) -> list[Fo
     paths = [str(Store().cache / "races" / f"{r['id']}.json") for r in races]
     command = ["cargo", "run", "-q", "--release", "-p", "undercut-cli", "--", "forecast"]
     command += ["--params-dir", str(folder)] if folder else []
-    done = subprocess.run([*command, *paths], cwd=REPO, check=True, capture_output=True, text=True)  # noqa: S603
+    command += paths
+    done = subprocess.run(command, cwd=REPO, check=True, stdout=subprocess.PIPE, text=True)  # noqa: S603
     return [json.loads(line) for line in done.stdout.splitlines() if line]
 
 
@@ -131,18 +133,6 @@ def match(forecasts: Sequence[Forecast], everything: Sequence[RaceFile]) -> list
                 )
             )
     return cars
-
-
-def spread(races: Sequence[str], scores: Sequence[float]) -> dict[str, float]:
-    """Give a mean with the range nine in ten redraws of the races put it in."""
-    names, which = np.unique(np.array(races), return_inverse=True)
-    sums = np.bincount(which, weights=np.array(scores))
-    counts = np.bincount(which)
-    draws = np.random.default_rng(2027).integers(0, len(names), (4000, len(names)))
-    means = sums[draws].sum(axis=1) / counts[draws].sum(axis=1)
-    low, high = np.percentile(means, [5, 95])
-    mean = float(sums.sum() / counts.sum())
-    return {"mean": mean, "low": float(low), "high": float(high)}
 
 
 def score(cars: Sequence[Car]) -> dict[str, Any]:
@@ -287,6 +277,10 @@ def _no_race_learning(p: params.Params) -> None:
     p["pace"]["learning"] = 0.0
 
 
+def _laps_in_full(p: params.Params) -> None:
+    p["pace"]["learning"] = 1.0
+
+
 def _no_breakdowns(p: params.Params) -> None:
     p["field"]["retire_per_lap"] = 1e-9
 
@@ -294,11 +288,30 @@ def _no_breakdowns(p: params.Params) -> None:
 WITHOUT: dict[str, Callable[[params.Params], None]] = {
     "how hard passing is": _no_passing_model,
     "what the race so far shows of pace": _no_race_learning,
+    "counting its own laps for less than one each": _laps_in_full,
     "teams' habits (stop when clear air says so)": _no_habits,
     "tyre wear": _no_wear,
     "breakdowns": _no_breakdowns,
     "safety cars and red flags": _no_cautions,
 }
+
+
+WHY_KEPT = {
+    "how hard passing is": "it decides what coming out in traffic costs",
+    "teams' habits (stop when clear air says so)": "they decide who answers a stop",
+    "breakdowns": "they decide how often a car is there at the end, and twenty races hold few",
+    "safety cars and red flags": "they decide what a stop costs: a third less behind one",
+    "counting its own laps for less than one each": "it makes the ranges above true",
+}
+"""What a factor is kept for when finishing order can't show that it belongs."""
+
+NO_REASON = "nobody has said why, so take it out or write the reason down"
+
+
+def _kept(found: dict[str, dict[str, float]]) -> list[str]:
+    """Say why each factor that has not shown it belongs is still in."""
+    unshown = [name for name, worse in found.items() if worse["low"] <= 0]
+    return [f"- {name}: {WHY_KEPT.get(name, NO_REASON)}." for name in unshown]
 
 
 def ablations(
@@ -320,8 +333,31 @@ def ablations(
     return out
 
 
+def tyres(season: int, everything: Sequence[RaceFile]) -> dict[str, Any]:
+    """Check what the engine says of tyres part way through a race against what later laps say.
+
+    Every season up to this one, each race by parameters fitted on the races before it.
+    """
+    ids = [r["id"] for r in everything if r["season"] <= season]
+    shares = {
+        race: tomllib.loads(params.path_for(race).read_text("utf-8"))["pace"]["learning"]
+        for race in ids
+    }
+    return doubt.check(doubt.ask_engine(Store(), ids), shares)
+
+
 def run(season: int) -> dict[str, Any]:
     """Foretell and score every race of a season."""
+    made_from = stamp.backtest(season)
+    export.write_races(Store(), list(quality.grands_prix(Store())))
+    found = _run(season)
+    if stamp.backtest(season) != made_from:
+        msg = "the engine, the parameters or the scoring changed while it ran: run it again"
+        raise SystemExit(msg)
+    return {"made_from": made_from} | found
+
+
+def _run(season: int) -> dict[str, Any]:
     everything = params.races(Store())
     held_out = [r for r in everything if r["season"] == season]
     forecasts = ask_engine(held_out)
@@ -338,6 +374,7 @@ def run(season: int) -> dict[str, Any]:
             "points": calibration([c.top(c.places, 10) for c in cars]),
             "stop": calibration([(c.soon, c.stopped_soon) for c in cars]),
         },
+        "tyres": tyres(season, everything),
         "leftovers": leftovers(forecasts, everything),
         "pirelli": against_pirelli(season, forecasts, everything),
         "without": ablations(held_out, everything, cars),
@@ -389,6 +426,40 @@ def _pirelli(found: dict[str, Any] | None) -> list[str]:
         f"{found['inside_window']:.0%} of the time.",
         "",
     ]
+
+
+def _tyres(found: dict[str, Any], names: dict[str, str]) -> list[str]:
+    held, full = found["held"], found["held_if_every_lap_counted_in_full"]
+    missed = ", ".join(f"{names[race]} {race[:4]}" for race in found["worst"]) or "none"
+    return [
+        "## Does a nine in ten range hold nine times in ten?",
+        "",
+        "What it said of the tyres at 30%, 45% and 60% of a race (a set 15 laps old against a new",
+        "one of the other kind, mediums and hards), against what the laps after that moment say on",
+        "their own. No lap is on both sides, and the range allows for the later laps' own doubt.",
+        f"{found['races']} dry races since 2023 could tell, {found['ranges']} ranges, each by",
+        "parameters fitted on earlier races only. The gate refuses the page if this falls clearly",
+        "short of nine in ten.",
+        "",
+        *_table(
+            ("season", "races", "held"),
+            [
+                *((k, v["races"], f"{v['held']:.0%}") for k, v in found["seasons"].items()),
+                ("all", found["races"], f"{_share(held)}"),
+                ("all, had every lap counted in full", found["races"], f"{_share(full)}"),
+            ],
+        ),
+        f"Races where more than half the ranges missed: {missed}.",
+        "",
+        "Without that allowance, the later laps' own rough answer fell inside the engine's range",
+        f"{found['alone']['held']:.0%} of the time. Were both exactly as sure as they say, it",
+        f"would be {found['alone']['expected']:.0%}.",
+        "",
+    ]
+
+
+def _share(x: dict[str, float]) -> str:
+    return f"{x['mean']:.0%} ({x['low']:.0%} to {x['high']:.0%})"
 
 
 def report(found: dict[str, Any], everything: Sequence[RaceFile]) -> str:
@@ -450,14 +521,17 @@ def report(found: dict[str, Any], everything: Sequence[RaceFile]) -> str:
         ]
         lines += [f"{what}:", "", *_table(("cars", "said", "happened"), rows)]
     lines += [
+        *_tyres(found["tyres"], names),
         "## What each factor earns",
         "",
-        "Places lost when one factor is taken out of the engine. One whose range reaches zero has",
-        "not shown here that it belongs. Finishing order is a blunt test of safety cars and",
-        "passing: both hardly move the order everyone is expected in, yet they decide what a stop",
-        "is worth (a third cheaper behind the safety car, or stuck in traffic after it).",
+        "Places lost when one factor is taken out of the engine.",
         "",
         *_table(("without", "worse by"), [(k, _range(v, 3)) for k, v in found["without"].items()]),
+        "One whose range reaches zero has not shown here that it belongs: finishing order is a",
+        "blunt test of what a stop is worth. Why each of those is kept:",
+        "",
+        *_kept(found["without"]),
+        "",
         "## What is left over",
         "",
         "Clean laps in the 15 after each forecast, against what the engine expected of that car on",

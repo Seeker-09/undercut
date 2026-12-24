@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from test_pace import made_up_race
 
-from undercut_fit import cache, params, policy
+from undercut_fit import cache, doubt, params, policy
 from undercut_fit.export import rules
 
 
@@ -70,13 +70,41 @@ def test_fitting_one_race_touches_no_other_races_file(
 
     def engine(_: object, race_ids: list[str], folder: Path) -> policy.Calls:
         asked.extend(race_ids)
-        assert all((folder / f"{race}.toml").exists() for race in race_ids)
+        # Teams' habits are weighed by an engine that already doubts a race's laps as it will.
+        drafts = [(folder / f"{race}.toml").read_text(encoding="utf-8") for race in race_ids]
+        assert all(f"learning = {doubt.WARY}" in draft for draft in drafts)
         return policy.read("")
 
     monkeypatch.setattr(params, "races", lambda _: races)
     monkeypatch.setattr(params, "path_for", lambda race: tmp_path / f"{race}.toml")
+
+    def believed(_: object, race_ids: list[str], folder: Path) -> list[doubt.Look]:
+        assert race_ids == ["2026-01", "2026-02", "2026-03"]
+        assert all((folder / f"{race}.toml").exists() for race in race_ids)
+        return []
+
+    monkeypatch.setattr(doubt, "ask_engine", believed)
     monkeypatch.setattr(policy, "ask_engine", engine)
     assert params.write(cache.Store(), ["2026-04"]) == ["2026-04"]
     assert asked == ["2026-01", "2026-02", "2026-03"]
     assert [p.name for p in tmp_path.iterdir()] == ["2026-04.toml"]
-    assert "[policy]" in (tmp_path / "2026-04.toml").read_text(encoding="utf-8")
+    written = (tmp_path / "2026-04.toml").read_text(encoding="utf-8")
+    assert "[policy]" in written
+    assert f"learning = {doubt.WARY}" in written
+
+
+def test_each_race_takes_the_share_its_own_past_chose(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    races = season()
+    monkeypatch.setattr(params, "races", lambda _: races)
+    monkeypatch.setattr(params, "path_for", lambda race: tmp_path / f"{race}.toml")
+    monkeypatch.setattr(policy, "ask_engine", lambda *_: policy.read(""))
+    monkeypatch.setattr(doubt, "ask_engine", lambda *_: [])
+    monkeypatch.setattr(doubt, "choose", lambda _, past: len(past) / 100)
+    params.write(cache.Store(), ["2026-03", "2026-05"])
+    learning = {
+        path.stem: tomllib.loads(path.read_text(encoding="utf-8"))["pace"]["learning"]
+        for path in tmp_path.iterdir()
+    }
+    assert learning == {"2026-03": 0.02, "2026-05": 0.04}

@@ -6,7 +6,7 @@
 //! best guess, is what puts an honest range on every answer.
 
 use crate::chance::Chance;
-use crate::params::Params;
+use crate::params::{Belief, Params};
 use crate::race::{Race, Tyre};
 use crate::seen::{Seen, median};
 
@@ -224,6 +224,26 @@ impl Pace {
         self.truth(&drawn, |_| self.stint_s * chance.normal())
     }
 
+    /// What a set of `old` tyres run for `age` laps of a 57-lap race costs against a fresh `new`
+    /// one, on a 90 s lap, and how unsure that is: what a stop turns on. Read off the regression,
+    /// before the cliff.
+    #[must_use]
+    pub fn old_for_new(&self, old: Tyre, age: f64, new: Tyre) -> Belief {
+        let first = 1 + self.cars;
+        let mut asked = vec![0.0; self.mean.len()];
+        asked[first + 3 + index(old)] += age;
+        for (tyre, sign) in [(old, 1.0), (new, -1.0)] {
+            let k = index(tyre);
+            if k != 1 {
+                asked[first + 1 + k / 2] += sign;
+            }
+        }
+        let mean = asked.iter().zip(&self.mean).map(|(a, m)| a * m).sum();
+        let half = solve_lower(&self.factor, asked);
+        let sd = half.iter().map(|x| x * x).sum::<f64>().sqrt();
+        Belief { mean, sd }
+    }
+
     /// What it has learnt of each effect: trend, soft, hard, and the wear of soft, medium, hard.
     #[must_use]
     pub fn effects(&self) -> [f64; 6] {
@@ -391,6 +411,23 @@ mod tests {
             let truth = pace.draw(&mut chance);
             assert!(truth.tyre(2, 20) >= truth.tyre(2, 0));
         }
+    }
+
+    #[test]
+    fn what_old_tyres_cost_is_said_with_the_doubt_its_draws_have() {
+        let pace = at_lap(&sample::race(1), 30).unwrap();
+        let said = pace.old_for_new(Tyre::Hard, 15.0, Tyre::Medium);
+        let mut chance = Chance::new(1, 1);
+        let draws: Vec<f64> = (0..4000)
+            .map(|_| {
+                let t = pace.draw(&mut chance);
+                t.compound[2] + t.wear[2] * 15.0
+            })
+            .collect();
+        let mean = draws.iter().sum::<f64>() / 4000.0;
+        let var = draws.iter().map(|d| (d - mean) * (d - mean)).sum::<f64>() / 4000.0;
+        assert!((said.mean - mean).abs() < 0.05 * said.sd, "{said:?} {mean}");
+        assert!((said.sd / var.sqrt() - 1.0).abs() < 0.05, "{said:?} {var}");
     }
 
     #[test]

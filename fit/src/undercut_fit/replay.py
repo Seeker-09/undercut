@@ -11,7 +11,7 @@ import subprocess
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from undercut_fit import export, pull, sources
+from undercut_fit import export, pull, sources, stamp
 from undercut_fit.cache import REPO, Store
 from undercut_fit.quality import RaceKey, grands_prix
 
@@ -66,6 +66,30 @@ def compare(race_id: str, race: Path, engine: Engine, site: Path) -> list[str]:
         for name, args in ANSWERS.items()
         if engine([args[0], str(race), *args[1:]]) != (site / f"{race_id}.{name}.json").read_bytes()
     ]
+
+
+def publish(race_id: str, store: Store, say: Say, engine: Engine = ask_engine) -> int:
+    """Write everything the page shows of a race, and stamp it with what it was made from."""
+    if "UNDERCUT_ENGINE" in os.environ:
+        say(
+            "UNDERCUT_ENGINE names an engine built elsewhere: only this source's own can be stamped"
+        )
+        return 1
+    before = stamp.page(race_id)
+    export.write_races(store, [find(store, race_id)])
+    race = export.race_path(store, race_id)
+    answers = {name: engine([args[0], str(race), *args[1:]]) for name, args in ANSWERS.items()} | {
+        "stamp": (json.dumps({"made_from": before}) + "\n").encode()
+    }
+    if stamp.page(race_id) != before:
+        say("the engine or the parameters changed while it ran: nothing written, run it again")
+        return 1
+    for name, answer in answers.items():
+        (SITE / f"{race_id}.{name}.json").write_bytes(answer)
+        say(f"wrote site/data/{race_id}.{name}.json")
+    backtest = REPO / "docs" / "reports" / "backtest.json"
+    (SITE / "backtest.json").write_bytes(backtest.read_bytes())
+    return 0
 
 
 def run(race_id: str, store: Store, say: Say) -> int:

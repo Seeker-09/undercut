@@ -31,11 +31,13 @@ win is 25 points, second 18, third 15. Give a number and a range you would bet o
 
 <details><summary>What the engine says</summary>
 
-Stopping for hards comes out **0.7 points worse** than staying out, with a range from 1.8 worse to 0.4
-better. (The page says a little more, because it plays a quarter as many futures. The verdict is the same.) The range crosses zero, so the answer is: **can't tell**. Mediums were clearly worse (they would
-wear out again), softs probably so.
+Stopping for hards comes out **level** with staying out, with a range from 3.5 points worse to 3.4
+better. (The page says a tenth less, because it plays a quarter as many futures. The verdict is the same.) The range crosses
+zero, so the answer is: **can't tell**. Mediums look 0.8 worse (they would wear out again) and softs 1.3 worse, but neither is
+sure.
 
-So nobody can fairly say that Ferrari threw the race away on lap 12. One warning the engine prints with it:
+So nobody can fairly say that Ferrari threw the race away on lap 12. And look how wide that range is: after eleven
+laps, nobody on the pit wall knew what these tyres would do. One warning the engine prints with it:
 in half of the futures where Leclerc stays out, his mediums run longer than teams have run them, so part of
 "stay out" is a guess. What happened on lap 18 is step 6.
 </details>
@@ -71,15 +73,21 @@ seeds:
 
 | futures of each option | how far the answer moves between runs (one standard deviation) |
 |---|---|
-| 128 | 0.29 points |
-| 640 | 0.20 |
-| 2,560 (what the page uses) | 0.10 |
-| 10,240 (what a call uses) | 0.08 |
-| 40,960 | 0.08 |
+| 128 | 0.58 points |
+| 640 | 0.33 |
+| 2,560 (what the page uses) | 0.32 |
+| 10,240 (what a call uses) | 0.26 |
+| 40,960 | 0.26 |
 
-Past ten thousand there is little left to win. But look at the range the engine gives for that call: it is
-about **2 points wide**, over twenty times the wobble. That width is not dice. It is what nobody
+Past 640 there is little left to win. Two things are left, and neither is dice.
+
+The range the engine gives for that call is about **7 points wide**. That is what nobody
 knows yet: how fast these cars and tyres really are. More futures cannot shrink it. Only more laps can.
+
+And the wobble stops falling at about a quarter of a point because every call draws only 64 versions of the truth,
+however many futures it plays in each. When little is known, those 64 differ a lot, and so does their average. Playing more
+*versions* would steady it; playing more futures of the same ones does not. It is small beside the range, so no verdict
+turns on it, but it is why you should read "0.1 worse" as "level".
 
 ## Why it was built this way
 
@@ -94,8 +102,8 @@ Turned down:
 **What surprised us.** The first version said Leclerc's winning stop at Silverstone (step 2) was a
 6.5-point mistake. The model was wrong, not Ferrari: it had the field bunched up behind the safety car
 the instant it came out, so stopping threw away the lead. In truth the safety car takes most of a lap to
-pick up the leader, which is just when he stopped. With that lap modelled, his stop comes out slightly
-better than staying out.
+pick up the leader, which is just when he stopped. With that lap modelled, his stop comes out level with
+staying out.
 
 The same place bit twice. Asked about Silverstone two laps from the end, the engine wanted Antonelli, ninth in
 the queue, to stop, and said he would *win* by it. A car alone behind the queue may drive faster than the
