@@ -1,8 +1,8 @@
 # Undercut's CI. `gate` runs the same gate as the pre-push hook (`cargo xtask check`) on Linux.
-# `determinism` runs the determinism probe on Linux x86-64, Windows x86-64 and macOS ARM, and
-# `same-everywhere` fails unless all three printed the hash committed in
+# `determinism` runs the determinism probe on Linux x86-64 and Windows x86-64, `mac` has a Mac (ARM)
+# run it, and `same-everywhere` fails unless all three printed the hash committed in
 # data/determinism/probe.sha256: the same inputs and seed give the same bytes on every machine
-# (CLAUDE.md *Deterministic*).
+# (CLAUDE.md *Deterministic*). A pull request leaves the Mac out: one from a fork may not start runs.
 name: ci
 
 on:
@@ -42,28 +42,41 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, windows-2025, macos-26]
+        os: [ubuntu-26.04, windows-2025]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - name: Run the probe
-        shell: bash
-        run: |
-          cargo run -q --release --locked -p undercut-cli -- determinism > "probe-${{ matrix.os }}.sha256"
-          {
-            echo "os: ${{ matrix.os }} ($(uname -m))"
-            rustc -vV | grep -E '^(host|release):'
-            echo "hash: $(cat "probe-${{ matrix.os }}.sha256")"
-          } | tee "probe-${{ matrix.os }}.txt"
-      - uses: actions/upload-artifact@v7
+      - uses: ./.github/actions/probe
         with:
-          name: probe-${{ matrix.os }}
-          path: probe-${{ matrix.os }}.*
+          os: ${{ matrix.os }}
+
+  mac:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350  # it waits for a Mac; Linux time is free on a public repository
+    permissions:
+      contents: read
+      actions: write  # to start mac-probe.yml
+    outputs:
+      run: ${{ steps.probe.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: probe
+        run: bash .github/mac-probe.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
 
   same-everywhere:
-    needs: determinism
+    needs: [determinism, mac]
+    if: ${{ !cancelled() && needs.determinism.result == 'success' && (needs.mac.result == 'success' || github.event_name == 'pull_request') }}
     runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      actions: read  # to read the Mac run's hash
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -71,8 +84,18 @@ jobs:
           pattern: probe-*
           path: probes
           merge-multiple: true
-      - name: Compare the three hashes with the committed one
+      - uses: actions/download-artifact@v8
+        if: github.event_name != 'pull_request'
+        with:
+          pattern: probe-*
+          path: probes
+          merge-multiple: true
+          run-id: ${{ needs.mac.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Compare the hashes with the committed one
         shell: bash
+        env:
+          WANTED: ${{ github.event_name == 'pull_request' && 2 || 3 }}
         run: |
           golden="$(tr -d '\r\n' < data/determinism/probe.sha256)"
           {
@@ -94,6 +117,6 @@ jobs:
             echo "| $os | $host | \`$got\` | $same |" >> "$GITHUB_STEP_SUMMARY"
             echo "$os ($host): $got $same"
           done
-          if [ "$count" -ne 3 ]; then echo "expected 3 platforms' hashes, found $count"; exit 1; fi
+          if [ "$count" -ne "$WANTED" ]; then echo "expected $WANTED platforms' hashes, found $count"; exit 1; fi
           if [ "$bad" -ne 0 ]; then echo "$bad platform(s) differ from data/determinism/probe.sha256"; exit 1; fi
           echo "all $count platforms match"

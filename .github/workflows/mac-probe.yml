@@ -1,0 +1,32 @@
+# The determinism probe on a Mac, started by ci.yml's `mac` job (.github/mac-probe.sh), which starts
+# it again when GitHub has no Mac free and hands its hash to `same-everywhere`. It is a run of its
+# own because a job GitHub cancels fails the run it is in.
+name: mac-probe
+run-name: Mac probe of ${{ inputs.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: The commit to probe
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: Swatinem/rust-cache@v2
+      - uses: ./.github/actions/probe
+        with:
+          os: macos-26

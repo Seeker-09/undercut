@@ -118,6 +118,8 @@ cargo xtask quick   # the format, lint and type steps alone, for between edits
 Its first run writes the pre-push hook (`.git/hooks/pre-push`, `exec cargo xtask check`; or
 `cargo xtask hook`), so every push runs the gate; never push around it. CI
 (`.github/workflows/ci.yml`) runs the gate on Linux and the probe on Linux x86-64, Windows x86-64
-and macOS ARM, and fails unless all three print the committed hash. Needs `cargo` (the toolchain
-`rust-toolchain.toml` names installs itself) and `uv` on PATH. Python lives in `fit/` (a uv
+and macOS ARM, and fails unless all three print the committed hash. The Mac's is a run of its own
+(`mac-probe.yml`), started again while GitHub has no Mac free (`.github/mac-probe.sh`), so ci can wait up to
+five hours for one. Needs `cargo` (the toolchain `rust-toolchain.toml` names
+installs itself) and `uv` on PATH. Python lives in `fit/` (a uv
 project, Python 3.13, `fit/uv.lock`); run one test with `uv --directory fit run pytest -k <name>`.

@@ -1,0 +1,24 @@
+name: probe
+description: Runs the determinism probe and keeps its hash, for ci.yml's same-everywhere to compare
+inputs:
+  os:
+    description: The runner's name
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Run the probe
+      shell: bash
+      env:
+        NAME: ${{ inputs.os }}
+      run: |
+        cargo run -q --release --locked -p undercut-cli -- determinism > "probe-$NAME.sha256"
+        {
+          echo "os: $NAME ($(uname -m))"
+          rustc -vV | grep -E '^(host|release):'
+          echo "hash: $(cat "probe-$NAME.sha256")"
+        } | tee "probe-$NAME.txt"
+    - uses: actions/upload-artifact@v7
+      with:
+        name: probe-${{ inputs.os }}
+        path: probe-${{ inputs.os }}.*
