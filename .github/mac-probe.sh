@@ -9,10 +9,31 @@ set -euo pipefail
 
 tries="${TRIES:-20}"  # 20 queues of 15 minutes: five hours, inside a job's six
 pause="${PAUSE:-20}"  # seconds between looks
+limit="${LIMIT:-18000}"  # seconds: no new try after five hours, whatever used them up
 refused=0
 
+# look <path> <jq>: asks about the run until GitHub answers something. A run still going is waited
+# for; ten minutes of failed looks, or of a job that will not say how it ended, end it.
+look() {
+  local said misses=0
+  while true; do
+    if said="$(gh api "repos/$REPO/actions/runs/$run$1" -q "$2")"; then
+      if [ -n "${said//$'\t'/}" ]; then echo "$said"; return; fi
+      if [ -z "$1" ]; then misses=0; else misses=$((misses + 1)); fi
+    else
+      misses=$((misses + 1))
+    fi
+    if ((misses == 30)); then
+      echo "::error::GitHub would not say how https://github.com/$REPO/actions/runs/$run ended" >&2
+      return 1
+    fi
+    sleep "$pause"
+  done
+}
+
 try=1
-while ((try <= tries)); do
+while ((try <= tries && (try == 1 || SECONDS < limit))); do
+  rm -f "$RUNNER_TEMP/mac-run"
   if ! run="$(gh api -X POST "repos/$REPO/actions/workflows/mac-probe.yml/dispatches" \
     -f "ref=$REF" -f "inputs[sha]=$SHA" -F return_run_details=true -q .workflow_run_id)"; then
     refused=$((refused + 1))
@@ -26,14 +47,9 @@ while ((try <= tries)); do
   refused=0
   echo "$run" > "$RUNNER_TEMP/mac-run"
   echo "try $try: https://github.com/$REPO/actions/runs/$run"
-  # A look that fails (a network blip) is only looked at again; the job's own time limit ends it.
-  until conclusion="$(gh api "repos/$REPO/actions/runs/$run" -q '.conclusion // ""')" && [ -n "$conclusion" ]; do
-    sleep "$pause"
-  done
+  conclusion="$(look "" '.conclusion // ""')"
   # The job says whether a Mac took it: the run says only "failure" either way.
-  until job="$(gh api "repos/$REPO/actions/runs/$run/jobs" -q '.jobs[0] | [.conclusion, .runner_name // ""] | @tsv')"; do
-    sleep "$pause"
-  done
+  job="$(look /jobs '.jobs[0] | [.conclusion, .runner_name // ""] | @tsv')"
   IFS=$'\t' read -r ended runner <<< "$job"
   if [ "$ended" != cancelled ] || [ -n "$runner" ]; then
     echo "run=$run" >> "$GITHUB_OUTPUT"
@@ -44,5 +60,5 @@ while ((try <= tries)); do
   echo "try $try: no Mac took it"
   try=$((try + 1))
 done
-echo "::error::GitHub had no Mac free in $tries tries. Nothing is known to be wrong: re-run this job later."
+echo "::error::GitHub had no Mac free in $((try - 1)) tries. Nothing is known to be wrong: re-run this job later."
 exit 1

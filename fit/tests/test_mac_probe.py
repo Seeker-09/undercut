@@ -35,17 +35,24 @@ if "/dispatches" in call:
         sys.exit(1)
     print(1000 + started)
 elif "/jobs" in call:
-    print("\\t".join(plan[started - 1][1:]))
+    late = here / f"late{started}"
+    if not late.exists():
+        late.touch()
+        print("\\t")  # the run can end a moment before its job says how
+    else:
+        print("\\t".join(plan[started - 1][1:]))
 else:
     polled = here / f"polled{started}"
-    if not polled.exists():
+    if plan[started - 1] == "gone" or not polled.exists():
         polled.touch()
         sys.exit(1)  # the first look at each run fails, as a network blip does
     print(plan[started - 1][0])
 """
 
 
-def run(tmp_path: Path, plan: list[object], tries: int = 4) -> tuple[int, str, str, str]:
+def run(
+    tmp_path: Path, plan: list[object], tries: int = 4, limit: int = 60
+) -> tuple[int, str, str, str]:
     """The script's exit code, words, outputs and calls, when GitHub answers `plan` in turn."""
     gh = tmp_path / "gh"
     gh.write_text(FAKE_GH)
@@ -63,6 +70,7 @@ def run(tmp_path: Path, plan: list[object], tries: int = 4) -> tuple[int, str, s
             "SHA": "abc",
             "TRIES": str(tries),
             "PAUSE": "0",
+            "LIMIT": str(limit),
             "RUNNER_TEMP": str(tmp_path),
             "GITHUB_OUTPUT": str(output),
         },
@@ -113,6 +121,19 @@ def test_a_github_that_starts_nothing_is_not_called_a_lack_of_macs(tmp_path: Pat
     assert "would not start" in words
     assert "no Mac free" not in words
     assert calls.count("/dispatches") == 10
+
+
+def test_a_run_that_cannot_be_read_ends_the_wait(tmp_path: Path) -> None:
+    code, words, _, _ = run(tmp_path, ["gone"])
+    assert code == 1
+    assert "would not say" in words
+
+
+def test_out_of_time_it_says_so_before_github_kills_it(tmp_path: Path) -> None:
+    code, words, _, calls = run(tmp_path, [NO_MAC] * 4, limit=0)
+    assert code == 1
+    assert "no Mac free in 1 tries" in words
+    assert calls.count("/dispatches") == 1
 
 
 def test_the_run_it_waits_on_is_named_for_the_clean_up(tmp_path: Path) -> None:

@@ -67,7 +67,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          REF: ${{ github.head_ref || github.ref_name }}
+          REF: ${{ github.event.repository.default_branch }}  # where mac-probe.yml always is; SHA is what it probes
           SHA: ${{ github.sha }}
       # A newer push cancels this one, which does not reach the Mac's own run: give the Mac back.
       - if: cancelled()
@@ -113,6 +113,7 @@ jobs:
             echo '|---|---|---|---|'
           } >> "$GITHUB_STEP_SUMMARY"
           count=0 bad=0
+          shopt -s nullglob
           for f in probes/probe-*.sha256; do
             count=$((count + 1))
             got="$(tr -d '\r\n' < "$f")"
@@ -123,6 +124,6 @@ jobs:
             echo "| $os | $host | \`$got\` | $same |" >> "$GITHUB_STEP_SUMMARY"
             echo "$os ($host): $got $same"
           done
-          if [ "$count" -ne "$WANTED" ]; then echo "expected $WANTED platforms' hashes, found $count"; exit 1; fi
+          if [ "$count" -ne "$WANTED" ]; then echo "expected $WANTED platforms' hashes, found $count: the job of the missing one says why"; exit 1; fi
           if [ "$bad" -ne 0 ]; then echo "$bad platform(s) differ from data/determinism/probe.sha256"; exit 1; fi
           echo "all $count platforms match"
