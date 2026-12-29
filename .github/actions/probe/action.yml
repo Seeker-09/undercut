@@ -1,5 +1,5 @@
 name: probe
-description: Runs the determinism probe and keeps its hash, for ci.yml's same-everywhere to compare
+description: Runs the determinism probe, keeps its hash for ci.yml's same-everywhere, and fails if it is not the committed one
 inputs:
   os:
     description: The runner's name
@@ -22,3 +22,10 @@ runs:
       with:
         name: probe-${{ inputs.os }}
         path: probe-${{ inputs.os }}.*
+    - name: Compare it with the committed hash
+      shell: bash
+      env:
+        NAME: ${{ inputs.os }}
+      run: |
+        got="$(tr -d '\r\n' < "probe-$NAME.sha256")" golden="$(tr -d '\r\n' < data/determinism/probe.sha256)"
+        if [ "$got" != "$golden" ]; then echo "::error::$NAME printed $got, not the committed $golden"; exit 1; fi
