@@ -21,6 +21,11 @@ dev = [
 requires = ["uv_build>=0.11.32,<0.15"]
 build-backend = "uv_build"
 
+# A new release waits 3 days, as in ../.cargo/config.toml. A security fix never does: name its package in
+# `exclude-newer-package = { <name> = "0 days" }` until it is 3 days old.
+[tool.uv]
+exclude-newer = "3 days"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tests"]

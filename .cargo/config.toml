@@ -1,3 +1,8 @@
 # `cargo xtask check` is the gate (xtask/src/main.rs), the same on Linux, Windows and macOS.
 [alias]
 xtask = "run -q -p xtask --"
+
+# A new crate release waits 3 days before the lockfile takes it: most poisoned ones are found and
+# pulled by then. A security fix never waits (CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow).
+[registry]
+global-min-publish-age = "3 days"
